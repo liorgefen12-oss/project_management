@@ -1,6 +1,6 @@
 import type { Kysely } from "kysely";
 import { jsonArrayFrom } from "kysely/helpers/postgres";
-import type { Database } from "../../types.js";
+import type { Database } from "../../interfaces.js";
 
 // Board view: every column except the owning project id
 export function getProjectBoardTasks(

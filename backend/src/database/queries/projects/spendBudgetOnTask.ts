@@ -1,5 +1,5 @@
 import type { Kysely } from "kysely";
-import type { Database } from "../../types.js";
+import type { Database } from "../../interfaces.js";
 
 // Budget check and update in ONE atomic statement: the WHERE clause only
 // matches if there's enough budget. Returns undefined when it doesn't.

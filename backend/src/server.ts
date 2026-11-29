@@ -20,11 +20,19 @@ const app = createApp({
 app.context.database = database;
 app.context.jwt = createJwtService(environment.JWT_SECRET);
 
-app.listen(environment.PORT, () => {
+const server = app.listen(environment.PORT, () => {
   console.log(
     `Backend listening on port ${environment.PORT}, frontend origin is ${environment.FRONTEND_ORIGIN}`,
   );
 });
 
-process.on("SIGTERM", () => process.exit(0));
-process.on("SIGINT", () => process.exit(0));
+const shutdown = async () => {
+  server.close(async () => {
+    // stop accepting new requests & wait for active ones
+    await pool.end(); // close DB connections cleanly
+    process.exit(0);
+  });
+};
+
+process.on("SIGTERM", shutdown); //on terminate signal from other apps
+process.on("SIGINT", shutdown); //on interrution from user

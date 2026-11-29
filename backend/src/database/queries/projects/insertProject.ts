@@ -1,5 +1,5 @@
 import type { Kysely } from "kysely";
-import type { Database, NewProject, Project } from "../../types.js";
+import type { Database, NewProject, Project } from "../../interfaces.js";
 import { selectProjects } from "./selectProjects.js";
 
 export async function insertProject(
@@ -17,7 +17,7 @@ export async function insertProject(
   if (goals) {
     await db
       .insertInto("public.project_goals")
-      .values({ project_id, ...goals })
+      .values({ project_id, ...goals, met: null })
       .execute();
   }
   return selectProjects(db)

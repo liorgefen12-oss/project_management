@@ -1,5 +1,5 @@
 import type { Kysely } from "kysely";
-import type { Database, NewTask, Task } from "../../types.js";
+import type { Database, NewTask, Task } from "../../interfaces.js";
 
 export async function insertTask(
   db: Kysely<Database>,

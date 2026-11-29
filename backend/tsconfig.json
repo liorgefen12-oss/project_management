@@ -1,16 +1,18 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "target": "ES2022", //chosen js version for compiling
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "strict": true,
+    "strict": true, //strict checks - explicit types, no null/undefined
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "noEmitOnError": true,
-    "outDir": "dist",
-    "rootDir": "src"
+    "forceConsistentCasingInFileNames": true, //enforce case sensitive file names
+    "noEmitOnError": true, ////prevents shipping a build with known type errors.
+    //If there's any type error, tsc (the compiler) writes no output files.
+
+    "outDir": "dist", //Where compiled .js files are created
+    "rootDir": "src" // Declares that all source files live under src.
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src/**/*.ts"], //compile all files in the src folder
+  "exclude": ["node_modules", "dist"] //except for these files
 }

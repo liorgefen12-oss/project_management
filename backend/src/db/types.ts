@@ -46,7 +46,7 @@ export interface Projects {
   description: string;
   name: string;
   project_id: Generated<string>;
-  value: number;
+  value: Generated<number>;
 }
 
 export interface TaskPredecessors {

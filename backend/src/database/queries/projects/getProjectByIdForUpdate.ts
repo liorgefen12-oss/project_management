@@ -1,5 +1,5 @@
 import { sql, type Kysely } from "kysely";
-import type { Database } from "../../types.js";
+import type { Database } from "../../interfaces.js";
 import { selectProjects } from "./selectProjects.js";
 
 // Locks only the projects row (FOR UPDATE can't apply to the nullable side of the goals join)

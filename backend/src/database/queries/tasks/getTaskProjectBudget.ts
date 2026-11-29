@@ -1,5 +1,5 @@
 import type { Kysely } from "kysely";
-import type { Database } from "../../types.js";
+import type { Database } from "../../interfaces.js";
 
 export function getTaskProjectBudget(db: Kysely<Database>, taskId: string) {
   return db

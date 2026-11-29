@@ -1,5 +1,5 @@
 import { sql, type Transaction } from "kysely";
-import type { Database } from "../../types.js";
+import type { Database } from "../../interfaces.js";
 
 // lock the project when a task is being moved until the procedure is done
 export async function lockProjectTaskChanges(

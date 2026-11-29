@@ -1,6 +1,6 @@
 import type { Context } from "koa";
 import type { Kysely } from "kysely";
-import type { Database } from "../../database/types.js";
+import type { Database } from "../../database/interfaces.js";
 import { getTaskAllPredecessors, getTaskProject } from "../../database/queries/tasks.js";
 import { NotFoundError } from "../../errorClasses.js";
 import { messages } from "../../messages.js";

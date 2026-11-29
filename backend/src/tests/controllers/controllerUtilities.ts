@@ -8,7 +8,7 @@ import {
   PostgresQueryCompiler,
 } from "kysely";
 import { vi } from "vitest";
-import type { Database } from "../../database/types.js";
+import type { Database } from "../../database/interfaces.js";
 import {
   getAuditActionId,
   logAction,

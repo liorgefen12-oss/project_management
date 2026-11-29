@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { sql, type Kysely } from "kysely";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, expect } from "vitest";
-import type { Database } from "../../database/types.js";
+import type { Database } from "../../database/interfaces.js";
 import { createDatabase } from "../../database/db.js";
 
 export const projectId = "00000000-0000-4000-8000-000000000001";

@@ -7,7 +7,7 @@ import {
   areAllProjectTasksExecuted,
   refreshProjectGoalsMet,
 } from "../../database/queries/projects.js";
-import type { Database } from "../../database/types.js";
+import type { Database } from "../../database/interfaces.js";
 
 // Called after task execution while the transaction holds the project row lock.
 export async function logProjectCompletion(

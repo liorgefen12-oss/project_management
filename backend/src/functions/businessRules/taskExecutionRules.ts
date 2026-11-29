@@ -1,7 +1,7 @@
 import type { Kysely } from "kysely";
 import { NotFoundError } from "../../errorClasses.js";
-import type { Database, Task } from "../../database/types.js";
-//import type { Database, Task } from "../database/types.js";
+import type { Database, Task } from "../../database/interfaces.js";
+//import type { Database, Task } from "../database/interfaces.js";
 import {
   areTaskPredecessorsExecuted as queryPredecessorExecution,
   getTaskAllPredecessors,

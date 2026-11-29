@@ -9,7 +9,7 @@ import {
 } from "kysely";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Database, Project, Task } from "../database/types.js";
+import type { Database, Project, Task } from "../database/interfaces.js";
 import { logAction } from "../database/queries/audit_logs.js";
 import {
   areAllProjectTasksExecuted,

@@ -1,5 +1,5 @@
 import type { Kysely } from "kysely";
-import type { Database } from "../../types.js";
+import type { Database } from "../../interfaces.js";
 
 export async function projectExists(db: Kysely<Database>, projectId: string) {
   const project = await db

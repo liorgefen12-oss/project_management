@@ -1,5 +1,5 @@
 import type { Kysely } from "kysely";
-import type { Database } from "../../types.js";
+import type { Database } from "../../interfaces.js";
 import {
   getTaskAllPredecessors,
   type TaskPredecessor,

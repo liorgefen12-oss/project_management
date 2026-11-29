@@ -28,7 +28,7 @@
       project_id uuid NOT NULL PRIMARY KEY,
       cost integer NOT NULL,
       steps integer NOT NULL,
-      met boolean,
+      met boolean DEFAULT NULL,
       CONSTRAINT project_goals_cost_nonnegative CHECK (cost >= 0),
       CONSTRAINT project_goals_steps_nonnegative CHECK (steps >= 0),
       CONSTRAINT project_goals_project_id_fkey FOREIGN KEY (project_id)

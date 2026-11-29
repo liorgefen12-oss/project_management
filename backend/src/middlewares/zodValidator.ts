@@ -15,16 +15,17 @@ export const validate =
       const isExpected = Object.hasOwn(schema.shape, key);
       //does the schema have that request part body/query/params
       const hasValue =
-        value !== undefined &&
-        (typeof value !== "object" ||
+        value !== undefined && //a value was sent, and
+        (typeof value !== "object" || //primitive / not null
           value === null ||
           Object.keys(value).length > 0);
 
-      // Include the sections this route validates, plus any unexpected
-      // non-empty sections so strict request schemas can reject them.
       if (isExpected || hasValue) input[key] = value;
-      //is expected but empty causes "missing" error
-      //existing  unexpected value causes strict to reject it
+      // Include expected parts even when empty
+      // so the schema can report them expected but missing.
+
+      // Include unexpected parts only when they contain a value (or are null),
+      // so strict schemas can reject them.
     }
 
     const result = schema.safeParse(input);

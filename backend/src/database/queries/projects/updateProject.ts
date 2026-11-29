@@ -1,5 +1,5 @@
 import type { Kysely } from "kysely";
-import type { Database, Project, ProjectUpdate } from "../../types.js";
+import type { Database, Project, ProjectUpdate } from "../../interfaces.js";
 import { refreshProjectGoalsMet } from "./refreshProjectGoalsMet.js";
 
 export async function updateProject(

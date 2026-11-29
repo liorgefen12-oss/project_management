@@ -1,5 +1,5 @@
 import { sql, type Kysely } from "kysely";
-import type { Database, Project } from "../../types.js";
+import type { Database, Project } from "../../interfaces.js";
 import { selectProjects } from "./selectProjects.js";
 
 // Call while holding the project row lock so task creation/execution and goal edits serialize.

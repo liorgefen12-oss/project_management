@@ -1,5 +1,5 @@
 import { sql, type Kysely } from "kysely";
-import type { Database, ProjectGoals } from "../../types.js";
+import type { Database, ProjectGoals } from "../../interfaces.js";
 
 // Projects joined with their (optional) goals row, in the API's { goals, goals_met } shape
 export function selectProjects(db: Kysely<Database>) {
