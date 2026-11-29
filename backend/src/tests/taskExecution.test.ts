@@ -11,7 +11,7 @@ import {
 import {
   canExecuteTask,
   isTaskWithinProjectBudget,
-} from "../functions/taskExecutionRules.js";
+} from "../functions/businessRules/taskExecutionRules.js";
 
 vi.mock("../database/queries/tasks.js", () => ({
   areTaskPredecessorsExecuted: vi.fn(),

@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../database/queries/users.js", () => ({
-  getUserWithPasswordByEmail: vi.fn(),
+  getUserByEmail: vi.fn(),
   getUserById: vi.fn(),
 }));
 vi.mock("../../database/queries/audit_logs.js", () => ({
@@ -17,7 +17,7 @@ import {
   createContext,
   createUserApp,
   getUserById,
-  getUserWithPasswordByEmail,
+  getUserByEmail,
   loggedInUser,
   login,
   logAction,
@@ -27,17 +27,21 @@ import {
 describe("user login", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("stores the authenticated user id in the session", async () => {
+  it("sets a JWT cookie after successful login", async () => {
     const password = "correct-password";
-    vi.mocked(getUserWithPasswordByEmail).mockResolvedValue({
+    vi.mocked(getUserByEmail).mockResolvedValue({
       ...user,
       password: await bcrypt.hash(password, 4),
     });
     const ctx = createContext(password);
     await login(ctx);
 
-    expect(ctx.session?.userId).toBe(user.user_id);
-    expect(ctx.session?.regenerate).toHaveBeenCalledOnce();
+    expect(ctx.jwt.createToken).toHaveBeenCalledWith(user.user_id);
+    expect(ctx.cookies.set).toHaveBeenCalledWith(
+      "token",
+      "test.jwt.token",
+      expect.objectContaining({ httpOnly: true }),
+    );
     expect(ctx.body).toEqual({
       user_id: user.user_id,
       first_name: user.first_name,
@@ -47,7 +51,7 @@ describe("user login", () => {
   });
 
   it("does not authenticate when the password is incorrect", async () => {
-    vi.mocked(getUserWithPasswordByEmail).mockResolvedValue({
+    vi.mocked(getUserByEmail).mockResolvedValue({
       ...user,
       password: await bcrypt.hash("different-password", 4),
     });
@@ -58,10 +62,10 @@ describe("user login", () => {
       message: "Invalid email or password",
     });
 
-    expect(ctx.session?.userId).toBeUndefined();
+    expect(ctx.cookies.set).not.toHaveBeenCalled();
   });
 
-  it("keeps the login session for the next /users/me request", async () => {
+  it("uses the JWT cookie for the next /users/me request", async () => {
     const { agent } = createUserApp();
     const password = await configureValidLogin();
     const loginResponse = await agent

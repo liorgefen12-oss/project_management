@@ -1,11 +1,7 @@
 import type { Kysely } from "kysely";
 import type { Database } from "../../types.js";
-import { projectColumns } from "./projectColumns.js";
+import { selectProjects } from "./selectProjects.js";
 
 export function getAllProjects(db: Kysely<Database>) {
-  return db
-    .selectFrom("public.projects")
-    .select(projectColumns)
-    .orderBy("name")
-    .execute();
+  return selectProjects(db).orderBy("p.name").execute();
 }

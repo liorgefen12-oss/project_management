@@ -1,11 +1,9 @@
 import type { Kysely } from "kysely";
 import type { Database } from "../../types.js";
-import { projectColumns } from "./projectColumns.js";
+import { selectProjects } from "./selectProjects.js";
 
 export function getProjectById(db: Kysely<Database>, projectId: string) {
-  return db
-    .selectFrom("public.projects")
-    .select(projectColumns)
-    .where("project_id", "=", projectId)
+  return selectProjects(db)
+    .where("p.project_id", "=", projectId)
     .executeTakeFirst();
 }

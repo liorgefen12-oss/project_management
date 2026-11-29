@@ -31,7 +31,7 @@ export async function createTask(ctx: Context) {
       validatePredecessorOrder(ctx, board, task.position, predecessor_ids);
       const inserted = await insertTask(trx, task, predecessor_ids);
       await refreshProjectGoalsMet(trx, task.project);
-      await logAction(trx, ctx.session!.userId, "task created", {
+      await logAction(trx, ctx.state.userId, "task created", {
         projectId: inserted.project,
         taskId: inserted.task_id,
       });

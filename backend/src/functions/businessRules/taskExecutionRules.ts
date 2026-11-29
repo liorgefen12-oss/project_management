@@ -1,12 +1,13 @@
 import type { Kysely } from "kysely";
-import type { Database, Task } from "../database/types.js";
+import type { Database, Task } from "../../database/types.js";
+//import type { Database, Task } from "../database/types.js";
 import {
   areTaskPredecessorsExecuted as queryPredecessorExecution,
   getTaskAllPredecessors,
   getTaskById,
   getTaskProjectBudget,
-} from "../database/queries/tasks.js";
-import { messages } from "../messages.js";
+} from "../../database/queries/tasks.js";
+import { messages } from "../../messages.js";
 
 export interface ExecutionCheck {
   executable: boolean;

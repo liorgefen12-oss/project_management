@@ -1,7 +1,7 @@
 import type { Context } from "koa";
 import type { z } from "zod";
 import { getTaskById } from "../../database/queries/tasks.js";
-import { canExecuteTask } from "../../functions/taskExecutionRules.js";
+import { canExecuteTask } from "../../functions/businessRules/taskExecutionRules.js";
 import { messages } from "../../messages.js";
 import type { idParamSchema } from "../../zod/schemas.js";
 

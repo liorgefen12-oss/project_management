@@ -18,7 +18,7 @@ Requirements:
 - Node.js 20.19+
 - Docker
 
-1. From the repository root, copy `backend/.env.example` to `backend/.env` and set `SESSION_SECRET` (at least 32 characters).
+1. From the repository root, copy `backend/.env.example` to `backend/.env` and set `JWT_SECRET` (at least 32 characters).
 2. Run the whole stack from the repository root:
 
    ```bash
@@ -67,10 +67,8 @@ their tables from this file.
 - `PORT` — The port the API listens on (defaults to `3000`).
 - `DATABASE_URL` — Connection URL for the main `fullstack_db` database.
 - `TEST_DATABASE_URL` — Connection URL for `fullstack_kysely_test`, used only by tests.
-- `SESSION_SECRET` — Private key used to sign session cookies.
+- `JWT_SECRET` — Secret used to sign and verify JWTs (at least 32 characters).
 - `FRONTEND_ORIGIN` — The frontend address allowed to make API requests.
-- `SESSION_COOKIE_SECURE` — `true`/`false`; defaults to secure cookies only in production.
-- `TRUST_PROXY` — `true` when running behind a reverse proxy that sets `X-Forwarded-*` headers (Docker's nginx); defaults to `false`.
 
 ## Scripts
 
@@ -124,18 +122,18 @@ To try the API, import `fullstack.postman_collection.json` into Postman.
 
 ### Project goals
 
-For an existing database, ensure `public.projects` has a nullable boolean
-`goals_met` column before starting the updated backend. New databases already
-include this column in the schema. Existing results can be backfilled manually
-through pgAdmin.
+Goals live in `public.project_goals` (`project_id`, `cost`, `steps`, `met`), a 1-1
+companion table of `public.projects` keyed by `project_id`. A row exists only while
+the project has goals; the API still returns them on the project as
+`goals: { steps, cost } | null` and `goals_met`.
 
-The API recalculates `goals_met` when a task is executed or created, or a project
+The API recalculates `met` (`goals_met`) when a task is executed or created, or a project
 is edited. It is `NULL` for incomplete/empty projects or when no goals are set.
 For completed projects with goals, both total task cost and total task steps
 must be strictly below their respective `goals.cost` and `goals.steps` limits;
 equal to either limit means `false`. Goal edits are logged as `goals changed`.
 Direct task/goal changes in pgAdmin bypass the API and do not automatically
-recalculate `goals_met`; use the app for subsequent edits.
+recalculate `met`; use the app for subsequent edits.
 
 - A task can be executed only if all its predecessors are executed and the project's budget covers its cost.
 - Executing a task subtracts its cost from the project budget and adds its value to the project value.
@@ -153,7 +151,7 @@ src/
   controllers/   request handlers
   database/      schema, types and queries
   functions/     business rules
-  middlewares/   auth, sessions, validation, errors
+  middlewares/   authentication, validation and errors
   zod/           request validation schemas
   tests/         Vitest tests
 ```

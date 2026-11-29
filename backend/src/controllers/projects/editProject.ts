@@ -14,7 +14,7 @@ export async function editProject(ctx: Context) {
     body: z.infer<typeof updateProjectSchema>;
   };
   const { expected_budget, ...changes } = body;
-  const userId = ctx.session!.userId;
+  const userId = ctx.state.userId;
 
   try {
     const project = await ctx.database.transaction().execute(async (trx) => {

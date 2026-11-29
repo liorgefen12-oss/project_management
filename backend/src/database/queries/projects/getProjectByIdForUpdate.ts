@@ -1,12 +1,11 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { Database } from "../../types.js";
-import { projectColumns } from "./projectColumns.js";
+import { selectProjects } from "./selectProjects.js";
 
+// Locks only the projects row (FOR UPDATE can't apply to the nullable side of the goals join)
 export function getProjectByIdForUpdate(db: Kysely<Database>, projectId: string) {
-  return db
-    .selectFrom("public.projects")
-    .select(projectColumns)
-    .where("project_id", "=", projectId)
-    .forUpdate()
+  return selectProjects(db)
+    .where("p.project_id", "=", projectId)
+    .modifyEnd(sql`for update of p`)
     .executeTakeFirst();
 }

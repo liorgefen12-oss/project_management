@@ -1,51 +1,50 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import { verifyPassword } from "../functions/passwordRules.js";
-import { messages } from "../messages.js";
-
-import { logAction } from "../database/queries/audit_logs.js";
+import { verifyPassword } from "../functions/businessRules/passwordRules.js";
 import {
-  getUserById,
-  getUserWithPasswordByEmail,
-} from "../database/queries/users.js";
+  COOKIE_NAME,
+  cookieOptions,
+  deleteCookie,
+} from "../config/cookieSettings.js";
+import { messages } from "../messages.js";
+import { logAction } from "../database/queries/audit_logs.js";
+import { getUserById, getUserByEmail } from "../database/queries/users.js";
 import type { loginSchema } from "../zod/schemas.js";
 
-//user login
 export async function login(ctx: Context) {
   const { body } = ctx.state.validated as { body: z.infer<typeof loginSchema> };
-  const user = await getUserWithPasswordByEmail(ctx.database, body.email);
+  const user = await getUserByEmail(ctx.database, body.email);
 
-  // Same message for "no such user" and "wrong password"
   if (!user || !(await verifyPassword(body.password, user.password))) {
     return ctx.throw(401, messages[401].invalidCredentials);
   }
+  const token = ctx.jwt.createToken(user.user_id);
+  ctx.cookies.set(COOKIE_NAME, token, cookieOptions); //attach the created token to the response as a Set-Cookie header
 
-  await logAction(ctx.database, user.user_id, "user log in");
-  ctx.session = {};
-  await ctx.session.regenerate();
-  console.log(typeof ctx.session.regenerate);
-  ctx.session!.userId = user.user_id;
   ctx.body = {
     user_id: user.user_id,
     first_name: user.first_name,
     last_name: user.last_name,
     email: user.email,
   };
+  //leave out the password
+
+  await logAction(ctx.database, user.user_id, "user log in"); //finally, log the action in the db
 }
 
-//user logout
 export async function logout(ctx: Context) {
-  await logAction(ctx.database, ctx.session!.userId, "user log out"); // log BEFORE clearing
-  ctx.session = null;
-  ctx.status = 204;
+  deleteCookie(ctx, COOKIE_NAME, cookieOptions);
+  ctx.status = 204; //action performed successfully, no body
+  await logAction(ctx.database, ctx.state.userId, "user log out");
 }
 
 export async function getCurrentUser(ctx: Context) {
-  const user = await getUserById(ctx.database, ctx.session!.userId);
+  const user = await getUserById(ctx.database, ctx.state.userId);
 
   if (!user) {
-    ctx.session = null; // user was deleted, kill the stale session
-    ctx.throw(401, messages[401].notAuthenticated);
+    //user no longer exists in the db
+    deleteCookie(ctx, COOKIE_NAME, cookieOptions);
+    return ctx.throw(401, messages[401].notAuthenticated);
   }
   ctx.body = user;
 }

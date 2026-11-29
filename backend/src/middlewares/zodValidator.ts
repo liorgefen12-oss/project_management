@@ -3,11 +3,27 @@ import { z } from "zod";
 
 export const validate =
   (schema: z.ZodObject) => async (ctx: Context, next: Next) => {
-    const result = schema.safeParse({
+    const requestParts = {
       body: ctx.request.body,
       query: ctx.query,
       params: ctx.params,
-    });
+    };
+    const input: Record<string, unknown> = {};
+
+    for (const [key, value] of Object.entries(requestParts)) {
+      const isExpected = Object.hasOwn(schema.shape, key);
+      const hasValue =
+        value !== undefined &&
+        (typeof value !== "object" ||
+          value === null ||
+          Object.keys(value).length > 0);
+
+      // Include the sections this route validates, plus any unexpected
+      // non-empty sections so strict request schemas can reject them.
+      if (isExpected || hasValue) input[key] = value;
+    }
+
+    const result = schema.safeParse(input);
 
     if (!result.success) {
       throw result.error; // handled by errorHandler, like next(err) in Express

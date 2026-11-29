@@ -8,7 +8,7 @@ import {
   lockProjectTaskChanges,
   markExecuted,
 } from "../../database/queries/tasks.js";
-import { canExecuteTask } from "../../functions/taskExecutionRules.js";
+import { canExecuteTask } from "../../functions/businessRules/taskExecutionRules.js";
 import { messages } from "../../messages.js";
 import type { idParamSchema } from "../../zod/schemas.js";
 import { logProjectCompletion } from "../projects/logProjectCompletion.js";
@@ -17,7 +17,7 @@ export async function executeTask(ctx: Context) {
   const { params } = ctx.state.validated as {
     params: z.infer<typeof idParamSchema>;
   };
-  const userId = ctx.session!.userId;
+  const userId = ctx.state.userId;
 
   const result = await ctx.database.transaction().execute(async (trx) => {
     const initialTask = await getTaskById(trx, params.id);

@@ -16,8 +16,13 @@ export interface ProjectsTable {
   value: Generated<number>;
   description: string;
   name: string;
-  goals: Generated<ProjectGoals | null>;
-  goals_met: Generated<boolean | null>;
+}
+
+export interface ProjectGoalsTable {
+  project_id: string;
+  cost: number;
+  steps: number;
+  met: Generated<boolean | null>;
 }
 
 export interface TasksTable {
@@ -55,6 +60,7 @@ export interface LogsTable {
 export interface Database {
   'public.users': UsersTable;
   'public.projects': ProjectsTable;
+  'public.project_goals': ProjectGoalsTable;
   'public.tasks': TasksTable;
   'public.task_predecessors': TaskPredecessorsTable;
   'audit.task_actions': TaskActionsTable;
@@ -64,6 +70,10 @@ export interface Database {
 export type Task = Selectable<TasksTable>;
 export type NewTask = Insertable<TasksTable>;
 export type TaskUpdate = Updateable<TasksTable>;
-export type Project = Selectable<ProjectsTable>;
-export type NewProject = Insertable<ProjectsTable>;
-export type ProjectUpdate = Updateable<ProjectsTable>;
+// API shape: the project row with its public.project_goals row folded in
+export type Project = Selectable<ProjectsTable> & {
+  goals: ProjectGoals | null;
+  goals_met: boolean | null;
+};
+export type NewProject = Insertable<ProjectsTable> & { goals?: ProjectGoals | null };
+export type ProjectUpdate = Updateable<ProjectsTable> & { goals?: ProjectGoals | null };

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import bcrypt from "bcryptjs";
-import { verifyPassword } from "../functions/passwordRules.js";
+import { verifyPassword } from "../functions/businessRules/passwordRules.js";
 
 let hash: string;
 
@@ -24,6 +24,8 @@ describe("verifyPassword", () => {
   });
 
   it("returns false when the stored hash is malformed", async () => {
-    await expect(verifyPassword(password, "not-a-real-hash")).resolves.toBe(false);
+    await expect(verifyPassword(password, "not-a-real-hash")).resolves.toBe(
+      false,
+    );
   });
 });

@@ -6,20 +6,18 @@ const environmentSchema = z.object({
     .default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_URL: z.url(),
-  SESSION_SECRET: z.string().min(32),
+  JWT_SECRET: z.string().min(32),
   FRONTEND_ORIGIN: z.url().default("http://localhost:5173"),
-  // Unset = secure cookies only in production. Set "false" when serving production over plain HTTP.
-  SESSION_COOKIE_SECURE: z
-    .enum(["true", "false"])
-    .transform((value) => value === "true")
-    .optional(),
-  // Set "true" only when running behind a reverse proxy (nginx) that sets X-Forwarded-* headers
-  TRUST_PROXY: z
-    .enum(["true", "false"])
-    .transform((value) => value === "true")
-    .default(false),
-});
+  COOKIE_SECURE: z.enum(["true", "false"]).optional(),
+}).strict();
 
 export function loadEnvironment(environment: NodeJS.ProcessEnv = process.env) {
-  return environmentSchema.parse(environment);
+  return environmentSchema.parse({
+    NODE_ENV: environment.NODE_ENV,
+    PORT: environment.PORT,
+    DATABASE_URL: environment.DATABASE_URL,
+    JWT_SECRET: environment.JWT_SECRET,
+    FRONTEND_ORIGIN: environment.FRONTEND_ORIGIN,
+    COOKIE_SECURE: environment.COOKIE_SECURE,
+  });
 }

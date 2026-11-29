@@ -1,24 +1,29 @@
 import { sql, type Kysely } from "kysely";
-import type { Database } from "../../types.js";
-import { projectColumns } from "./projectColumns.js";
+import type { Database, Project } from "../../types.js";
+import { selectProjects } from "./selectProjects.js";
 
 // Call while holding the project row lock so task creation/execution and goal edits serialize.
-export function refreshProjectGoalsMet(db: Kysely<Database>, projectId: string) {
-  return db
-    .updateTable("public.projects")
+// Projects without goals have no project_goals row, so there's nothing to update for them.
+export async function refreshProjectGoalsMet(
+  db: Kysely<Database>,
+  projectId: string,
+): Promise<Project> {
+  await db
+    .updateTable("public.project_goals")
     .set({
-      goals_met: sql<boolean | null>`(
+      met: sql<boolean | null>`(
         select case
-          when count(*) = 0 or not bool_and(executed) or public.projects.goals is null
-            then null
-          else sum(cost) < (public.projects.goals->>'cost')::numeric
-            and sum(steps) < (public.projects.goals->>'steps')::numeric
+          when count(*) = 0 or not bool_and(t.executed) then null
+          else sum(t.cost) < public.project_goals.cost
+            and sum(t.steps) < public.project_goals.steps
         end
-        from public.tasks
-        where project = public.projects.project_id
+        from public.tasks t
+        where t.project = public.project_goals.project_id
       )`,
     })
     .where("project_id", "=", projectId)
-    .returning(projectColumns)
+    .execute();
+  return selectProjects(db)
+    .where("p.project_id", "=", projectId)
     .executeTakeFirstOrThrow();
 }

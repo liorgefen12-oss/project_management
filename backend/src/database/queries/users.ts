@@ -4,10 +4,10 @@ import type { Database } from "../types.js";
 type Db = Kysely<Database>;
 
 // Includes the password hash: only use for credential checks
-export function getUserWithPasswordByEmail(db: Db, email: string) {
+export function getUserByEmail(db: Db, email: string) {
   return db
     .selectFrom("public.users")
-    .select(["user_id", "first_name", "last_name", "email", "password"])
+    .selectAll() //including the password
     .where("email", "=", email)
     .executeTakeFirst();
 }
@@ -15,7 +15,7 @@ export function getUserWithPasswordByEmail(db: Db, email: string) {
 export function getUserById(db: Db, userId: string) {
   return db
     .selectFrom("public.users")
-    .select(["user_id", "first_name", "last_name", "email"]) // never the password
+    .select(["user_id", "first_name", "last_name", "email"]) // without the password
     .where("user_id", "=", userId)
     .executeTakeFirst();
 }

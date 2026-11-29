@@ -16,6 +16,7 @@ export async function errorHandler(ctx: Context, next: Next) {
       };
       return;
     }
+
     // PostgreSQL numeric_value_out_of_range, e.g. a project's value overflowing a 32-bit integer
     if (err?.code === "22003") {
       ctx.status = 400;

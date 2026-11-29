@@ -1,6 +1,5 @@
 import Koa from "koa";
 import { bodyParser } from "@koa/bodyparser";
-import session from "koa-session";
 import {
   DummyDriver,
   Kysely,
@@ -37,6 +36,7 @@ import {
 import { projectsRouter } from "../../routers/projects.js";
 import { tasksRouter } from "../../routers/tasks.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
+import { createJwtService } from "../../functions/authentication/jwt.js";
 
 //export the imported functions for other files' readability
 export {
@@ -83,11 +83,12 @@ const database = new Kysely<Database>({
 
 export const app = new Koa();
 app.context.database = database;
+app.context.jwt = createJwtService("controller-test-secret-12345678901234567890");
+const testToken = app.context.jwt.createToken(userId);
 app.use(errorHandler);
 app.use(bodyParser());
-app.use(session({ signed: false }, app));
 app.use(async (ctx, next) => {
-  ctx.session!.userId = userId;
+  ctx.request.headers.cookie = `token=${testToken}`;
   await next();
 });
 app.use(projectsRouter.routes());

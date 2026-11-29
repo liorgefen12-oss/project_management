@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Fullstack Backend API",
-    "description": "Covers all current backend endpoints. Start the backend against the new task_predecessors schema, import this collection, and set baseUrl, email, and password in local collection variables. Use an existing database user. Run the entire collection in order: it creates a uniquely named project and edits it (restoring its budget afterwards), then creates two predecessor tasks, and a dependent task; saves their IDs automatically; verifies blocked execution; executes both predecessors; then verifies and executes the dependent task. Logout runs last. Postman stores session cookies automatically; keep the cookie jar enabled and use the same hostname. WARNING: every full run permanently creates test data, changes budgets/values, and writes audit logs. There are no cleanup/delete endpoints. Use a disposable test environment. For individual requests, run Login first and supply the relevant IDs from existing records or the creation requests. Keep credentials local and never export real passwords.",
+    "description": "Covers all current backend endpoints. Start the backend against the new task_predecessors schema, import this collection, and set baseUrl, email, and password in local collection variables. Use an existing database user. Run the entire collection in order: it creates a uniquely named project and edits it (restoring its budget afterwards), then creates two predecessor tasks, and a dependent task; saves their IDs automatically; verifies blocked execution; executes both predecessors; then verifies and executes the dependent task. Logout runs last. Postman stores the JWT authentication cookie automatically; keep the cookie jar enabled and use the same hostname. WARNING: every full run permanently creates test data, changes budgets/values, and writes audit logs. There are no cleanup/delete endpoints. Use a disposable test environment. For individual requests, run Login first and supply the relevant IDs from existing records or the creation requests. Keep credentials local and never export real passwords.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -65,7 +65,7 @@
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/users/login",
-            "description": "Either enter your credentials directly in Body > raw > JSON, or leave the body as {} and set the email/password collection variables. The pre-request script only builds a body from variables when the body is {} and never overwrites manually entered JSON. Email must be an @outlook.com address. Expected: 200 and a session cookie. Invalid credentials: 401."
+            "description": "Either enter your credentials directly in Body > raw > JSON, or leave the body as {} and set the email/password collection variables. The pre-request script only builds a body from variables when the body is {} and never overwrites manually entered JSON. Email must be an @outlook.com address. Expected: 200 and an HTTP-only JWT cookie. Invalid credentials: 401."
           },
           "event": [
             {
@@ -89,7 +89,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/users/me",
-            "description": "Returns the logged-in user without the password. Expected: 200 after login, 401 without a valid session."
+            "description": "Returns the logged-in user without the password. Expected: 200 after login, 401 without a valid JWT cookie."
           }
         }
       ]
@@ -741,14 +741,14 @@
       ]
     },
     {
-      "name": "7. End session - run last",
+      "name": "7. Log out - run last",
       "item": [
         {
           "name": "Logout",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/users/logout",
-            "description": "Creates a user log out record and clears the session. No body required. Expected: 204. Protected requests will return 401 until you log in again."
+            "description": "Creates a user log out record and clears the JWT cookie. No body required. Expected: 204. Protected requests will return 401 until you log in again."
           }
         }
       ]

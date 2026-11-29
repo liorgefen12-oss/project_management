@@ -19,21 +19,20 @@
       value integer NOT NULL DEFAULT 0,
       description varchar(250) NOT NULL,
       name varchar(50) NOT NULL UNIQUE,
-      -- { "steps": number, "cost": number }
-      goals jsonb,
-      goals_met boolean,
       CONSTRAINT projects_budget_nonnegative CHECK (budget >= 0),
-      CONSTRAINT projects_value_nonnegative CHECK (value >= 0),
-      CONSTRAINT projects_goals_shape CHECK (
-        goals IS NULL OR (
-          jsonb_typeof(goals) = 'object'
-          AND goals ?& ARRAY['steps', 'cost']
-          AND jsonb_typeof(goals->'steps') = 'number'
-          AND jsonb_typeof(goals->'cost') = 'number'
-          AND (goals->>'steps')::numeric >= 0
-          AND (goals->>'cost')::numeric >= 0
-        )
-      )
+      CONSTRAINT projects_value_nonnegative CHECK (value >= 0)
+    );
+
+    -- 1-1 with projects (project_id is the primary key); a row exists only while the project has goals
+    CREATE TABLE public.project_goals (
+      project_id uuid NOT NULL PRIMARY KEY,
+      cost integer NOT NULL,
+      steps integer NOT NULL,
+      met boolean,
+      CONSTRAINT project_goals_cost_nonnegative CHECK (cost >= 0),
+      CONSTRAINT project_goals_steps_nonnegative CHECK (steps >= 0),
+      CONSTRAINT project_goals_project_id_fkey FOREIGN KEY (project_id)
+        REFERENCES public.projects(project_id) ON DELETE CASCADE
     );
 
     CREATE TABLE public.tasks (

@@ -13,7 +13,7 @@ export async function logProjectVisit(
   if (!(await projectExists(ctx.database, params.id))) {
     ctx.throw(404, messages[404].projectNotFound);
   }
-  await logAction(ctx.database, ctx.session!.userId, action, {
+  await logAction(ctx.database, ctx.state.userId, action, {
     projectId: params.id,
   });
   ctx.status = 204;

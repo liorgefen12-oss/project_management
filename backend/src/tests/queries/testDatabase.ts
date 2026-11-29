@@ -71,6 +71,7 @@ export function useQueryDatabase() {
             DROP TABLE audit.task_actions;
             DROP TABLE public.task_predecessors;
             DROP TABLE public.tasks;
+            DROP TABLE public.project_goals;
             DROP TABLE public.projects;
             DROP TABLE public.users;
             DROP DOMAIN public.outlook_email;
@@ -93,7 +94,7 @@ export function useQueryDatabase() {
 
   beforeEach(async () => {
     await sql`
-      truncate audit.logs, audit.task_actions, public.task_predecessors, public.tasks, public.projects, public.users
+      truncate audit.logs, audit.task_actions, public.task_predecessors, public.tasks, public.project_goals, public.projects, public.users
       restart identity
     `.execute(database);
     await database

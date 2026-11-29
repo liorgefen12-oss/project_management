@@ -58,7 +58,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("project completion", () => {
     const database = getDatabase();
     for (const id of [projectId, projectId_empty]) {
       const project = await updateProject(database, id, {
-        goals: { cost: 10_000_000_000, steps: 10 },
+        goals: { cost: 2_147_483_647, steps: 10 },
       });
       expect(project.goals_met).toBeNull();
     }

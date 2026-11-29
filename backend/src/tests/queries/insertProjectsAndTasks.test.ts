@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getTaskProject, insertTask } from "../../database/queries/tasks.js";
 import {
+  getProjectByIdForUpdate,
   insertProject,
   updateProject,
 } from "../../database/queries/projects.js";
@@ -40,6 +41,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
         goals: { steps: 12, cost: 800 },
       });
       expect(goalsProject.goals).toEqual({ steps: 12, cost: 800 });
+      expect(
+        await getProjectByIdForUpdate(database, goalsProject.project_id),
+      ).toMatchObject({ goals: { steps: 12, cost: 800 }, goals_met: null });
       const editedProject = await updateProject(
         database,
         goalsProject.project_id,

@@ -7,17 +7,17 @@ import { createApp } from "../../app.js";
 import type { Database } from "../../database/db.js";
 import {
   getUserById,
-  getUserWithPasswordByEmail,
+  getUserByEmail,
 } from "../../database/queries/users.js";
 import { logAction } from "../../database/queries/audit_logs.js";
 import { login } from "../../controllers/users.js";
-import type { SessionStore } from "../../sessionStore.js";
+import { createJwtService } from "../../functions/authentication/jwt.js";
 
 export {
   //make the imported functions available to other files through this helper file
   //vi.mock will create mocks for this imported function
   getUserById,
-  getUserWithPasswordByEmail,
+  getUserByEmail,
   logAction,
   login,
 };
@@ -40,8 +40,6 @@ export const loggedInUser = {
 };
 //reates a small fake Koa context so a test can call login directly.
 export function createContext(password = loginPassword) {
-  let session: Record<string, unknown> = {}; //hold session data
-  const regenerate = vi.fn().mockResolvedValue(undefined); //mock session regeneration function
   return {
     state: {
       validated: {
@@ -49,14 +47,8 @@ export function createContext(password = loginPassword) {
       },
     },
     database: {},
-    get session() {
-      return Object.assign(session, { regenerate });
-      //assign the regenerated session values to the current session,
-      //and then return it (getter function)
-    },
-    set session(value: Record<string, unknown>) {
-      session = value;
-    },
+    jwt: { createToken: vi.fn(() => "test.jwt.token") },
+    cookies: { set: vi.fn() },
     throw(status: number, message: string): never {
       //this functions always throws - no return value of any kind.
       throw Object.assign(new Error(message), { status });
@@ -66,31 +58,19 @@ export function createContext(password = loginPassword) {
 
 //fake app for sending http requests
 export function createUserApp() {
-  const sessions = new Map<string, unknown>();
-  const sessionStore: SessionStore = {
-    get: async (key) => sessions.get(key),
-    set: async (key, session) => {
-      sessions.set(key, session);
-    },
-    destroy: async (key) => {
-      sessions.delete(key);
-    },
-  };
   const app = createApp({
     frontendOrigin: "http://localhost:5173",
-    secureCookies: false,
-    sessionSecret: "hgutmtg7bKgtYjBfThJjJjJGRCHU464v3GJI6ghfB1!",
-    sessionStore,
   });
   app.context.database = {} as Kysely<Database>;
+  app.context.jwt = createJwtService("test-secret-123456789012345678901234");
   return {
-    agent: request.agent(app.callback()), //supertest client to send requests and keep cookies and sessions in between
+    agent: request.agent(app.callback()), //supertest client keeps the JWT cookie between requests
   };
 }
 
 export async function configureValidLogin() {
   //when this exported function is used, in other test files, it provides a valid, hashed, correct user password
-  vi.mocked(getUserWithPasswordByEmail).mockResolvedValue({
+  vi.mocked(getUserByEmail).mockResolvedValue({
     ...user,
     password: await bcrypt.hash(loginPassword, 4),
     //hash the correct password
