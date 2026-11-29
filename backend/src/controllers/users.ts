@@ -7,7 +7,10 @@ import {
   deleteCookie,
 } from "../config/cookieSettings.js";
 import { messages } from "../messages.js";
-import { logAction } from "../database/queries/audit_logs.js";
+import {
+  getAuditActionId,
+  logAction,
+} from "../database/queries/audit_logs.js";
 import { getUserById, getUserByEmail } from "../database/queries/users.js";
 import type { loginSchema } from "../zod/schemas.js";
 
@@ -29,13 +32,15 @@ export async function login(ctx: Context) {
   };
   //leave out the password
 
-  await logAction(ctx.database, user.user_id, "user log in"); //finally, log the action in the db
+  const actionId = await getAuditActionId(ctx.database, "user log in");
+  await logAction(ctx.database, user.user_id, actionId);
 }
 
 export async function logout(ctx: Context) {
   deleteCookie(ctx, COOKIE_NAME, cookieOptions);
   ctx.status = 204; //action performed successfully, no body
-  await logAction(ctx.database, ctx.state.userId, "user log out");
+  const actionId = await getAuditActionId(ctx.database, "user log out");
+  await logAction(ctx.database, ctx.state.userId, actionId);
 }
 
 export async function getCurrentUser(ctx: Context) {

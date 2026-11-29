@@ -12,6 +12,7 @@ import {
   getTaskAllPredecessors,
   getTaskByIdForUpdate,
   getTaskProjectBudget,
+  testAuditActionIds,
   logAction,
   markExecuted,
   projectId,
@@ -38,7 +39,7 @@ describe("executing a task", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       userId,
-      "project completed",
+      testAuditActionIds["project completed"],
       { projectId },
     );
   });

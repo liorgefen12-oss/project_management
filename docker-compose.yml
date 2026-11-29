@@ -45,8 +45,8 @@ services:
 
   frontend:
     build:
-      context: .
-      dockerfile: frontend/Dockerfile
+      context: ./frontend
+      dockerfile: Dockerfile
     ports:
       - "127.0.0.1:5173:80" # keep 5173 so it matches the backend's FRONTEND_ORIGIN (CORS)
     depends_on:

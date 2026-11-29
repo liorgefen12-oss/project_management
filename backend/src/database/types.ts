@@ -52,7 +52,7 @@ export interface LogsTable {
   log_id: Generated<string>;
   project_id: string | null;
   task_id: string | null;
-  user_id: string;
+  action_performer_id: string;
   action_id: number;
   created_at: ColumnType<Date, Date | string | undefined, Date | string>;
 }

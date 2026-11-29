@@ -5,7 +5,6 @@ export const messages = {
     projectUpdatedSuccessfully: "Project updated successfully",
   },
   400: {
-    malformedJson: "Request body contains invalid JSON, please check for typos",
     requestFailed: "Invalid request",
     sameProjectPredecessors: "Predecessors must belong to the same project",
     selfPredecessor: "A task cannot be its own predecessor",
@@ -17,7 +16,6 @@ export const messages = {
     duplicatePredecessors: "Duplicate predecessor IDs",
     nothingToUpdate: "Nothing to update",
     expectedBudgetWithoutBudget: "expected_budget can only be sent together with budget",
-    numberOutOfRange: "A number is too large",
     validationErrors(issues: readonly { message: string }[]) {
       return issues.map((issue) => issue.message);
     },
@@ -26,11 +24,6 @@ export const messages = {
     invalidCredentials: "Invalid email or password",
     notAuthenticated: "Not authenticated",
     noLoggedInUser: "Not authenticated (no logged-in user)",
-  },
-  404: {
-    taskNotFound: "Task not found",
-    projectNotFound: "Project not found",
-    predecessorNotFound: "Predecessor task not found",
   },
   409: {
     projectAlreadyExists: "A project with this name already exists",

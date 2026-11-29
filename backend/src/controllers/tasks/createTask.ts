@@ -1,11 +1,15 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import { logAction } from "../../database/queries/audit_logs.js";
+import {
+  getAuditActionId,
+  logAction,
+} from "../../database/queries/audit_logs.js";
 import {
   getProjectByIdForUpdate,
   refreshProjectGoalsMet,
 } from "../../database/queries/projects.js";
 import { getProjectBoardTasks, insertTask, lockProjectTaskChanges } from "../../database/queries/tasks.js";
+import { ConflictError, NotFoundError } from "../../errorClasses.js";
 import { messages } from "../../messages.js";
 import type { createTaskSchema } from "../../zod/schemas.js";
 import { validatePredecessors, validatePredecessorOrder } from "./validatePredecessors.js";
@@ -20,7 +24,7 @@ export async function createTask(ctx: Context) {
     ctx.body = await ctx.database.transaction().execute(async (trx) => {
       await lockProjectTaskChanges(trx, fields.project);
       if (!(await getProjectByIdForUpdate(trx, fields.project))) {
-        ctx.throw(404, messages[404].projectNotFound);
+        throw new NotFoundError("Project", fields.project);
       }
       await validatePredecessors(ctx, trx, fields.project, predecessor_ids);
       const board = await getProjectBoardTasks(trx, fields.project);
@@ -31,7 +35,8 @@ export async function createTask(ctx: Context) {
       validatePredecessorOrder(ctx, board, task.position, predecessor_ids);
       const inserted = await insertTask(trx, task, predecessor_ids);
       await refreshProjectGoalsMet(trx, task.project);
-      await logAction(trx, ctx.state.userId, "task created", {
+      const actionId = await getAuditActionId(trx, "task created");
+      await logAction(trx, ctx.state.userId, actionId, {
         projectId: inserted.project,
         taskId: inserted.task_id,
       });
@@ -41,10 +46,10 @@ export async function createTask(ctx: Context) {
   } catch (err: unknown) {
     if (err && typeof err === "object" && "code" in err) {
       if (err.code === "23505") {
-        ctx.throw(409, messages[409].taskPositionTaken);
+        throw new ConflictError(messages[409].taskPositionTaken, { cause: err });
       }
       if (err.code === "23503") {
-        ctx.throw(409, messages[409].taskReferenceMissing);
+        throw new ConflictError(messages[409].taskReferenceMissing, { cause: err });
       }
     }
     throw err;

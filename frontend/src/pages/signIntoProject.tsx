@@ -4,9 +4,10 @@ import { useCreateProject } from "../API/projects/useCreateProject";
 import type { Project } from "../API/types";
 import ProjectDropdown from "../components/projectDropdown";
 import ProjectGoalsFields from "../components/projectGoalsFields";
-import UserInfo from "../components/userInfo";
+import AppHeader from "../components/appHeader";
+import ErrorMessage from "../components/errorMessage";
 import { goalsFromInputs } from "../functions/projectGoals";
-import bookStack from "../../../assets/pictures/book-stack.jpg";
+import bookStack from "../pictures/book-stack.jpg";
 import "../styles/input.css";
 import "../styles/ProjectHeader.css";
 import "../styles/SignIntoProject.css";
@@ -16,6 +17,7 @@ type SignIntoProjectProps = {
   onEnter: (projectId: string) => void;
   onLogout: () => void;
   busy: boolean;
+  error?: string;
 };
 
 function CreateProject({
@@ -109,6 +111,7 @@ export default function SignIntoProject({
   onEnter,
   onLogout,
   busy,
+  error,
 }: SignIntoProjectProps) {
   const [selectedId, setSelectedId] = useState("");
 
@@ -119,10 +122,8 @@ export default function SignIntoProject({
 
   return (
     <>
-      <header className="project-header">
-        <h1 className="project-header__title">Project board</h1>
-        <UserInfo onLogout={onLogout} disabled={busy} />
-      </header>
+      <AppHeader onLogout={onLogout} disabled={busy} />
+      <ErrorMessage message={error} />
       <main className="project-entry">
         <section
           className="panel project-entry__welcome"

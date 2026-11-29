@@ -1,7 +1,7 @@
 import type { Context } from "koa";
 import type { z } from "zod";
 import { getTaskById } from "../../database/queries/tasks.js";
-import { messages } from "../../messages.js";
+import { NotFoundError } from "../../errorClasses.js";
 import type { idParamSchema } from "../../zod/schemas.js";
 
 export async function getTask(ctx: Context) {
@@ -9,6 +9,6 @@ export async function getTask(ctx: Context) {
     params: z.infer<typeof idParamSchema>;
   };
   const task = await getTaskById(ctx.database, params.id);
-  if (!task) ctx.throw(404, messages[404].taskNotFound);
+  if (!task) throw new NotFoundError("Task", params.id);
   ctx.body = task;
 }

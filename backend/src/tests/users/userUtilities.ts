@@ -9,7 +9,10 @@ import {
   getUserById,
   getUserByEmail,
 } from "../../database/queries/users.js";
-import { logAction } from "../../database/queries/audit_logs.js";
+import {
+  getAuditActionId,
+  logAction,
+} from "../../database/queries/audit_logs.js";
 import { login } from "../../controllers/users.js";
 import { createJwtService } from "../../functions/authentication/jwt.js";
 
@@ -18,6 +21,7 @@ export {
   //vi.mock will create mocks for this imported function
   getUserById,
   getUserByEmail,
+  getAuditActionId,
   logAction,
   login,
 };
@@ -31,6 +35,19 @@ export const user = {
   email: "test@outlook.com",
   password: "",
 };
+export const testAuditActionIds: Record<string, number> = {
+  "user log in": 1,
+};
+
+export function configureAuditActionMock() {
+  vi.mocked(getAuditActionId).mockImplementation(async (_db, actionName) => {
+    const actionId = testAuditActionIds[actionName];
+    if (actionId === undefined) {
+      throw new Error(`Unknown test action: ${actionName}`);
+    }
+    return actionId;
+  });
+}
 const loginPassword = "correct-password";
 export const loggedInUser = {
   user_id: user.user_id,

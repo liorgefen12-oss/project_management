@@ -1,6 +1,7 @@
 import type { Context } from "koa";
 import type { z } from "zod";
 import { insertProject } from "../../database/queries/projects.js";
+import { ConflictError } from "../../errorClasses.js";
 import { messages } from "../../messages.js";
 import type { createProjectSchema } from "../../zod/schemas.js";
 
@@ -15,7 +16,7 @@ export async function createProject(ctx: Context) {
   } catch (err: any) {
     if (err?.code === "23505") {
       //unique constraint violation
-      ctx.throw(409, messages[409].projectAlreadyExists);
+      throw new ConflictError(messages[409].projectAlreadyExists);
     }
     throw err;
   }

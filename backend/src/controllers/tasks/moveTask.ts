@@ -8,6 +8,7 @@ import {
   lockProjectTaskChanges,
   updateTaskPosition,
 } from "../../database/queries/tasks.js";
+import { ConflictError, NotFoundError } from "../../errorClasses.js";
 import { messages } from "../../messages.js";
 import type { idParamSchema, moveTaskSchema } from "../../zod/schemas.js";
 
@@ -19,7 +20,7 @@ export async function moveTask(ctx: Context) {
   const dragged_wanted_pos = body.position;
   //task being moved - its initial data, before moving
   const initial_dragged_task = await getTaskById(ctx.database, params.id);
-  if (!initial_dragged_task) return ctx.throw(404, messages[404].taskNotFound);
+  if (!initial_dragged_task) throw new NotFoundError("Task", params.id);
 
   const tasks = await ctx.database.transaction().execute(async (trx) => {
     await lockProjectTaskChanges(trx, initial_dragged_task.project);
@@ -27,9 +28,9 @@ export async function moveTask(ctx: Context) {
     const dragged_task = await getTaskByIdForUpdate(trx, params.id);
     //moving task, now locked until transaction is committed or rolled back
 
-    if (!dragged_task) return ctx.throw(404, messages[404].taskNotFound);
+    if (!dragged_task) throw new NotFoundError("Task", params.id);
     if (dragged_task.executed) {
-      ctx.throw(409, messages[409].executedTaskReadOnly);
+      throw new ConflictError(messages[409].executedTaskReadOnly);
     }
 
     //an array of all tasks in the project

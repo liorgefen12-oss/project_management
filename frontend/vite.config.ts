@@ -5,7 +5,6 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173, // must match the frontend port - (backend FRONTEND_ORIGIN)
-    fs: { allow: [".."] }, // serve shared images from the repo-root assets/ folder
     proxy: {
       "/api": {
         //Match requests starting with /api

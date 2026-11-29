@@ -2,13 +2,17 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 //mocks for functions and objects
-vi.mock("../../database/queries/audit_logs.js", () => ({ logAction: vi.fn() }));
+vi.mock("../../database/queries/audit_logs.js", () => ({
+  getAuditActionId: vi.fn(),
+  logAction: vi.fn(),
+}));
 vi.mock("../../database/queries/projects.js");
 vi.mock("../../database/queries/tasks.js");
 
 import {
   app,
   getProjectByIdForUpdate,
+  testAuditActionIds,
   insertProject,
   logAction,
   projectId,
@@ -64,7 +68,7 @@ describe("controller behavior", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       userId,
-      "budget changed",
+      testAuditActionIds["budget changed"],
       {
         projectId,
       },
@@ -111,7 +115,7 @@ describe("controller behavior", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       userId,
-      "goals changed",
+      testAuditActionIds["goals changed"],
       { projectId },
     );
   });

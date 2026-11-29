@@ -1,39 +1,71 @@
 import type { Context, Next } from "koa";
 import { z } from "zod";
+import {
+  DetailedError,
+  MalformedInputError,
+  OutOfRangeError,
+  ZodValidationError,
+} from "../errorClasses.js";
 import { messages } from "../messages.js";
 
 export async function errorHandler(ctx: Context, next: Next) {
   try {
     await next();
-  } catch (err: any) {
-    if (err instanceof z.ZodError) {
-      //thrown from the zod validator middleware
+  } catch (err: unknown) {
+    if (
+      err instanceof SyntaxError &&
+      "status" in err &&
+      typeof err.status === "number" &&
+      err.status === 400
+    ) {
+      err = new MalformedInputError(undefined, { cause: err });
+    }
+
+    if (err instanceof ZodValidationError || err instanceof z.ZodError) {
+      const issues = err.issues;
       ctx.status = 400;
       ctx.body = {
         message: messages[400].requestFailed,
-        errors: err.issues,
-        errorMessages: messages[400].validationErrors(err.issues),
+        errors: issues,
+        errorMessages: messages[400].validationErrors(issues),
       };
       return;
     }
 
     // PostgreSQL numeric_value_out_of_range, e.g. a project's value overflowing a 32-bit integer
-    if (err?.code === "22003") {
-      ctx.status = 400;
-      ctx.body = { message: messages[400].numberOutOfRange };
-      return;
+    if (
+      err &&
+      typeof err === "object" &&
+      "code" in err &&
+      err.code === "22003"
+    ) {
+      err = new OutOfRangeError(undefined, { cause: err });
     }
-    //no 4xx status defined, so the default is a server error
-    const status = err.status ?? 500;
+
+    let status = 500;
+    let clientMessage: string = messages[500].internalServerError;
+    let expose = false;
+
+    if (err instanceof DetailedError) {
+      status = err.status;
+      expose = err.expose;
+      clientMessage = err.message;
+    } else if (
+      err &&
+      typeof err === "object" &&
+      "status" in err &&
+      typeof err.status === "number"
+    ) {
+      // Keep Koa errors working while call sites are migrated to our classes.
+      status = err.status;
+      expose = "expose" in err && err.expose === true;
+      if (expose && "message" in err && typeof err.message === "string")
+        clientMessage = err.message;
+    }
+
     ctx.status = status;
-    // 4xx errors thrown with ctx.throw are safe to show; 500s are hidden
     ctx.body = {
-      message:
-        status === 400 && err instanceof SyntaxError
-          ? messages[400].malformedJson
-          : err.expose
-            ? err.message
-            : messages[500].internalServerError,
+      message: expose ? clientMessage : messages[500].internalServerError,
     };
     if (status >= 500) console.error(err);
   }

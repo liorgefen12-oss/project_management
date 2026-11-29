@@ -2,6 +2,7 @@ import type { Context } from "koa";
 import type { Kysely } from "kysely";
 import type { Database } from "../../database/types.js";
 import { getTaskAllPredecessors, getTaskProject } from "../../database/queries/tasks.js";
+import { NotFoundError } from "../../errorClasses.js";
 import { messages } from "../../messages.js";
 
 export async function validatePredecessors(
@@ -14,7 +15,7 @@ export async function validatePredecessors(
   for (const predecessorId of predecessorIds) {
     if (predecessorId === taskId) ctx.throw(400, messages[400].selfPredecessor);
     const predecessorProject = await getTaskProject(db, predecessorId);
-    if (!predecessorProject) ctx.throw(404, messages[404].predecessorNotFound);
+    if (!predecessorProject) throw new NotFoundError("Predecessor task", predecessorId);
     if (predecessorProject !== projectId) {
       ctx.throw(400, messages[400].sameProjectPredecessors);
     }

@@ -54,15 +54,15 @@ export default function ProjectDescription({
         </p>
       )}
       <p className="project-summary__goals">
-        Goals met:{" "}
+        goals met?{" "}
         {completion.isPending
           ? "Checking..."
           : completion.error
             ? errorMessage(completion.error)
             : !completed
-              ? "Project isn't completed yet"
+              ? "project isn't completed yet"
               : project.goals_met === null
-                ? "Not set"
+                ? "not set"
                 : project.goals_met
                   ? "Yes"
                   : "No"}

@@ -6,6 +6,7 @@ import { useExecuteTask } from "../API/tasks/useExecuteTask";
 import { useMoveTask } from "../API/tasks/useMoveTask";
 import type { BoardTask, Project } from "../API/types";
 import AuditLogsPanel from "../components/auditLogsPanel";
+import ErrorMessage from "../components/errorMessage";
 import EditProjectForm from "../components/editProjectForm";
 import Popup from "../components/popup";
 import ProjectDescription from "../components/projectDescription";
@@ -16,13 +17,14 @@ import "../styles/ProjectBoard.css";
 
 //----------types---------
 
-type ProjectBoardPageProps = {
+type ProjectBoardProps = {
   projectId: string;
   projects: Project[];
   onSelectProject: (projectId: string) => void;
   onLeaveProject: () => void;
   onLogout: () => void;
   busy: boolean;
+  actionError?: string;
 };
 
 // Which form pop up is open: create-task , edit-task, edit-project, or an error message
@@ -32,14 +34,15 @@ type Dialog =
   | { kind: "edit-project" }
   | { kind: "message"; title: string; message: string };
 
-export default function ProjectBoardPage({
+export default function ProjectBoard({
   projectId,
   projects,
   onSelectProject,
   onLeaveProject,
   onLogout,
   busy,
-}: ProjectBoardPageProps) {
+  actionError,
+}: ProjectBoardProps) {
   const [filter, setFilter] = useState<TaskFilter>("all");
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
@@ -95,6 +98,7 @@ export default function ProjectBoardPage({
     return (
       <div className="board-page">
         {header}
+        <ErrorMessage message={actionError} />
         <p role="alert" className="alert">
           Could not load the board:{" "}
           {errorMessage(project.error || allTasks.error)}
@@ -107,6 +111,7 @@ export default function ProjectBoardPage({
     return (
       <div className="board-page">
         {header}
+        <ErrorMessage message={actionError} />
         <p className="muted">Loading…</p>
       </div>
     );
@@ -153,6 +158,7 @@ export default function ProjectBoardPage({
   return (
     <div className="board-page">
       {header}
+      <ErrorMessage message={actionError} />
       <div className="board-layout">
         <div className="board-main">
           <ProjectDescription

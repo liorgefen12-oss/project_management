@@ -4,7 +4,7 @@ import {
   getTaskById,
   getTaskAllPredecessors,
 } from "../../database/queries/tasks.js";
-import { messages } from "../../messages.js";
+import { NotFoundError } from "../../errorClasses.js";
 import type { idParamSchema } from "../../zod/schemas.js";
 
 export async function getTaskPredecessors(ctx: Context) {
@@ -12,6 +12,6 @@ export async function getTaskPredecessors(ctx: Context) {
     params: z.infer<typeof idParamSchema>;
   };
   const task = await getTaskById(ctx.database, params.id);
-  if (!task) ctx.throw(404, messages[404].taskNotFound);
+  if (!task) throw new NotFoundError("Task", params.id);
   ctx.body = await getTaskAllPredecessors(ctx.database, params.id);
 }

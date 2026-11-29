@@ -7,6 +7,7 @@ import {
   lockProjectTaskChanges,
   updateTask,
 } from "../../database/queries/tasks.js";
+import { ConflictError, NotFoundError } from "../../errorClasses.js";
 import { messages } from "../../messages.js";
 import type { idParamSchema, updateTaskSchema } from "../../zod/schemas.js";
 import { validatePredecessors, validatePredecessorOrder } from "./validatePredecessors.js";
@@ -17,14 +18,14 @@ export async function editTask(ctx: Context) {
     body: z.infer<typeof updateTaskSchema>;
   };
   const initialTask = await getTaskById(ctx.database, params.id);
-  if (!initialTask) return ctx.throw(404, messages[404].taskNotFound);
+  if (!initialTask) throw new NotFoundError("Task", params.id);
 
   const task = await ctx.database.transaction().execute(async (trx) => {
     await lockProjectTaskChanges(trx, initialTask.project);
     const currentTask = await getTaskByIdForUpdate(trx, params.id);
-    if (!currentTask) return ctx.throw(404, messages[404].taskNotFound);
+    if (!currentTask) throw new NotFoundError("Task", params.id);
     if (currentTask.executed)
-      ctx.throw(409, messages[409].executedTaskReadOnly);
+      throw new ConflictError(messages[409].executedTaskReadOnly);
     const { predecessor_ids, ...changes } = body;
     if (predecessor_ids !== undefined) {
       await validatePredecessors(

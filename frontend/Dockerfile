@@ -1,23 +1,13 @@
-# Build context is the repo root (see docker-compose.yml), because the frontend
-# imports images from the shared repo-root assets/ folder.
-FROM node:22-alpine
-
-RUN apk add --no-cache nginx
-
-WORKDIR /app/frontend
-
-COPY frontend/package.json frontend/package-lock.json ./
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
 RUN npm ci
+COPY index.html tsconfig.json vite.config.ts ./
+COPY src ./src
+RUN npm run build
 
-COPY assets /app/assets
-COPY frontend/index.html frontend/tsconfig.json frontend/vite.config.ts ./
-COPY frontend/src ./src
-RUN npm run build && mkdir -p /usr/share/nginx/html && cp -R dist/. /usr/share/nginx/html/
-
-COPY frontend/nginx.conf /etc/nginx/http.d/default.conf
-# index.html links the favicon from assets/pictures/, which Vite does not bundle
-COPY assets/pictures /usr/share/nginx/html/assets/pictures
-# copy the pictures into nginx directory
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
-
 CMD ["nginx", "-g", "daemon off;"]

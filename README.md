@@ -23,7 +23,7 @@ Users can:
 
 ## Getting started
 
-1. Copy `backend/.env.example` to `backend/.env` and set `SESSION_SECRET` (at least 32 characters).
+1. Copy `backend/.env.example` to `backend/.env` and set `JWT_SECRET` (at least 32 characters).
 2. run:
 
    ```bash
@@ -64,7 +64,7 @@ backend/          REST API      → see backend/README.md
 frontend/         React app     → see frontend/README.md
 backend/01-create-test-db.sql            creates the empty test database (new Docker volumes only)
 backend/src/database/db-schemas.sql      database schema (new Docker volumes and integration tests)
-assets/           images
+frontend/src/assets/  frontend images and other bundled assets
 docker-compose.yml
 ```
 

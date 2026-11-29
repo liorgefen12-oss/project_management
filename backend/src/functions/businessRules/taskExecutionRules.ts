@@ -1,4 +1,5 @@
 import type { Kysely } from "kysely";
+import { NotFoundError } from "../../errorClasses.js";
 import type { Database, Task } from "../../database/types.js";
 //import type { Database, Task } from "../database/types.js";
 import {
@@ -20,10 +21,7 @@ export async function isTaskWithinProjectBudget(
 ): Promise<ExecutionCheck> {
   const project = await getTaskProjectBudget(db, task.task_id);
   if (!project) {
-    throw Object.assign(new Error(messages[404].projectNotFound), {
-      status: 404,
-      expose: true,
-    });
+    throw new NotFoundError("Project");
   }
   if (task.cost > project.budget) {
     return { executable: false, reason: messages[409].insufficientBudget };

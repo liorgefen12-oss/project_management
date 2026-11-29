@@ -39,8 +39,37 @@ import { projectsRouter } from "../routers/projects.js";
 import { tasksRouter } from "../routers/tasks.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
 import { createJwtService } from "../functions/authentication/jwt.js";
+import { getAuditActionId } from "../database/queries/audit_logs.js";
+
+const AUDIT_ACTION_IDS = {
+  userLogIn: 1,
+  userLogOut: 2,
+  projectSignIn: 3,
+  projectSignOut: 4,
+  projectCompleted: 5,
+  taskCompleted: 6,
+  taskCreated: 7,
+  budgetChanged: 8,
+  goalsChanged: 9,
+  valueChanged: 10,
+  unavailableTask: 11,
+};
+const auditActionIdByName: Record<string, number> = {
+  "user log in": AUDIT_ACTION_IDS.userLogIn,
+  "user log out": AUDIT_ACTION_IDS.userLogOut,
+  "project sign in": AUDIT_ACTION_IDS.projectSignIn,
+  "project sign out": AUDIT_ACTION_IDS.projectSignOut,
+  "project completed": AUDIT_ACTION_IDS.projectCompleted,
+  "task completed": AUDIT_ACTION_IDS.taskCompleted,
+  "task created": AUDIT_ACTION_IDS.taskCreated,
+  "budget changed": AUDIT_ACTION_IDS.budgetChanged,
+  "goals changed": AUDIT_ACTION_IDS.goalsChanged,
+  "value changed": AUDIT_ACTION_IDS.valueChanged,
+  "popup - unavailable task": AUDIT_ACTION_IDS.unavailableTask,
+};
 
 vi.mock("../database/queries/audit_logs.js", () => ({
+  getAuditActionId: vi.fn(),
   logAction: vi.fn(),
 }));
 vi.mock("../database/queries/projects.js", () => ({
@@ -116,6 +145,13 @@ app.use(tasksRouter.routes());
 describe("controller audit actions", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.mocked(getAuditActionId).mockImplementation(async (_db, actionName) => {
+      const actionId = auditActionIdByName[actionName];
+      if (actionId === undefined) {
+        throw new Error(`Unknown test action: ${actionName}`);
+      }
+      return actionId;
+    });
     vi.mocked(projectExists).mockResolvedValue(true);
     vi.mocked(getTaskByIdForUpdate).mockResolvedValue(task);
     vi.mocked(getTaskById).mockResolvedValue(task);
@@ -146,8 +182,8 @@ describe("controller audit actions", () => {
   });
 
   it.each([
-    ["sign-in", "project sign in"],
-    ["sign-out", "project sign out"],
+    ["sign-in", AUDIT_ACTION_IDS.projectSignIn],
+    ["sign-out", AUDIT_ACTION_IDS.projectSignOut],
   ])("logs project %s with its user and project", async (path, action) => {
     const response = await request(app.callback()).post(
       `/projects/${projectId}/${path}`,
@@ -178,9 +214,9 @@ describe("controller audit actions", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual(updatedProject);
     expect(vi.mocked(logAction).mock.calls.map((call) => call[2])).toEqual([
-      "task completed",
-      "budget changed",
-      "value changed",
+      AUDIT_ACTION_IDS.taskCompleted,
+      AUDIT_ACTION_IDS.budgetChanged,
+      AUDIT_ACTION_IDS.valueChanged,
     ]);
     for (const [db, actor, , ids] of vi.mocked(logAction).mock.calls) {
       expect(db.isTransaction).toBe(true);
@@ -200,7 +236,7 @@ describe("controller audit actions", () => {
     expect(logAction).toHaveBeenLastCalledWith(
       expect.anything(),
       userId,
-      "project completed",
+      AUDIT_ACTION_IDS.projectCompleted,
       { projectId },
     );
   });
@@ -242,7 +278,7 @@ describe("controller audit actions", () => {
       expect(logAction).toHaveBeenCalledExactlyOnceWith(
         expect.anything(),
         userId,
-        "popup - unavailable task",
+        AUDIT_ACTION_IDS.unavailableTask,
         { projectId, taskId },
       );
       expect(markExecuted).not.toHaveBeenCalled();
@@ -298,7 +334,7 @@ describe("controller audit actions", () => {
     expect(logAction).toHaveBeenCalledExactlyOnceWith(
       expect.anything(),
       userId,
-      "popup - unavailable task",
+      AUDIT_ACTION_IDS.unavailableTask,
       { projectId, taskId },
     );
   });
@@ -331,7 +367,7 @@ describe("controller audit actions", () => {
 
     expect(response.status).toBe(200);
     expect(vi.mocked(logAction).mock.calls.map((call) => call[2])).toEqual([
-      "task completed",
+      AUDIT_ACTION_IDS.taskCompleted,
     ]);
   });
 
@@ -459,7 +495,7 @@ describe("controller audit actions", () => {
     expect(logAction).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ isTransaction: true }),
       userId,
-      "task created",
+      AUDIT_ACTION_IDS.taskCreated,
       { projectId: created.project, taskId: created.task_id },
     );
     expect(vi.mocked(logAction).mock.calls[0]![0]).toBe(
@@ -670,7 +706,7 @@ describe("controller audit actions", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       userId,
-      "budget changed",
+      AUDIT_ACTION_IDS.budgetChanged,
       {
         projectId,
       },

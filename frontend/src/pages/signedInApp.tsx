@@ -5,13 +5,13 @@ import { useSignInToProject } from "../API/projects/useSignInToProject";
 import { useSignOutOfProject } from "../API/projects/useSignOutOfProject";
 import { useLogout } from "../API/users/useLogout";
 import { useGlobalStore } from "../store/useGlobalStore";
-import UserInfo from "../components/userInfo";
-import ProjectBoardPage from "./projectBoard";
+import AppHeader from "../components/appHeader";
+import ErrorMessage from "../components/errorMessage";
+import ProjectBoard from "./projectBoard";
 import SignIntoProject from "./signIntoProject";
 import { selectProject } from "../functions/selectProject";
 import { handleLogout } from "../functions/handleLogout";
 import { leaveProject } from "../functions/leaveProject";
-import "../styles/ErrorBanner.css";
 
 export default function SignedInApp() {
   const projectId = useGlobalStore((s) => s.projectId);
@@ -55,20 +55,11 @@ export default function SignedInApp() {
 
   const onLeaveProject = () => leaveProject(sessionCtx);
 
-  const errorBanner = error && (
-    <p role="alert" className="error-banner">
-      {error}
-    </p>
-  );
-
   if (projects.isPending || projects.isError) {
     return (
       <>
-        <header className="project-header">
-          <h1 className="project-header__title">Project board</h1>
-          <UserInfo onLogout={onLogout} disabled={busy} />
-        </header>
-        {errorBanner}
+        <AppHeader onLogout={onLogout} disabled={busy} />
+        <ErrorMessage message={error} />
         <main className="center-page">
           {projects.isPending ? (
             <p className="muted">Loading projects…</p>
@@ -94,7 +85,7 @@ export default function SignedInApp() {
   return (
     <>
       {projectId && !projectMissing ? ( //project is chosen and exists
-        <ProjectBoardPage //go the project board page (component)
+        <ProjectBoard //go to the project board (component)
           key={projectId}
           projectId={projectId}
           projects={projects.data}
@@ -102,6 +93,7 @@ export default function SignedInApp() {
           onLeaveProject={onLeaveProject}
           onLogout={onLogout}
           busy={busy}
+          actionError={error}
         />
       ) : (
         //no chosen project
@@ -110,9 +102,9 @@ export default function SignedInApp() {
           onEnter={onSelectProject}
           onLogout={onLogout}
           busy={busy}
+          error={error}
         />
       )}
-      {errorBanner}
     </>
   );
 }

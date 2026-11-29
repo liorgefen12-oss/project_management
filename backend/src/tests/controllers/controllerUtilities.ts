@@ -9,7 +9,10 @@ import {
 } from "kysely";
 import { vi } from "vitest";
 import type { Database } from "../../database/types.js";
-import { logAction } from "../../database/queries/audit_logs.js";
+import {
+  getAuditActionId,
+  logAction,
+} from "../../database/queries/audit_logs.js";
 import {
   areAllProjectTasksExecuted,
   getProjectById,
@@ -48,6 +51,7 @@ export {
   getTaskProjectBudget,
   insertProject,
   insertTask,
+  getAuditActionId,
   logAction,
   markExecuted,
   updateProject,
@@ -58,6 +62,19 @@ export {
 export const userId = "00000000-0000-4000-8000-000000000001";
 export const projectId = "00000000-0000-4000-8000-000000000002";
 export const taskId = "00000000-0000-4000-8000-000000000003";
+export const testAuditActionIds: Record<string, number> = {
+  "user log in": 1,
+  "user log out": 2,
+  "project sign in": 3,
+  "project sign out": 4,
+  "project completed": 5,
+  "task completed": 6,
+  "task created": 7,
+  "budget changed": 8,
+  "goals changed": 9,
+  "value changed": 10,
+  "popup - unavailable task": 11,
+};
 export const task = {
   task_id: taskId,
   task_name: "Test task",
@@ -96,6 +113,13 @@ app.use(tasksRouter.routes());
 
 export function resetControllerMocks() {
   vi.resetAllMocks();
+  vi.mocked(getAuditActionId).mockImplementation(async (_db, actionName) => {
+    const actionId = testAuditActionIds[actionName];
+    if (actionId === undefined) {
+      throw new Error(`Unknown test action: ${actionName}`);
+    }
+    return actionId;
+  });
   vi.mocked(projectExists).mockResolvedValue(true);
   vi.mocked(getTaskByIdForUpdate).mockResolvedValue(task);
   vi.mocked(getTaskById).mockResolvedValue(task);

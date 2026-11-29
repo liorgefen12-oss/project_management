@@ -24,7 +24,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: url("../../../assets/pictures/v-mark.jpg") center / 140% no-repeat;
+  background: url("../pictures/v-mark.jpg") center / 140% no-repeat;
   mix-blend-mode: multiply;
   opacity: 0.85;
   pointer-events: none;

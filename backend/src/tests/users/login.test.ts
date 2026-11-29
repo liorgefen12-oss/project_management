@@ -6,6 +6,7 @@ vi.mock("../../database/queries/users.js", () => ({
   getUserById: vi.fn(),
 }));
 vi.mock("../../database/queries/audit_logs.js", () => ({
+  getAuditActionId: vi.fn(),
   logAction: vi.fn(),
   getLogs: vi.fn(),
   getLogsByProjectId: vi.fn(),
@@ -13,19 +14,25 @@ vi.mock("../../database/queries/audit_logs.js", () => ({
 }));
 
 import {
+  configureAuditActionMock,
   configureValidLogin,
   createContext,
   createUserApp,
   getUserById,
   getUserByEmail,
+  getAuditActionId,
   loggedInUser,
   login,
   logAction,
+  testAuditActionIds,
   user,
 } from "./userUtilities.js";
 
 describe("user login", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    configureAuditActionMock();
+  });
 
   it("sets a JWT cookie after successful login", async () => {
     const password = "correct-password";
@@ -81,6 +88,10 @@ describe("user login", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       user.user_id,
+      testAuditActionIds["user log in"],
+    );
+    expect(getAuditActionId).toHaveBeenCalledWith(
+      expect.anything(),
       "user log in",
     );
   });

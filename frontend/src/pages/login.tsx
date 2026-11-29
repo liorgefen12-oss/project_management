@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "../API/apiErrorClass";
 import { useLogin } from "../API/users/useLogin";
+import AppHeader from "../components/appHeader";
 import "../styles/input.css";
 
 export default function Login() {
@@ -14,8 +15,10 @@ export default function Login() {
   }
 
   return (
-    <main className="center-page">
-      <section className="panel">
+    <>
+      <AppHeader />
+      <main className="center-page">
+        <section className="panel">
         <h1 className="popup__title">Welcome back</h1>
         <p className="muted">Log in to view your project board.</p>
 
@@ -54,7 +57,8 @@ export default function Login() {
             {login.isPending ? "Logging in…" : "Log in"}
           </button>
         </form>
-      </section>
-    </main>
+        </section>
+      </main>
+    </>
   );
 }

@@ -1,5 +1,8 @@
 import type { Transaction } from "kysely";
-import { logAction } from "../../database/queries/audit_logs.js";
+import {
+  getAuditActionId,
+  logAction,
+} from "../../database/queries/audit_logs.js";
 import {
   areAllProjectTasksExecuted,
   refreshProjectGoalsMet,
@@ -14,6 +17,9 @@ export async function logProjectCompletion(
 ) {
   await refreshProjectGoalsMet(trx, projectId);
   if (await areAllProjectTasksExecuted(trx, projectId)) {
-    await logAction(trx, userId, "project completed", { projectId });
+    const actionId = await getAuditActionId(trx, "project completed");
+    await logAction(trx, userId, actionId, {
+      projectId,
+    });
   }
 }

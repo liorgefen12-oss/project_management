@@ -79,14 +79,14 @@
       log_id uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY,
       project_id uuid,
       task_id uuid,
-      user_id uuid NOT NULL,
+      action_performer_id uuid NOT NULL,
       action_id integer NOT NULL,
       created_at timestamptz DEFAULT now() NOT NULL,
       CONSTRAINT logs_project_id_fkey FOREIGN KEY (project_id)
         REFERENCES public.projects(project_id),
       CONSTRAINT logs_task_id_fkey FOREIGN KEY (task_id)
         REFERENCES public.tasks(task_id),
-      CONSTRAINT logs_user_id_fkey FOREIGN KEY (user_id)
+      CONSTRAINT logs_action_performer_id_fkey FOREIGN KEY (action_performer_id)
         REFERENCES public.users(user_id),
       CONSTRAINT logs_action_id_fkey FOREIGN KEY (action_id)
         REFERENCES audit.task_actions(action_id)

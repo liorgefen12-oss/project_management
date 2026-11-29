@@ -1,9 +1,7 @@
 import type { Project } from "../API/types";
-import icon from "../../../assets/pictures/icon-no-background.png";
+import AppHeader from "./appHeader";
 import BackToProjectsButton from "./backToProjectsButton";
 import ProjectDropdown from "./projectDropdown";
-import UserInfo from "./userInfo";
-import "../styles/ProjectHeader.css";
 
 type ProjectHeaderProps = {
   projects: Project[];
@@ -23,11 +21,7 @@ export default function ProjectHeader({
   busy,
 }: ProjectHeaderProps) {
   return (
-    <header className="project-header">
-      <h1 className="project-header__title">
-        Library Projects Management
-        <img className="project-header__icon" src={icon} alt="" />
-      </h1>
+    <AppHeader onLogout={onLogout} disabled={busy}>
       <div className="project-header__switch">
         <ProjectDropdown
           projects={projects}
@@ -39,7 +33,6 @@ export default function ProjectHeader({
         <span></span>
         <BackToProjectsButton onClick={onLeaveProject} disabled={busy} />
       </div>
-      <UserInfo onLogout={onLogout} disabled={busy} />
-    </header>
+    </AppHeader>
   );
 }

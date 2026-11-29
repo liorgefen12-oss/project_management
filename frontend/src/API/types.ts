@@ -54,7 +54,7 @@ interface AuditLog {
   log_id: string;
   project_id: string | null;
   task_id: string | null;
-  user_id: string;
+  action_performer_id: string;
   action_id: number;
   created_at: string;
 }
