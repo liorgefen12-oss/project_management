@@ -50,7 +50,7 @@ export async function editProject(ctx: Context) {
     ctx.body = { message: messages[200].projectUpdatedSuccessfully, project };
   } catch (err: any) {
     if (err?.code === "23505") {
-      throw new ConflictError(messages[409].projectAlreadyExists, { cause: err });
+      throw new ConflictError(messages[409].projectAlreadyExists);
     }
     throw err;
   }

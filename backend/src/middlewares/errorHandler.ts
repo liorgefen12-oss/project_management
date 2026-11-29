@@ -18,7 +18,7 @@ export async function errorHandler(ctx: Context, next: Next) {
       typeof err.status === "number" &&
       err.status === 400
     ) {
-      err = new MalformedInputError(undefined, { cause: err });
+      err = new MalformedInputError();
     }
 
     if (err instanceof ZodValidationError || err instanceof z.ZodError) {
@@ -39,7 +39,7 @@ export async function errorHandler(ctx: Context, next: Next) {
       "code" in err &&
       err.code === "22003"
     ) {
-      err = new OutOfRangeError(undefined, { cause: err });
+      err = new OutOfRangeError();
     }
 
     let status = 500;

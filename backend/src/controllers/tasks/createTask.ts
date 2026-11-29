@@ -46,10 +46,10 @@ export async function createTask(ctx: Context) {
   } catch (err: unknown) {
     if (err && typeof err === "object" && "code" in err) {
       if (err.code === "23505") {
-        throw new ConflictError(messages[409].taskPositionTaken, { cause: err });
+        throw new ConflictError(messages[409].taskPositionTaken);
       }
       if (err.code === "23503") {
-        throw new ConflictError(messages[409].taskReferenceMissing, { cause: err });
+        throw new ConflictError(messages[409].taskReferenceMissing);
       }
     }
     throw err;
