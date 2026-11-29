@@ -6,11 +6,15 @@ import { createDatabase } from "./database/db.js";
 import { createJwtService } from "./functions/authentication/jwt.js";
 
 const environment = loadEnvironment();
-const pool = new Pool({ connectionString: environment.DATABASE_URL });
-// Without a listener, an idle client error (e.g. the database restarting) crashes the process
-pool.on("error", (error) =>
-  console.error("Idle PostgreSQL client error", error),
-);
+const pool = new Pool({ connectionString: environment.DATABASE_URL }); //group of db connections
+
+// listen for idle connection error
+pool.on("error", (error) => {
+  console.error("Unexpected error on an idle PostgreSQL connection:", {
+    code: "code" in error ? error.code : undefined,
+    message: error.message,
+  });
+});
 const database = createDatabase(pool);
 const app = createApp({
   //koa app

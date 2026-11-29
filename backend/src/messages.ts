@@ -15,7 +15,6 @@ export const messages = {
     outlookEmailRequired: "Must be an @outlook.com email",
     duplicatePredecessors: "Duplicate predecessor IDs",
     nothingToUpdate: "Nothing to update",
-    expectedBudgetWithoutBudget: "expected_budget can only be sent together with budget",
     validationErrors(issues: readonly { message: string }[]) {
       return issues.map((issue) => issue.message);
     },
@@ -34,7 +33,8 @@ export const messages = {
     budgetChangedMeanwhile:
       "The budget changed since you opened the form. Reload the project and try again",
     insufficientBudget: "Not enough budget",
-    invalidPredecessors: "Task predecessors must exist and be executed without cycles",
+    invalidPredecessors:
+      "Task predecessors must exist and be executed without cycles",
     completePredecessorFirst(taskName: string) {
       return `Complete "${taskName}" first`;
     },
