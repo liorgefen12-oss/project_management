@@ -1,17 +1,25 @@
+# ---- Stage 1: build the React app ----
 FROM node:22-alpine AS build
-WORKDIR /app #set working directory
-COPY package.json package-lock.json ./     #copy all packages first
-RUN npm ci #clean install packages, without the cached ones
-COPY index.html tsconfig.json vite.config.ts ./ #copy actual project
-COPY src ./src
+WORKDIR /app
+
+# Copy dependency files first so Docker can cache the install step
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Copy the rest of the project (.dockerignore keeps out node_modules, dist, .env)
+COPY . .
 RUN npm run build
 
+# ---- Stage 2: serve the built files with nginx ----
 FROM nginx:alpine
+
+# Built React files go where nginx serves from
 COPY --from=build /app/dist /usr/share/nginx/html
-# Puts the built React files where nginx looks for
+
+# Replace nginx's default config with ours
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-# puts the nginx instructions where nginx reads its configuration.
+
 EXPOSE 80
+
+# Keep nginx in the foreground, otherwise the container exits immediately
 CMD ["nginx", "-g", "daemon off;"]
-#when the a container built from this image starts
-#keep nginx run in the forgrround, no detaching

@@ -10,8 +10,11 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const res = await fetch(`/api${path}`, {
     ...options,
-    credentials: "include",
-    headers: { "Content-Type": "application/json", ...options.headers },
+    credentials: "include", //include the cookies with the request - how cookies reach backend
+    headers: {
+      "Content-Type": "application/json", //request body is json
+      ...options.headers, //extra request headers
+    },
   });
 
   if (res.status === 401) {
