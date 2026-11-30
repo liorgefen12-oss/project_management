@@ -29,7 +29,6 @@ import {
   getTaskProject,
   insertTask,
   markExecuted,
-  lockProjectTaskChanges,
   updateTask,
   updateTaskPosition,
   getProjectBoardTasks,
@@ -94,7 +93,6 @@ vi.mock("../database/queries/tasks.js", () => ({
   getTaskProjectBudget: vi.fn(),
   getProjectBoardTasks: vi.fn(),
   getProjectTaskPredecessors: vi.fn(),
-  lockProjectTaskChanges: vi.fn(),
   updateTask: vi.fn(),
   updateTaskPosition: vi.fn(),
 }));
@@ -117,7 +115,8 @@ const boardTask = {
   ...task,
   predecessor_ids: [],
 } satisfies Awaited<ReturnType<typeof getProjectBoardTasks>>[number];
-const updatedProject = { project_id: projectId, budget: 90, value: 5 };
+const updatedProject = { project_id: projectId,
+      completed: false, budget: 90, value: 5 };
 const driver = new DummyDriver();
 const commitTransaction = vi.spyOn(driver, "commitTransaction");
 const rollbackTransaction = vi.spyOn(driver, "rollbackTransaction");
@@ -591,10 +590,6 @@ describe("controller audit actions", () => {
       message: "Task updated successfully",
       task: edited,
     });
-    expect(lockProjectTaskChanges).toHaveBeenCalledWith(
-      expect.anything(),
-      projectId,
-    );
     expect(updateTask).toHaveBeenCalledWith(
       expect.objectContaining({ isTransaction: true }),
       taskId,
@@ -616,6 +611,7 @@ describe("controller audit actions", () => {
   it("uses zero as the initial project value", async () => {
     const newProject = {
       project_id: projectId,
+      completed: false,
       name: "New project",
       description: "",
       budget: 10,
@@ -640,6 +636,7 @@ describe("controller audit actions", () => {
     const goals = { steps: 12, cost: 800 };
     vi.mocked(insertProject).mockResolvedValue({
       project_id: projectId,
+      completed: false,
       name: "Goal project",
       description: "",
       budget: 10,
@@ -673,6 +670,7 @@ describe("controller audit actions", () => {
   it("edits a project and logs a budget change only when the budget changes", async () => {
     const current: Project = {
       project_id: projectId,
+      completed: false,
       name: "Project",
       description: "",
       budget: 100,
@@ -723,8 +721,6 @@ describe("controller audit actions", () => {
       .send({ value: 5 });
     expect(valueEdit.status).toBe(400);
     for (const body of [
-      { expected_budget: 100 },
-      { description: "x", expected_budget: 100 },
       { budget: 2_147_483_648 },
     ]) {
       const response = await request(app.callback())
@@ -733,37 +729,6 @@ describe("controller audit actions", () => {
       expect(response.status).toBe(400);
     }
     expect(updateProject).not.toHaveBeenCalled();
-  });
-
-  it("rejects a budget edit when the budget changed since the client loaded it", async () => {
-    const current: Project = {
-      project_id: projectId,
-      name: "Project",
-      description: "",
-      budget: 90,
-      value: 0,
-      goals: null,
-      goals_met: null,
-    };
-    vi.mocked(getProjectByIdForUpdate).mockResolvedValue(current);
-    vi.mocked(updateProject).mockImplementation(
-      async (_db, _id, changes) => ({ ...current, ...changes }),
-    );
-
-    const stale = await request(app.callback())
-      .patch(`/projects/${projectId}`)
-      .send({ budget: 150, expected_budget: 100 });
-    expect(stale.status).toBe(409);
-    expect(updateProject).not.toHaveBeenCalled();
-    expect(rollbackTransaction).toHaveBeenCalledOnce();
-
-    const fresh = await request(app.callback())
-      .patch(`/projects/${projectId}`)
-      .send({ budget: 150, expected_budget: 90 });
-    expect(fresh.status).toBe(200);
-    expect(updateProject).toHaveBeenCalledWith(expect.anything(), projectId, {
-      budget: 150,
-    });
   });
 
   it("returns 404 when editing a missing project", async () => {

@@ -130,6 +130,17 @@
 .task-card__edit:hover {
   color: var(--color-primary);
 }
+.task-card__description-button {
+  align-self: flex-start;
+  margin: 0 var(--space-2) var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 /* dollar sign before the cost */
 .task-card--cost::after {

@@ -1,6 +1,4 @@
-import { useProjectCompletion } from "../API/projects/useProjectCompletion";
-import { errorMessage } from "../API/apiErrorClass";
-import type { Project } from "../API/types";
+import type { Project, ProjectCompletion } from "../API/types";
 import { getProjectGoals } from "../functions/projectGoals";
 
 type ProjectDescriptionProps = {
@@ -10,6 +8,10 @@ type ProjectDescriptionProps = {
   taskCount: number;
   executedCount: number;
   onEdit: () => void;
+  completion?: ProjectCompletion;
+  completionLoading?: boolean;
+  onComplete?: () => void;
+  completing?: boolean;
 };
 
 export default function ProjectDescription({
@@ -19,9 +21,12 @@ export default function ProjectDescription({
   taskCount,
   executedCount,
   onEdit,
+  completion,
+  completionLoading = false,
+  onComplete,
+  completing = false,
 }: ProjectDescriptionProps) {
-  const completion = useProjectCompletion(project.project_id);
-  const completed = completion.data?.completed ?? false;
+  const completed = completion?.completed ?? project.completed;
   const goals = getProjectGoals(project.goals);
 
   return (
@@ -31,17 +36,35 @@ export default function ProjectDescription({
     >
       <div className="project-summary__head">
         <h2 className="project-summary__name">{project.name}</h2>
-        {completion.data && (
+        {completion && (
           <span
             className={`project-summary__status${completed ? " project-summary__status--done" : ""}`}
           >
             {completed ? "Completed" : "In progress"}
           </span>
         )}
+        {!completed && onComplete && (
+          <button
+            type="button"
+            className="btn"
+            onClick={onComplete}
+            disabled={
+              completing || completionLoading || !completion?.can_complete
+            }
+            title={
+              completion?.can_complete
+                ? "Mark this project as completed"
+                : "Execute all project tasks before completing it"
+            }
+          >
+            {completing ? "Completing…" : "Mark as completed"}
+          </button>
+        )}
         <button
           type="button"
           className="btn btn--secondary project-summary__edit"
           onClick={onEdit}
+          disabled={completed}
         >
           Edit project
         </button>
@@ -49,16 +72,18 @@ export default function ProjectDescription({
       <p className="project-summary__description">{project.description}</p>
       {goals && (
         <p className="project-summary__goals">
-          Goal - complete the project in under {goals.steps} steps with under{" "}
-          {goals.cost}$ spent.
+          Goal - complete the project
+          {goals.steps !== null && ` in under ${goals.steps} steps`}
+          {goals.steps !== null && goals.cost !== null && " and"}
+          {goals.cost !== null && ` with under ${goals.cost}$ spent`}.
         </p>
       )}
       <p className="project-summary__goals">
         goals met?{" "}
-        {completion.isPending
+        {completionLoading
           ? "Checking..."
-          : completion.error
-            ? errorMessage(completion.error)
+          : !completion
+            ? "Completion status unavailable"
             : !completed
               ? "project isn't completed yet"
               : project.goals_met === null

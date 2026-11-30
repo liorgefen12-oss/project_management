@@ -1,9 +1,16 @@
 import type { Context } from "koa";
 import type { Kysely } from "kysely";
 import type { Database } from "../../database/interfaces.js";
-import { getTaskAllPredecessors, getTaskProject } from "../../database/queries/tasks.js";
-import { NotFoundError } from "../../errorClasses.js";
-import { messages } from "../../messages.js";
+import {
+  getTaskAllPredecessors,
+  getTaskProject,
+} from "../../database/queries/allQueries.js";
+import {
+  NotFoundError,
+  Entity,
+  RuleViolation,
+  BusinessRulesError,
+} from "../../errorClasses.js";
 
 export async function validatePredecessors(
   ctx: Context,
@@ -12,21 +19,19 @@ export async function validatePredecessors(
   predecessorIds: readonly string[],
   taskId?: string,
 ) {
-  if (new Set(predecessorIds).size !== predecessorIds.length) {
-    ctx.throw(400, messages[400].duplicatePredecessors);
-  }
-
   for (const predecessorId of predecessorIds) {
-    if (predecessorId === taskId) ctx.throw(400, messages[400].selfPredecessor);
+    if (predecessorId === taskId)
+      throw new BusinessRulesError(RuleViolation.SelfPredecessor);
     const predecessorProject = await getTaskProject(db, predecessorId);
-    if (!predecessorProject) throw new NotFoundError("Predecessor task", predecessorId);
+    if (!predecessorProject)
+      throw new NotFoundError(Entity.Predecessor, predecessorId);
     if (predecessorProject !== projectId) {
-      ctx.throw(400, messages[400].sameProjectPredecessors);
+      throw new BusinessRulesError(RuleViolation.SameProjectPredecessors);
     }
     if (taskId) {
       const ancestors = await getTaskAllPredecessors(db, predecessorId);
       if (ancestors.some((ancestor) => ancestor.task_id === taskId)) {
-        ctx.throw(400, messages[400].cyclicPredecessors);
+        throw new BusinessRulesError(RuleViolation.CyclicPredecessors);
       }
     }
   }
@@ -41,7 +46,7 @@ export function validatePredecessorOrder(
   for (const predecessorId of predecessorIds) {
     const predecessor = board.find((task) => task.task_id === predecessorId);
     if (!predecessor || predecessor.position >= taskPosition) {
-      ctx.throw(400, messages[400].predecessorOrderViolation);
+      throw new BusinessRulesError(RuleViolation.InvalidPredecessorPosition);
     }
   }
 }

@@ -1,5 +1,8 @@
-import type { DragEvent } from "react";
+import { useState, type DragEvent } from "react";
+import { useTaskDescription } from "../API/tasks/useTaskDescription";
+import { errorMessage } from "../API/apiErrorClass";
 import type { BoardTask } from "../API/types";
+import Popup from "./popup";
 import "../styles/TaskCard.css";
 
 type TaskCardProps = {
@@ -12,6 +15,7 @@ type TaskCardProps = {
   draggable?: boolean;
   onDragStart?: (event: DragEvent<HTMLElement>) => void;
   onDragEnd?: () => void;
+  readOnly?: boolean;
 };
 
 export default function TaskCard({
@@ -24,7 +28,10 @@ export default function TaskCard({
   draggable = false,
   onDragStart,
   onDragEnd,
+  readOnly = false,
 }: TaskCardProps) {
+  const [showDescription, setShowDescription] = useState(false);
+  const description = useTaskDescription(task.task_id, showDescription);
   const predecessorList = task.predecessor_ids
     .map((p) => {
       const predecessor = tasksById.get(p.predecessor_id);
@@ -80,7 +87,7 @@ export default function TaskCard({
       <div className="task-card__top">
         <span className="task-card__badge">#{task.position}</span>
         <h3 className="task-card__name">{task.task_name}</h3>
-        {!task.executed && (
+        {!task.executed && !readOnly && (
           <button
             type="button"
             className="task-card__edit"
@@ -90,6 +97,14 @@ export default function TaskCard({
           </button>
         )}
       </div>
+      <button
+        type="button"
+        className="task-card__description-button"
+        onClick={() => setShowDescription(true)}
+        draggable={false}
+      >
+        View description
+      </button>
       <div className="task-card__row task-card__row--split">
         <div>
           <span className="task-card__label">Cost</span>
@@ -133,13 +148,29 @@ export default function TaskCard({
           className={`task-card__execute${task.executed ? " task-card__execute--done" : ""}`}
           onClick={() => onExecute(task.task_id)}
           //tasks with predecessors look unclickable, but arent, to audit log the execution attempts
-          disabled={task.executed || isExecuting}
+          disabled={task.executed || isExecuting || readOnly}
           title={executeTitle}
           draggable={false}
         >
           {executeLabel}
         </button>
       </div>
+      {showDescription && (
+        <Popup
+          title={`${task.task_name} description`}
+          onClose={() => setShowDescription(false)}
+        >
+          {description.isPending ? (
+            <p className="muted">Loading description…</p>
+          ) : description.error ? (
+            <p role="alert" className="alert">
+              {errorMessage(description.error)}
+            </p>
+          ) : (
+            <p>{description.data?.description || "No description provided."}</p>
+          )}
+        </Popup>
+      )}
     </article>
   );
 }

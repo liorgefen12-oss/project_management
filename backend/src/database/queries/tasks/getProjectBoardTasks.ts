@@ -10,16 +10,7 @@ export function getProjectBoardTasks(
 ) {
   let query = db
     .selectFrom("public.tasks as t")
-    .select([
-      "task_id",
-      "task_name",
-      "description",
-      "cost",
-      "value",
-      "steps",
-      "executed",
-      "position",
-    ])
+    .selectAll()
     .select((eb) => [
       jsonArrayFrom(
         eb

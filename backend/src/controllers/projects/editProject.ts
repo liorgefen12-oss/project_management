@@ -1,5 +1,6 @@
 import type { Context } from "koa";
 import type { z } from "zod";
+import { Entity } from "../../errorClasses.js";
 import {
   getAuditActionId,
   logAction,
@@ -8,31 +9,38 @@ import {
   getProjectByIdForUpdate,
   updateProject,
 } from "../../database/queries/projects.js";
-import { ConflictError, NotFoundError } from "../../errorClasses.js";
+import {
+  BadRequest,
+  BadRequestError,
+  BusinessRulesError,
+  ConflictError,
+  NotFoundError,
+  RuleViolation,
+} from "../../errorClasses.js";
 import { messages } from "../../messages.js";
-import type { idParamSchema, updateProjectSchema } from "../../zod/schemas.js";
+import type {
+  idParamSchema,
+  updateProjectSchema,
+} from "../../schemas/schemas.js";
 
+const PROJECT_NAME_UNIQUE_CONSTRAINT = "projects_name_key";
 export async function editProject(ctx: Context) {
   const { params, body } = ctx.state.validated as {
     params: z.infer<typeof idParamSchema>;
     body: z.infer<typeof updateProjectSchema>;
   };
-  const { expected_budget, ...changes } = body;
+  const changes = body;
   if (!Object.values(changes).some((value) => value !== undefined)) {
-    ctx.throw(400, messages[400].nothingToUpdate);
-  }
-  if (expected_budget !== undefined && changes.budget === undefined) {
-    ctx.throw(400, messages[400].expectedBudgetWithoutBudget);
+    throw new BadRequestError(BadRequest.nothingToUpdate);
   }
   const userId = ctx.state.userId;
 
   try {
     const project = await ctx.database.transaction().execute(async (trx) => {
       const current = await getProjectByIdForUpdate(trx, params.id); //get the current projectand lock it until transaction commits or rolls back
-      if (!current) throw new NotFoundError("Project", params.id);
-      // Budget is an absolute value: don't overwrite spending that happened after the client loaded it
-      if (expected_budget !== undefined && expected_budget !== current.budget) {
-        throw new ConflictError(messages[409].budgetChangedMeanwhile);
+      if (!current) throw new NotFoundError(Entity.Project, params.id);
+      if (current.completed) {
+        throw new ConflictError(RuleViolation.ProjectCompleted);
       }
       const updated = await updateProject(trx, params.id, changes);
       // Same audit action as spending budget on a task
@@ -55,8 +63,11 @@ export async function editProject(ctx: Context) {
     });
     ctx.body = { message: messages[200].projectUpdatedSuccessfully, project };
   } catch (err: any) {
-    if (err?.code === "23505") {
-      throw new ConflictError(messages[409].projectAlreadyExists);
+    if (
+      err?.code === 23505 &&
+      err?.constraint === PROJECT_NAME_UNIQUE_CONSTRAINT
+    ) {
+      throw new BusinessRulesError(RuleViolation.ProjectAlreadyExists);
     }
     throw err;
   }

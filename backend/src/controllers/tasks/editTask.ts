@@ -1,16 +1,26 @@
 import type { Context } from "koa";
 import type { z } from "zod";
+import { setHttpStatus } from "../../functions/setHttpStatus.js";
 import {
-  getTaskById,
   getTaskByIdForUpdate,
   getProjectBoardTasks,
-  lockProjectTaskChanges,
+  getProjectByIdForUpdate,
   updateTask,
-} from "../../database/queries/tasks.js";
-import { ConflictError, NotFoundError } from "../../errorClasses.js";
+} from "../../database/queries/allQueries.js";
+import {
+  ConflictError,
+  Entity,
+  NotFoundError,
+  BadRequest,
+  RuleViolation,
+  BadRequestError,
+} from "../../errorClasses.js";
 import { messages } from "../../messages.js";
-import type { idParamSchema, updateTaskSchema } from "../../zod/schemas.js";
-import { validatePredecessors, validatePredecessorOrder } from "./validatePredecessors.js";
+import type { idParamSchema, updateTaskSchema } from "../../schemas/schemas.js";
+import {
+  validatePredecessors,
+  validatePredecessorOrder,
+} from "./validatePredecessors.js";
 
 export async function editTask(ctx: Context) {
   const { params, body } = ctx.state.validated as {
@@ -18,17 +28,19 @@ export async function editTask(ctx: Context) {
     body: z.infer<typeof updateTaskSchema>;
   };
   if (!Object.values(body).some((value) => value !== undefined)) {
-    ctx.throw(400, messages[400].nothingToUpdate);
+    throw new BadRequestError(BadRequest.nothingToUpdate);
   }
-  const initialTask = await getTaskById(ctx.database, params.id);
-  if (!initialTask) throw new NotFoundError("Task", params.id);
 
   const task = await ctx.database.transaction().execute(async (trx) => {
-    await lockProjectTaskChanges(trx, initialTask.project);
     const currentTask = await getTaskByIdForUpdate(trx, params.id);
-    if (!currentTask) throw new NotFoundError("Task", params.id);
+    if (!currentTask) throw new NotFoundError(Entity.Task, params.id);
+    const project = await getProjectByIdForUpdate(trx, currentTask.project);
+    if (!project) throw new NotFoundError(Entity.Project, currentTask.project);
+    if (project.completed) {
+      throw new ConflictError(RuleViolation.ProjectCompleted);
+    }
     if (currentTask.executed)
-      throw new ConflictError(messages[409].executedTaskReadOnly);
+      throw new ConflictError(RuleViolation.ExecutedTaskReadOnly);
     const { predecessor_ids, ...changes } = body;
     if (predecessor_ids !== undefined) {
       await validatePredecessors(
@@ -49,4 +61,5 @@ export async function editTask(ctx: Context) {
     return updateTask(trx, params.id, changes, predecessor_ids);
   });
   ctx.body = { message: messages[200].taskUpdatedSuccessfully, task };
+  setHttpStatus(ctx, 200);
 }

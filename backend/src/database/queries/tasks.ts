@@ -4,10 +4,10 @@ export { getProjectTaskPredecessors } from "./tasks/getProjectTaskPredecessors.j
 export { getTaskAllPredecessors } from "./tasks/getTaskAllPredecessors.js";
 export { getTaskById } from "./tasks/getTaskById.js";
 export { getTaskByIdForUpdate } from "./tasks/getTaskByIdForUpdate.js";
+export { getTaskDescriptionByTaskId } from "./tasks/getTaskDescriptionByTaskId.js";
 export { getTaskProject } from "./tasks/getTaskProject.js";
 export { getTaskProjectBudget } from "./tasks/getTaskProjectBudget.js";
 export { insertTask } from "./tasks/insertTask.js";
-export { lockProjectTaskChanges } from "./tasks/lockProjectTaskChanges.js";
 export { markExecuted } from "./tasks/markExecuted.js";
 export { updateTask } from "./tasks/updateTask.js";
 export { updateTaskPosition } from "./tasks/updateTaskPosition.js";

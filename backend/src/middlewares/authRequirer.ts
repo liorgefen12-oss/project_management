@@ -1,16 +1,17 @@
 import type { Middleware } from "koa";
-import { COOKIE_NAME } from "../config/cookieSettings.js";
+import { AUTH_COOKIE } from "../config/cookieSettings.js";
+import { NotAuthenticatedError } from "../errorClasses.js";
 export const requireAuthentication: Middleware = async (ctx, next) => {
   //the cookies are sent automatically with the browser request header
-  const token = ctx.cookies.get(COOKIE_NAME, { signed: false });
+  const token = ctx.cookies.get(AUTH_COOKIE, { signed: false });
   //signed : false means not to check for a koa cookie signature
-  if (!token) return ctx.throw(401, "Not authenticated");
+  if (!token) throw new NotAuthenticatedError();
 
   try {
     ctx.state.userId = ctx.jwt.verifyToken(token);
     //check the token and save the user id if verified
   } catch {
-    ctx.throw(401, "Invalid or expired token");
+    throw new NotAuthenticatedError("invalid token");
   }
   await next();
 };

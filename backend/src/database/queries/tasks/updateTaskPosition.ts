@@ -1,5 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import type { Database } from "../../interfaces.js";
+import { BadRequest, BadRequestError } from "../../../errorClasses.js";
 
 export async function updateTaskPosition(
   db: Kysely<Database>,
@@ -7,7 +8,7 @@ export async function updateTaskPosition(
   newPosition: number,
 ): Promise<void> {
   if (!Number.isInteger(newPosition)) {
-    throw new RangeError("Task position must be an integer.");
+    throw new BadRequestError(BadRequest.InvalidTaskPosition);
   }
   await sql`
     select public.update_task_position(${taskId}::uuid, ${newPosition}::integer)

@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { dbInteger } from "./types.js";
+import { integer } from "./types.js";
 
 export const moveTaskSchema = z
   .object({
-    position: dbInteger().positive(),
+    position: integer().positive(),
   })
   .strict();

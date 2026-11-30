@@ -1,6 +1,8 @@
 import type { Context } from "koa";
-import { getAllProjects } from "../../database/queries/projects.js";
+import { setHttpStatus } from "../../functions/setHttpStatus.js";
+import { getAllProjects } from "../../database/queries/allQueries.js";
 
 export async function listProjects(ctx: Context) {
   ctx.body = await getAllProjects(ctx.database);
+  setHttpStatus(ctx, 200);
 }

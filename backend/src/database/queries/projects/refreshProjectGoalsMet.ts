@@ -1,4 +1,4 @@
-import { sql, type Kysely } from "kysely";
+import type { Kysely } from "kysely";
 import type { Database, Project } from "../../interfaces.js";
 import { selectProjects } from "./selectProjects.js";
 
@@ -10,17 +10,49 @@ export async function refreshProjectGoalsMet(
 ): Promise<Project> {
   await db
     .updateTable("public.project_goals")
-    .set({
-      met: sql<boolean | null>`(
-        select case
-          when count(*) = 0 or not bool_and(t.executed) then null
-          else sum(t.cost) < public.project_goals.cost
-            and sum(t.steps) < public.project_goals.steps
-        end
-        from public.tasks t
-        where t.project = public.project_goals.project_id
-      )`,
-    })
+    .set(({ eb, ref }) => ({
+      met: eb
+        .selectFrom("public.tasks as t")
+        .select((taskEb) =>
+          taskEb
+            .case(taskEb.fn.countAll<number>())
+            .when(0)
+            .then(null)
+            .else(
+              taskEb
+                .case(taskEb.fn<boolean>("bool_and", ["t.executed"]))
+                .when(true)
+                .then(
+                  taskEb.cast<boolean>(
+                    taskEb.and([
+                      taskEb.or([
+                        taskEb(ref("public.project_goals.cost"), "is", null),
+                        taskEb(
+                          taskEb.fn.sum<number>("t.cost"),
+                          "<",
+                          ref("public.project_goals.cost"),
+                        ),
+                      ]),
+                      taskEb.or([
+                        taskEb(ref("public.project_goals.steps"), "is", null),
+                        taskEb(
+                          taskEb.fn.sum<number>("t.steps"),
+                          "<",
+                          ref("public.project_goals.steps"),
+                        ),
+                      ]),
+                    ]),
+                    "boolean",
+                  ),
+                )
+                .else(null)
+                .end(),
+            )
+            .end()
+            .as("met"),
+        )
+        .whereRef("t.project", "=", "public.project_goals.project_id"),
+    }))
     .where("project_id", "=", projectId)
     .execute();
   return selectProjects(db)

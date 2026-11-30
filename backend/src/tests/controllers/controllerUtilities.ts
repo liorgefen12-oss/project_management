@@ -133,6 +133,7 @@ export function resetControllerMocks() {
   vi.mocked(getProjectTaskPredecessors).mockResolvedValue([]);
   vi.mocked(getProjectById).mockResolvedValue({
     ...updatedProject,
+    completed: false,
     name: "Project",
     description: "",
     goals: null,
@@ -140,6 +141,7 @@ export function resetControllerMocks() {
   });
   vi.mocked(getProjectByIdForUpdate).mockResolvedValue({
     ...updatedProject,
+    completed: false,
     name: "Project",
     description: "",
     goals: null,

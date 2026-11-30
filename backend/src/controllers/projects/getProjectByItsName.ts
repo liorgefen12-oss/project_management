@@ -1,12 +1,16 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import { getProjectByName } from "../../database/queries/projects.js";
-import { NotFoundError } from "../../errorClasses.js";
-import type { projectNameRequestSchema } from "../../zod/schemas.js";
+import { setHttpStatus } from "../../functions/setHttpStatus.js";
+import { getProjectByName } from "../../database/queries/allQueries.js";
+import { Entity, NotFoundError } from "../../errorClasses.js";
+import type { projectNameRequestSchema } from "../../schemas/schemas.js";
 
 export async function getProjectByItsName(ctx: Context) {
-  const { query } = ctx.state.validated as z.infer<typeof projectNameRequestSchema>;
+  const { query } = ctx.state.validated as z.infer<
+    typeof projectNameRequestSchema
+  >;
   const project = await getProjectByName(ctx.database, query.name);
-  if (!project) throw new NotFoundError("Project");
+  if (!project) throw new NotFoundError(Entity.Project);
   ctx.body = project;
+  setHttpStatus(ctx, 200);
 }

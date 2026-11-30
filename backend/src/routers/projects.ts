@@ -5,6 +5,7 @@ import { editProject } from "../controllers/projects/editProject.js";
 import { getProject } from "../controllers/projects/getProject.js";
 import { getProjectByItsName } from "../controllers/projects/getProjectByItsName.js";
 import { getProjectCompletion } from "../controllers/projects/getProjectCompletion.js";
+import { completeProject } from "../controllers/projects/completeProject.js";
 import { listProjects } from "../controllers/projects/listProjects.js";
 import { listProjectTasks } from "../controllers/projects/listProjectTasks.js";
 import {
@@ -19,7 +20,7 @@ import {
   projectNameRequestSchema,
   projectTasksRequestSchema,
   updateProjectRequestSchema,
-} from "../zod/schemas.js";
+} from "../schemas/schemas.js";
 
 export const projectsRouter = new Router({ prefix: "/projects" });
 
@@ -37,6 +38,7 @@ projectsRouter.get(
   validate(projectNameRequestSchema),
   getProjectByItsName,
 );
+projectsRouter.post("/:id/complete", validate(idRequestSchema), completeProject);
 projectsRouter.get("/:id", validate(idRequestSchema), getProject);
 projectsRouter.get(
   "/:id/completed",

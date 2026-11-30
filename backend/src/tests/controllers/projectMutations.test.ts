@@ -27,6 +27,7 @@ describe("controller behavior", () => {
   it("uses zero as the initial project value", async () => {
     const newProject = {
       project_id: projectId,
+      completed: false,
       name: "New project",
       description: "",
       budget: 10,
@@ -50,6 +51,7 @@ describe("controller behavior", () => {
   it("edits a project and logs a budget change", async () => {
     const current = {
       project_id: projectId,
+      completed: false,
       name: "Project",
       description: "",
       budget: 100,
@@ -97,6 +99,7 @@ describe("controller behavior", () => {
   ])("logs goals changing from %j to %j", async (before, after) => {
     const current = {
       project_id: projectId,
+      completed: false,
       name: "Project",
       description: "",
       budget: 100,
@@ -123,6 +126,7 @@ describe("controller behavior", () => {
   it("does not log unchanged goals", async () => {
     const current = {
       project_id: projectId,
+      completed: false,
       name: "Project",
       description: "",
       budget: 100,

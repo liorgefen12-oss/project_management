@@ -6,14 +6,13 @@ type ProjectGoalsFieldsProps = {
   onStepsGoalChange: (value: string) => void;
 };
 
-// Optional as a pair: once one goal is filled in, the other becomes required
+// Each goal is optional and can be set independently.
 export default function ProjectGoalsFields({
   costGoal,
   stepsGoal,
   onCostGoalChange,
   onStepsGoalChange,
 }: ProjectGoalsFieldsProps) {
-  const hasGoals = costGoal !== "" || stepsGoal !== "";
   return (
     <>
       <label className="field">
@@ -23,7 +22,6 @@ export default function ProjectGoalsFields({
           type="number"
           min={0}
           step={1}
-          required={hasGoals}
           value={costGoal}
           onChange={(e) => onCostGoalChange(e.target.value)}
         />
@@ -35,7 +33,6 @@ export default function ProjectGoalsFields({
           type="number"
           min={0}
           step={1}
-          required={hasGoals}
           value={stepsGoal}
           onChange={(e) => onStepsGoalChange(e.target.value)}
         />

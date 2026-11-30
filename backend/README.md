@@ -59,7 +59,8 @@ Existing databases keep their data; no automatic seeding is performed.
 
 `src/database/db-schemas.sql` is the source of truth for the database structure. Docker
 runs it only when it creates a new database volume, so schema changes to an existing
-database must be applied manually (e.g. in pgAdmin). The integration tests also build
+database must be applied manually (e.g. apply
+`src/database/migrations/2026-11-30-project-completed.sql` in pgAdmin). The integration tests also build
 their tables from this file.
 
 ## Environment variables
@@ -93,9 +94,10 @@ All endpoints except `/health` and `/users/login` require logging in first.
 - `GET /projects` — List projects.
 - `POST /projects` — Create a project.
 - `GET /projects/:id` — Get a project's details.
-- `PATCH /projects/:id` — Update a project. When changing `budget`, send `expected_budget` (the budget the client last saw) to get a 409 instead of overwriting a concurrent spend.
+- `PATCH /projects/:id` — Update a project.
 - `GET /projects/by-name?name=...` — Find a project by name.
-- `GET /projects/:id/completed` — Check whether all tasks in a project are complete.
+- `GET /projects/:id/completed` — Get the user's completion state and whether every task is executed.
+- `POST /projects/:id/complete` — Mark a project complete after every task is executed.
 - `GET /projects/:id/tasks` — List a project's tasks; optionally filter with `?executed=true` or `?executed=false`.
 - `POST /projects/:id/sign-in` — Record entering a project.
 - `POST /projects/:id/sign-out` — Record leaving a project.

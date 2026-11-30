@@ -50,6 +50,9 @@ function TaskFieldsForm({
   onClose,
 }: FieldsFormProps) {
   const [fields, setFields] = useState(initial);
+  const taskNameTooLong = fields.task_name.trim().length > 50;
+  const taskDescriptionTooLong = fields.description.length > 250;
+  const hasLengthError = taskNameTooLong || taskDescriptionTooLong;
   const [changePredecessors, setChangePredecessors] =
     useState(!predecessorsOptional);
   const [predecessorIds, setPredecessorIds] = useState<string[]>(
@@ -109,7 +112,7 @@ function TaskFieldsForm({
             type="submit"
             form="task-form"
             className="btn"
-            disabled={pending}
+            disabled={pending || hasLengthError}
           >
             {pending ? "Saving…" : "Save"}
           </button>
@@ -122,19 +125,27 @@ function TaskFieldsForm({
           <input
             className="field__input"
             required
-            maxLength={50}
             value={fields.task_name}
             onChange={(e) => update("task_name", e.target.value)}
           />
+          {taskNameTooLong && (
+            <span role="alert" className="alert">
+              Task names must be 50 characters or fewer.
+            </span>
+          )}
         </label>
         <label className="field">
           <span className="field__label">Description</span>
           <textarea
             className="field__input"
-            maxLength={250}
             value={fields.description}
             onChange={(e) => update("description", e.target.value)}
           />
+          {taskDescriptionTooLong && (
+            <span role="alert" className="alert">
+              Task descriptions must be 250 characters or fewer.
+            </span>
+          )}
         </label>
         <div className="field-row">
           {numberField("cost", "Cost", 0)}

@@ -7,7 +7,9 @@ export async function insertProject(
   { goals, ...project }: NewProject,
 ): Promise<Project> {
   if (!db.isTransaction) {
-    return db.transaction().execute((trx) => insertProject(trx, { goals, ...project }));
+    return db
+      .transaction()
+      .execute((trx) => insertProject(trx, { goals, ...project }));
   }
   const { project_id } = await db
     .insertInto("public.projects")

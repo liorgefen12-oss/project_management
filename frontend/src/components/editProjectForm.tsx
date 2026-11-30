@@ -18,10 +18,14 @@ export default function EditProjectForm({ project, onClose }: EditProjectFormPro
   const [name, setName] = useState(project.name);
   const [description, setDescription] = useState(project.description);
   const [budget, setBudget] = useState(project.budget);
-  // The budget when the form was opened; the backend rejects the edit if it changed since
-  const [initialBudget] = useState(project.budget);
-  const [costGoal, setCostGoal] = useState(initialGoals ? String(initialGoals.cost) : "");
-  const [stepsGoal, setStepsGoal] = useState(initialGoals ? String(initialGoals.steps) : "");
+  const [costGoal, setCostGoal] = useState(
+    initialGoals?.cost == null ? "" : String(initialGoals.cost),
+  );
+  const [stepsGoal, setStepsGoal] = useState(
+    initialGoals?.steps == null ? "" : String(initialGoals.steps),
+  );
+  const nameTooLong = name.trim().length > 50;
+  const descriptionTooLong = description.length > 250;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,10 +33,7 @@ export default function EditProjectForm({ project, onClose }: EditProjectFormPro
     const changes: EditProjectInput = {};
     if (name !== project.name) changes.name = name;
     if (description !== project.description) changes.description = description;
-    if (budget !== initialBudget) {
-      changes.budget = budget;
-      changes.expected_budget = initialBudget;
-    }
+    if (budget !== project.budget) changes.budget = budget;
     const goals = goalsFromInputs(costGoal, stepsGoal);
     const goalsChanged =
       goals?.cost !== initialGoals?.cost || goals?.steps !== initialGoals?.steps;
@@ -51,7 +52,12 @@ export default function EditProjectForm({ project, onClose }: EditProjectFormPro
           <button type="button" className="btn btn--secondary" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" form="project-form" className="btn" disabled={edit.isPending}>
+          <button
+            type="submit"
+            form="project-form"
+            className="btn"
+            disabled={edit.isPending || nameTooLong || descriptionTooLong}
+          >
             {edit.isPending ? "Saving…" : "Save"}
           </button>
         </>
@@ -63,19 +69,27 @@ export default function EditProjectForm({ project, onClose }: EditProjectFormPro
           <input
             className="field__input"
             required
-            maxLength={50}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
+          {nameTooLong && (
+            <span role="alert" className="alert">
+              Project names must be 50 characters or fewer.
+            </span>
+          )}
         </label>
         <label className="field">
           <span className="field__label">Description</span>
           <textarea
             className="field__input"
-            maxLength={250}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
+          {descriptionTooLong && (
+            <span role="alert" className="alert">
+              Project descriptions must be 250 characters or fewer.
+            </span>
+          )}
         </label>
         <ProjectGoalsFields
           costGoal={costGoal}

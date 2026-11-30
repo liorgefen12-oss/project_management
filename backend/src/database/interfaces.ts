@@ -6,7 +6,7 @@ import type { Projects, Tasks } from "../db/types.js";
 export type { Database } from "./db.js";
 
 // API and application shapes built from the generated table definitions.
-export type ProjectGoals = { steps: number; cost: number };
+export type ProjectGoals = { steps: number | null; cost: number | null };
 
 export type Task = Selectable<Tasks>;
 export type NewTask = Insertable<Tasks>;

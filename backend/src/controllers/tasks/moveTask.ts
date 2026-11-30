@@ -1,16 +1,25 @@
 import type { Context } from "koa";
 import type { z } from "zod";
+import { setHttpStatus } from "../../functions/setHttpStatus.js";
 import {
   getTaskById,
   getTaskByIdForUpdate,
   getProjectBoardTasks,
   getProjectTaskPredecessors,
-  lockProjectTaskChanges,
   updateTaskPosition,
-} from "../../database/queries/tasks.js";
-import { ConflictError, NotFoundError } from "../../errorClasses.js";
+  getProjectByIdForUpdate,
+} from "../../database/queries/allQueries.js";
+import {
+  ConflictError,
+  Entity,
+  NotFoundError,
+  BadRequestError,
+  BadRequest,
+  RuleViolation,
+  BusinessRulesError,
+} from "../../errorClasses.js";
 import { messages } from "../../messages.js";
-import type { idParamSchema, moveTaskSchema } from "../../zod/schemas.js";
+import type { idParamSchema, moveTaskSchema } from "../../schemas/schemas.js";
 
 export async function moveTask(ctx: Context) {
   const { params, body } = ctx.state.validated as {
@@ -20,17 +29,18 @@ export async function moveTask(ctx: Context) {
   const dragged_wanted_pos = body.position;
   //task being moved - its initial data, before moving
   const initial_dragged_task = await getTaskById(ctx.database, params.id);
-  if (!initial_dragged_task) throw new NotFoundError("Task", params.id);
+  if (!initial_dragged_task) throw new NotFoundError(Entity.Task, params.id);
 
   const tasks = await ctx.database.transaction().execute(async (trx) => {
-    await lockProjectTaskChanges(trx, initial_dragged_task.project);
     //is moving even possible
     const dragged_task = await getTaskByIdForUpdate(trx, params.id);
     //moving task, now locked until transaction is committed or rolled back
 
-    if (!dragged_task) throw new NotFoundError("Task", params.id);
+    if (!dragged_task) throw new NotFoundError(Entity.Task, params.id);
+    const project = await getProjectByIdForUpdate(trx, dragged_task.project);
+    if (project?.completed) throw new ConflictError(RuleViolation.ProjectCompleted);
     if (dragged_task.executed) {
-      throw new ConflictError(messages[409].executedTaskReadOnly);
+      throw new ConflictError(RuleViolation.ExecutedTaskReadOnly);
     }
 
     //an array of all tasks in the project
@@ -38,7 +48,7 @@ export async function moveTask(ctx: Context) {
     //
     if (!board.some((task) => task.position >= dragged_wanted_pos)) {
       //no task in the board is in the wanted location - the wanted location doesnt exist
-      ctx.throw(400, messages[400].taskPositionOutOfRange);
+      throw new BadRequestError(BadRequest.TaskPositionTaken);
     }
     const dragged_cur_pos = dragged_task.position;
     const new_pos_by_id = new Map(
@@ -80,7 +90,7 @@ export async function moveTask(ctx: Context) {
         predecessor_new_pos === undefined ||
         predecessor_new_pos >= dependent_new_pos
       ) {
-        ctx.throw(400, messages[400].predecessorOrderViolation);
+        throw new BusinessRulesError(RuleViolation.InvalidPredecessors);
       }
     }
     //if checks went through, update
@@ -88,4 +98,5 @@ export async function moveTask(ctx: Context) {
     return getProjectBoardTasks(trx, dragged_task.project);
   });
   ctx.body = { message: messages[200].taskMovedSuccessfully, tasks };
+  setHttpStatus(ctx, 200);
 }
