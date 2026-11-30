@@ -15,6 +15,7 @@ export const messages = {
     outlookEmailRequired: "Must be an @outlook.com email",
     duplicatePredecessors: "Duplicate predecessor IDs",
     nothingToUpdate: "Nothing to update",
+    expectedBudgetWithoutBudget: "Expected budget can only be provided when updating the budget",
     validationErrors(issues: readonly { message: string }[]) {
       return issues.map((issue) => issue.message);
     },

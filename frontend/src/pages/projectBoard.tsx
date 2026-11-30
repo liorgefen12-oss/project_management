@@ -5,14 +5,18 @@ import { useProjectTasks } from "../API/projects/useProjectTasks";
 import { useExecuteTask } from "../API/tasks/useExecuteTask";
 import { useMoveTask } from "../API/tasks/useMoveTask";
 import type { BoardTask, Project } from "../API/types";
-import AuditLogsPanel from "../components/auditLogsPanel";
-import ErrorMessage from "../components/errorMessage";
-import EditProjectForm from "../components/editProjectForm";
-import Popup from "../components/popup";
-import ProjectDescription from "../components/projectDescription";
-import ProjectHeader from "../components/projectHeader";
-import { CreateTaskForm, EditTaskForm } from "../components/taskForm";
-import TasksBoard, { type TaskFilter } from "../components/tasksBoard";
+import {
+  AuditLogsPanel,
+  ErrorMessage,
+  EditProjectForm,
+  Popup,
+  ProjectDescription,
+  ProjectHeader,
+  CreateTaskForm,
+  EditTaskForm,
+  TasksBoard,
+} from "../components/components";
+import type { TaskFilter } from "../components/tasksBoard";
 import "../styles/ProjectBoard.css";
 
 //----------types---------

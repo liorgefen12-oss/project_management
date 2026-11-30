@@ -5,19 +5,20 @@ import { useSignInToProject } from "../API/projects/useSignInToProject";
 import { useSignOutOfProject } from "../API/projects/useSignOutOfProject";
 import { useLogout } from "../API/users/useLogout";
 import { useGlobalStore } from "../store/useGlobalStore";
-import AppHeader from "../components/appHeader";
-import ErrorMessage from "../components/errorMessage";
+import { AppHeader, ErrorMessage } from "../components/components.js";
 import ProjectBoard from "./projectBoard";
 import SignIntoProject from "./signIntoProject";
-import { selectProject } from "../functions/selectProject";
-import { handleLogout } from "../functions/handleLogout";
-import { leaveProject } from "../functions/leaveProject";
+import {
+  selectProject,
+  handleLogout,
+  leaveProject,
+} from "../functions/functions.js";
 
 export default function SignedInApp() {
   const projectId = useGlobalStore((s) => s.projectId);
   const setProjectId = useGlobalStore((s) => s.setProjectId);
   const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false); //busy - another action is running
   const projects = useProjects();
   const signIn = useSignInToProject();
   const signOut = useSignOutOfProject();

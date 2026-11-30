@@ -2,10 +2,13 @@ import { useState, type FormEvent } from "react";
 import { errorMessage } from "../API/apiErrorClass";
 import { useCreateProject } from "../API/projects/useCreateProject";
 import type { Project } from "../API/types";
-import ProjectDropdown from "../components/projectDropdown";
-import ProjectGoalsFields from "../components/projectGoalsFields";
-import AppHeader from "../components/appHeader";
-import ErrorMessage from "../components/errorMessage";
+import {
+  ProjectDropdown,
+  ProjectGoalsFields,
+  AppHeader,
+  ErrorMessage,
+} from "../components/components.js";
+
 import { goalsFromInputs } from "../functions/projectGoals";
 import bookStack from "../pictures/book-stack.jpg";
 import "../styles/input.css";

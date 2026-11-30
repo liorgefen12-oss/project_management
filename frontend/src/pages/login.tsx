@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "../API/apiErrorClass";
 import { useLogin } from "../API/users/useLogin";
-import AppHeader from "../components/appHeader";
+import { AppHeader } from "../components/components";
 import "../styles/input.css";
 
 export default function Login() {

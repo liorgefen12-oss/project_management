@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { messages } from "../messages.js";
 import { dbInteger } from "./schemaHelpers.js";
 import { createProjectSchema } from "./createProjectSchema.js";
 import { projectGoalsSchema } from "./projectGoalsSchema.js";
@@ -10,13 +9,4 @@ export const updateProjectSchema = createProjectSchema
   .extend({ goals: projectGoalsSchema.nullable() })
   .partial()
   .extend({ expected_budget: dbInteger().nonnegative().optional() })
-  .strict()
-  .refine(
-    ({ expected_budget: _, ...changes }) =>
-      Object.values(changes).some((value) => value !== undefined),
-    messages[400].nothingToUpdate,
-  )
-  .refine((data) => data.expected_budget === undefined || data.budget !== undefined, {
-    message: messages[400].expectedBudgetWithoutBudget,
-    path: ["expected_budget"],
-  });
+  .strict();
