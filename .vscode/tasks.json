@@ -4,14 +4,14 @@
     {
       "label": "docker: stop app containers",
       "type": "shell",
-      "command": "docker compose stop backend frontend",
+      "command": "docker compose --env-file ./backend/.env stop backend frontend",
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
     },
     {
       "label": "db",
       "type": "shell",
-      "command": "docker compose up -d db",
+      "command": "docker compose --env-file ./backend/.env up -d db",
       "options": { "cwd": "${workspaceFolder}" },
       "dependsOn": "docker: stop app containers",
       "problemMatcher": []
@@ -58,14 +58,14 @@
     {
       "label": "docker: all",
       "type": "shell",
-      "command": "docker compose up --build -d --wait",
+      "command": "docker compose --env-file ./backend/.env up --build -d --wait",
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
     },
     {
       "label": "docker: down",
       "type": "shell",
-      "command": "docker compose down",
+      "command": "docker compose --env-file ./backend/.env down",
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
     }

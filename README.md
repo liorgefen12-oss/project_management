@@ -27,7 +27,7 @@ Users can:
 2. run:
 
    ```bash
-   docker compose up --build -d --wait
+   docker compose --env-file backend/.env up --build -d --wait
    ```
 
 3. For a new database, use pgAdmin to add the required audit actions and a user
@@ -35,7 +35,7 @@ Users can:
    Existing databases retain their data.
 4. Open http://localhost:5173 and log in with an existing database user.
 
-To stop: `docker compose down`.
+To stop: `docker compose --env-file backend/.env down`.
 
 ## VS Code launch configurations
 

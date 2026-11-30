@@ -28,7 +28,7 @@ services:
     environment:
       NODE_ENV: production #run node/libraries in production mode
       PORT: 3000
-      DATABASE_URL: postgresql://app:app@db:5432/fullstack_db
+      DATABASE_URL: ${DATABASE_URL_DOCKER}
       COOKIE_SECURE: "false" # served over plain HTTP on localhost; Koa rejects secure cookies without HTTPS
     ports:
       - "127.0.0.1:3000:3000"

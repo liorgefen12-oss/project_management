@@ -22,7 +22,7 @@ Requirements:
 2. Run the whole stack from the repository root:
 
    ```bash
-   docker compose up --build -d --wait
+   docker compose --env-file backend/.env up --build -d --wait
    ```
    - Frontend: http://localhost:5173
    - API: http://localhost:3000
@@ -31,7 +31,7 @@ Requirements:
 To run the API locally instead:
 
 ```bash
-docker compose up -d --wait db
+docker compose --env-file backend/.env up -d --wait db
 cd backend
 npm install
 npm run dev
@@ -163,7 +163,7 @@ and authentication. It includes both mocked controller tests and PostgreSQL
 integration tests.
 
 ```bash
-docker compose up -d --wait db
+docker compose --env-file backend/.env up -d --wait db
 npm test
 ```
 
