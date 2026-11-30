@@ -18,6 +18,12 @@ export async function editProject(ctx: Context) {
     body: z.infer<typeof updateProjectSchema>;
   };
   const { expected_budget, ...changes } = body;
+  if (!Object.values(changes).some((value) => value !== undefined)) {
+    ctx.throw(400, messages[400].nothingToUpdate);
+  }
+  if (expected_budget !== undefined && changes.budget === undefined) {
+    ctx.throw(400, messages[400].expectedBudgetWithoutBudget);
+  }
   const userId = ctx.state.userId;
 
   try {

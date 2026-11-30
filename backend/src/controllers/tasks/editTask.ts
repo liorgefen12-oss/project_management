@@ -17,6 +17,9 @@ export async function editTask(ctx: Context) {
     params: z.infer<typeof idParamSchema>;
     body: z.infer<typeof updateTaskSchema>;
   };
+  if (!Object.values(body).some((value) => value !== undefined)) {
+    ctx.throw(400, messages[400].nothingToUpdate);
+  }
   const initialTask = await getTaskById(ctx.database, params.id);
   if (!initialTask) throw new NotFoundError("Task", params.id);
 

@@ -1,12 +1,15 @@
 import { z } from "zod";
-import { dbInteger } from "./schemaHelpers.js";
-import { createProjectSchema } from "./createProjectSchema.js";
+import { dbInteger } from "./types.js";
 import { projectGoalsSchema } from "./projectGoalsSchema.js";
 
-// For edits, every field is optional (goals: null clears them), but at least one must be present.
-// expected_budget is the budget the client last saw; a budget edit is rejected if it has changed since.
-export const updateProjectSchema = createProjectSchema
-  .extend({ goals: projectGoalsSchema.nullable() })
-  .partial()
-  .extend({ expected_budget: dbInteger().nonnegative().optional() })
+// For edits, every field is optional. A null goals value clears the current goals.
+// expected_budget lets the server detect changes made since the client loaded the project.
+export const updateProjectSchema = z
+  .object({
+    name: z.string().trim().min(1).max(50).optional(),
+    description: z.string().max(250).optional(),
+    budget: dbInteger().nonnegative().optional(),
+    goals: projectGoalsSchema.nullable().optional(),
+    expected_budget: dbInteger().nonnegative().optional(),
+  })
   .strict();

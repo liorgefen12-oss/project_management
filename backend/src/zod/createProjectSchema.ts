@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dbInteger } from "./schemaHelpers.js";
+import { dbInteger } from "./types.js";
 import { projectGoalsSchema } from "./projectGoalsSchema.js";
 
 export const createProjectSchema = z

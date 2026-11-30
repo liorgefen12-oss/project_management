@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { messages } from "../messages.js";
-import { dbInteger, uuid } from "./schemaHelpers.js";
+import { dbInteger, uuid } from "./types.js";
 
 // The position is assigned by the server (appended to the end of the board)
 export const createTaskSchema = z
@@ -10,13 +9,7 @@ export const createTaskSchema = z
     cost: dbInteger().nonnegative(),
     value: dbInteger().nonnegative(),
     steps: dbInteger().positive(),
-    predecessor_ids: z
-      .array(uuid)
-      .refine(
-        (ids) => new Set(ids).size === ids.length,
-        messages[400].duplicatePredecessors,
-      )
-      .optional(),
+    predecessor_ids: z.array(uuid).optional(),
     project: uuid,
   })
   .strict();

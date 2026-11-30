@@ -7,3 +7,5 @@ export interface SessionActionContext {
   setProjectId: (projectId: string | null) => void;
   signOutOfProject: (projectId: string) => Promise<unknown>;
 }
+
+//the object whose type is this interface must have these fields/functions as properties

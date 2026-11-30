@@ -12,6 +12,10 @@ export async function validatePredecessors(
   predecessorIds: readonly string[],
   taskId?: string,
 ) {
+  if (new Set(predecessorIds).size !== predecessorIds.length) {
+    ctx.throw(400, messages[400].duplicatePredecessors);
+  }
+
   for (const predecessorId of predecessorIds) {
     if (predecessorId === taskId) ctx.throw(400, messages[400].selfPredecessor);
     const predecessorProject = await getTaskProject(db, predecessorId);
