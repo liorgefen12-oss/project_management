@@ -32,7 +32,6 @@
       met boolean DEFAULT NULL,
       CONSTRAINT project_goals_cost_nonnegative CHECK (cost >= 0),
       CONSTRAINT project_goals_steps_nonnegative CHECK (steps >= 0),
-      CONSTRAINT project_goals_at_least_one_goal CHECK (cost IS NOT NULL OR steps IS NOT NULL),
       CONSTRAINT project_goals_project_id_fkey FOREIGN KEY (project_id)
         REFERENCES public.projects(project_id) ON DELETE CASCADE
     );

@@ -24,11 +24,25 @@ export default function EditProjectForm({ project, onClose }: EditProjectFormPro
   const [stepsGoal, setStepsGoal] = useState(
     initialGoals?.steps == null ? "" : String(initialGoals.steps),
   );
+  const [validationMessage, setValidationMessage] = useState<string | null>(null);
   const nameTooLong = name.trim().length > 50;
   const descriptionTooLong = description.length > 250;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!name.trim()) {
+      setValidationMessage("Project name is required.");
+      return;
+    }
+    if (!description.trim()) {
+      setValidationMessage("Project description is required.");
+      return;
+    }
+    if (!Number.isInteger(budget) || budget < 0) {
+      setValidationMessage("Budget must be a whole number of zero or more.");
+      return;
+    }
+    setValidationMessage(null);
     // Only send what changed
     const changes: EditProjectInput = {};
     if (name !== project.name) changes.name = name;
@@ -36,7 +50,8 @@ export default function EditProjectForm({ project, onClose }: EditProjectFormPro
     if (budget !== project.budget) changes.budget = budget;
     const goals = goalsFromInputs(costGoal, stepsGoal);
     const goalsChanged =
-      goals?.cost !== initialGoals?.cost || goals?.steps !== initialGoals?.steps;
+      goals.cost !== (initialGoals?.cost ?? null) ||
+      goals.steps !== (initialGoals?.steps ?? null);
     if (goalsChanged) changes.goals = goals;
 
     if (Object.keys(changes).length === 0) return onClose();
@@ -63,9 +78,9 @@ export default function EditProjectForm({ project, onClose }: EditProjectFormPro
         </>
       }
     >
-      <form id="project-form" onSubmit={handleSubmit}>
+      <form id="project-form" noValidate onSubmit={handleSubmit}>
         <label className="field">
-          <span className="field__label">Name</span>
+          <span className="field__label">Name (required)</span>
           <input
             className="field__input"
             required
@@ -79,9 +94,10 @@ export default function EditProjectForm({ project, onClose }: EditProjectFormPro
           )}
         </label>
         <label className="field">
-          <span className="field__label">Description</span>
+          <span className="field__label">Description (required)</span>
           <textarea
             className="field__input"
+            required
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
@@ -115,6 +131,14 @@ export default function EditProjectForm({ project, onClose }: EditProjectFormPro
           </p>
         )}
       </form>
+      {validationMessage && (
+        <Popup
+          title="Check the project details"
+          onClose={() => setValidationMessage(null)}
+        >
+          <p role="alert">{validationMessage}</p>
+        </Popup>
+      )}
     </Popup>
   );
 }

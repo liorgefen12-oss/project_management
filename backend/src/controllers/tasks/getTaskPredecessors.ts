@@ -12,8 +12,10 @@ export async function getTaskPredecessors(ctx: Context) {
   const { params } = ctx.state.validated as {
     params: z.infer<typeof idParamSchema>;
   };
-  const task = await getTaskById(ctx.database, params.id);
-  if (!task) throw new NotFoundError(Entity.Task, params.id);
-  ctx.body = await getTaskAllPredecessors(ctx.database, params.id);
+  ctx.body = await ctx.database.transaction().execute(async (trx) => {
+    const task = await getTaskById(trx, params.id);
+    if (!task) throw new NotFoundError(Entity.Task, params.id);
+    return getTaskAllPredecessors(trx, params.id);
+  });
   setHttpStatus(ctx, 200);
 }

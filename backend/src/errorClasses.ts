@@ -1,4 +1,4 @@
-import type { ZodError } from "zod";
+import { messages, type BadRequestKey, type ConflictKey } from "./messages.js";
 
 /** Base error carries its HTTP status. */
 export class DetailedError extends Error {
@@ -16,6 +16,7 @@ export class NotAuthenticatedError extends DetailedError {
     super(401, message);
   }
 }
+
 /** entities that can be looked for but not found */
 export enum Entity {
   Project = "project",
@@ -36,104 +37,46 @@ export class NotFoundError extends DetailedError {
   }
 }
 
-/** A request failed schema validation. */
-export class ZodValidationError extends DetailedError {
-  readonly issues: ZodError["issues"];
+// ---- bad request logic
 
-  constructor(zodError: ZodError, message = "Validation failed") {
-    super(400, message);
-    this.issues = zodError.issues;
-  }
-}
-
-//bad request logic
-export enum BadRequest {
-  OutlookEmailRequired = "outlook email is required, xxx@outlook.com",
-  PasswordRequired = "password Required",
-  InvalidTaskPosition = "Invalid Task Position",
-  OutOfRange = "out of range",
-  MalformedJson = "malformed JSON",
-  ProjectAlreadyExists = "A project with this name already exists",
-  TaskPositionTaken = "A task already exists in this position",
-  TaskReferenceMissing = "Project or predecessor no longer exists",
-  TaskAlreadyExecuted = "Task was already executed",
-  ExecutedTaskReadOnly = "Executed tasks are read-only",
-  InsufficientBudget = "Not enough budget",
-  InvalidPredecessors = "Task predecessors must exist and be executed without cycles",
-  nothingToUpdate = "No changes provided - nothing to update",
-  CompletePredecessorFirst = "Complete predecessor first",
-}
-
-export function isBadRequest(value: unknown): value is BadRequest {
-  return (
-    typeof value === "string" &&
-    Object.values(BadRequest).some((violation) => violation === value)
-  );
-}
-
-/** A client input error, identified by its enum value. */
+/** A client input error, identified by its messages[400] key. */
 export class BadRequestError extends DetailedError {
-  readonly badRequest: BadRequest;
+  readonly badRequest: BadRequestKey;
 
-  constructor(message: string) {
-    if (!isBadRequest(message)) {
-      throw new TypeError(`Unknown bad request cause: ${message}`);
-    }
-    super(400, message);
-    this.badRequest = message;
+  constructor(key: BadRequestKey) {
+    super(400, messages[400][key]);
+    this.badRequest = key;
   }
 }
+
+// ---- conflict logic
 
 /** The request conflicts with the current state of a resource. */
 export class ConflictError extends DetailedError {
-  constructor(message: string) {
-    super(409, message);
+  readonly conflict: ConflictKey;
+
+  constructor(key: ConflictKey) {
+    super(409, messages[409][key]);
+    this.conflict = key;
   }
 }
-//----business rules violation logic
 
-/** The request violates the management business rules*/
-export enum RuleViolation {
-  CyclicPredecessors = "no cycles in tasks dependancy connections",
-  InvalidPredecessorPosition = "a task cannot be before its predecessor",
-  SelfPredecessor = "a task cannot be its own predecessor",
-  SameProjectPredecessors = "predecessor must belong to the same project",
-  ProjectAlreadyExists = "A project with this name already exists",
-  TaskPositionTaken = "A task already exists in this position",
-  TaskReferenceMissing = "Project or predecessor no longer exists",
-  TaskAlreadyExecuted = "Task was already executed",
-  ExecutedTaskReadOnly = "Executed tasks are read-only",
-  InsufficientBudget = "Not enough budget",
-  InvalidPredecessors = "Task predecessors must exist and be executed without cycles",
-  CompletePredecessorFirst = "Complete predecessor first",
-  ProjectCompleted = "Completed projects are read-only",
-  ProjectTasksNotExecuted = "All project tasks must be executed first",
-}
-
-export function isRuleViolation(value: unknown): value is RuleViolation {
-  return (
-    typeof value === "string" &&
-    Object.values(RuleViolation).some((violation) => violation === value)
-  );
-}
+// ---- business rules violation logic
 
 export function ruleViolationMessage(
-  violation: RuleViolation,
+  violation: ConflictKey,
   taskName?: string,
 ): string {
-  return violation === RuleViolation.CompletePredecessorFirst
+  return violation === "completePredecessorFirst"
     ? `Complete "${taskName ?? ""}" first`
-    : violation;
+    : messages[409][violation];
 }
 
 /** A task or project business rule prevents the requested action. */
 export class BusinessRulesError extends DetailedError {
-  readonly violation: RuleViolation;
+  readonly violation: ConflictKey;
 
-  constructor(violation: string, taskName?: string) {
-    if (!isRuleViolation(violation)) {
-      throw new TypeError(`Unknown business rule violation: ${violation}`);
-    }
+  constructor(violation: ConflictKey, taskName?: string) {
     super(409, ruleViolationMessage(violation, taskName));
     this.violation = violation;
   }

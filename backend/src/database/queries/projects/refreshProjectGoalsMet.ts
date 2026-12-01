@@ -4,7 +4,8 @@ import { selectProjects } from "./selectProjects.js";
 
 // Call while holding the project row lock so task creation/execution and goal edits serialize.
 // Projects without goals have no project_goals row, so there's nothing to update for them.
-export async function refreshProjectGoalsMet(
+/** refreshes the info about whether project's goals were met after its completion */
+export async function refreshGoals(
   db: Kysely<Database>,
   projectId: string,
 ): Promise<Project> {
@@ -23,27 +24,47 @@ export async function refreshProjectGoalsMet(
                 .case(taskEb.fn<boolean>("bool_and", ["t.executed"]))
                 .when(true)
                 .then(
-                  taskEb.cast<boolean>(
-                    taskEb.and([
-                      taskEb.or([
+                  taskEb
+                    .case(
+                      taskEb.and([
                         taskEb(ref("public.project_goals.cost"), "is", null),
-                        taskEb(
-                          taskEb.fn.sum<number>("t.cost"),
-                          "<",
-                          ref("public.project_goals.cost"),
-                        ),
-                      ]),
-                      taskEb.or([
                         taskEb(ref("public.project_goals.steps"), "is", null),
-                        taskEb(
-                          taskEb.fn.sum<number>("t.steps"),
-                          "<",
-                          ref("public.project_goals.steps"),
-                        ),
                       ]),
-                    ]),
-                    "boolean",
-                  ),
+                    )
+                    .when(true)
+                    .then(null)
+                    .else(
+                      taskEb.cast<boolean>(
+                        taskEb.and([
+                          taskEb.or([
+                            taskEb(
+                              ref("public.project_goals.cost"),
+                              "is",
+                              null,
+                            ),
+                            taskEb(
+                              taskEb.fn.sum<number>("t.cost"),
+                              "<",
+                              ref("public.project_goals.cost"),
+                            ),
+                          ]),
+                          taskEb.or([
+                            taskEb(
+                              ref("public.project_goals.steps"),
+                              "is",
+                              null,
+                            ),
+                            taskEb(
+                              taskEb.fn.sum<number>("t.steps"),
+                              "<",
+                              ref("public.project_goals.steps"),
+                            ),
+                          ]),
+                        ]),
+                        "boolean",
+                      ),
+                    )
+                    .end(),
                 )
                 .else(null)
                 .end(),

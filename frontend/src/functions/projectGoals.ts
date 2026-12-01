@@ -7,15 +7,13 @@ export function getProjectGoals(goals: unknown): ProjectGoals | null {
   const { steps, cost } = goals as Record<string, unknown>;
   if (
     (steps !== null && typeof steps !== "number") ||
-    (cost !== null && typeof cost !== "number") ||
-    (steps === null && cost === null)
+    (cost !== null && typeof cost !== "number")
   ) return null;
   return { steps: steps as number | null, cost: cost as number | null };
 }
 
 // Form inputs -> goals: both empty means "no goals"; either can be set alone.
-export function goalsFromInputs(cost: string, steps: string): ProjectGoals | null {
-  if (cost === "" && steps === "") return null;
+export function goalsFromInputs(cost: string, steps: string): ProjectGoals {
   return {
     cost: cost === "" ? null : Number(cost),
     steps: steps === "" ? null : Number(steps),

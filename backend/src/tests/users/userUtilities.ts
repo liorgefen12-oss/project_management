@@ -3,12 +3,9 @@ import bcrypt from "bcryptjs";
 import type { Kysely } from "kysely";
 import request from "supertest";
 import { vi } from "vitest";
-import { createApp } from "../../app.js";
-import type { Database } from "../../database/db.js";
-import {
-  getUserById,
-  getUserByEmail,
-} from "../../database/queries/users.js";
+import { createApp } from "../../01_app.js";
+import type { Database } from "../../database/createDB.js";
+import { getUserById, getUserByEmail } from "../../database/queries/users.js";
 import {
   getAuditActionId,
   logAction,
@@ -55,6 +52,18 @@ export const loggedInUser = {
   last_name: user.last_name,
   email: user.email,
 };
+
+function createTestDatabase(): Kysely<Database> {
+  const database = {} as Kysely<Database>;
+  Object.assign(database, {
+    transaction: () => ({
+      execute: async (callback: (trx: Kysely<Database>) => unknown) =>
+        callback(database),
+    }),
+  });
+  return database;
+}
+
 //reates a small fake Koa context so a test can call login directly.
 export function createContext(password = loginPassword) {
   return {
@@ -63,7 +72,7 @@ export function createContext(password = loginPassword) {
         body: { email: user.email, password },
       },
     },
-    database: {},
+    database: createTestDatabase(),
     jwt: { createToken: vi.fn(() => "test.jwt.token") },
     cookies: { set: vi.fn() },
     throw(status: number, message: string): never {
@@ -78,7 +87,7 @@ export function createUserApp() {
   const app = createApp({
     frontendOrigin: "http://localhost:5173",
   });
-  app.context.database = {} as Kysely<Database>;
+  app.context.database = createTestDatabase();
   app.context.jwt = createJwtService("test-secret-123456789012345678901234");
   return {
     agent: request.agent(app.callback()), //supertest client keeps the JWT cookie between requests

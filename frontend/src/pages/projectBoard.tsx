@@ -65,6 +65,20 @@ export default function ProjectBoard({
 
   //------user action handlers-------------
   function handleExecute(taskId: string) {
+    const task = allTasks.data?.find((candidate) => candidate.task_id === taskId);
+    const taskById = new Map<string, BoardTask>(
+      (allTasks.data ?? []).map((candidate) => [candidate.task_id, candidate]),
+    );
+    if (
+      !task ||
+      task.executed ||
+      task.predecessor_ids.some(
+        ({ predecessor_id }) => !taskById.get(predecessor_id)?.executed,
+      )
+    ) {
+      return;
+    }
+
     execute.mutate(taskId, {
       onError: (err) => {
         setDialog({

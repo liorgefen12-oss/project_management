@@ -48,7 +48,7 @@ describe("controller behavior", () => {
     });
   });
 
-  it("edits a project and logs a budget change", async () => {
+  it("edits a project and logs a project update", async () => {
     const current = {
       project_id: projectId,
       completed: false,
@@ -70,7 +70,7 @@ describe("controller behavior", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       userId,
-      testAuditActionIds["budget changed"],
+      testAuditActionIds["project updated"],
       {
         projectId,
       },
@@ -118,7 +118,7 @@ describe("controller behavior", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       userId,
-      testAuditActionIds["goals changed"],
+      testAuditActionIds["project updated"],
       { projectId },
     );
   });

@@ -1,6 +1,5 @@
 import type { Context, Next } from "koa";
 import { z } from "zod";
-import { ZodValidationError } from "../errorClasses.js";
 
 export const validate =
   (schema: z.ZodObject) => async (ctx: Context, next: Next) => {
@@ -31,7 +30,7 @@ export const validate =
     const result = schema.safeParse(input);
 
     if (!result.success) {
-      throw new ZodValidationError(result.error);
+      throw result.error;
     }
 
     ctx.state.validated = result.data; // parsed, typed data

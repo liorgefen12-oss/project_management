@@ -119,7 +119,7 @@ function TaskFieldsForm({
         </>
       }
     >
-      <form id="task-form" onSubmit={handleSubmit}>
+      <form id="task-form" noValidate onSubmit={handleSubmit}>
         <label className="field">
           <span className="field__label">Name</span>
           <input

@@ -6,7 +6,12 @@ import { projectGoalsSchema } from "./projectGoalsSchema.js";
 export const updateProjectSchema = z
   .object({
     name: z.string().trim().min(1).max(50).optional(),
-    description: z.string().max(250).optional(),
+    description: z
+      .string()
+      .trim()
+      .min(1, "Project description is required")
+      .max(250)
+      .optional(),
     budget: integer().nonnegative().optional(),
     goals: projectGoalsSchema.nullable().optional(),
   })

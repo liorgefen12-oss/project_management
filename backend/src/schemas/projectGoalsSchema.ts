@@ -7,9 +7,6 @@ export const projectGoalsSchema = z
     cost: integer().nonnegative().nullable().optional(),
   })
   .strict()
-  .refine((goals) => goals.steps != null || goals.cost != null, {
-    message: "At least one project goal must be provided",
-  })
   .transform(({ steps, cost }) => ({
     steps: steps ?? null,
     cost: cost ?? null,

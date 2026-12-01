@@ -3,7 +3,7 @@ import { sql, type Kysely } from "kysely";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, expect } from "vitest";
 import type { Database } from "../../database/interfaces.js";
-import { createDatabase } from "../../database/db.js";
+import { createDatabase } from "../../database/createDB.js";
 
 export const projectId = "00000000-0000-4000-8000-000000000001";
 export const projectId_empty = "00000000-0000-4000-8000-000000000002";
@@ -51,7 +51,7 @@ export function useQueryDatabase() {
       );
     }
     const schema = await readFile(
-      new URL("../../database/db-schemas.sql", import.meta.url),
+      new URL("../../database/sql_files/01-db-schemas.sql", import.meta.url),
       "utf8",
     );
     await database.transaction().execute(async (transaction) => {

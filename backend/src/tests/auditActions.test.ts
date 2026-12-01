@@ -39,6 +39,7 @@ import { tasksRouter } from "../routers/tasks.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
 import { createJwtService } from "../functions/authentication/jwt.js";
 import { getAuditActionId } from "../database/queries/audit_logs.js";
+import { AUTH_COOKIE } from "../config/cookieSettings.js";
 
 const AUDIT_ACTION_IDS = {
   userLogIn: 1,
@@ -48,9 +49,7 @@ const AUDIT_ACTION_IDS = {
   projectCompleted: 5,
   taskCompleted: 6,
   taskCreated: 7,
-  budgetChanged: 8,
-  goalsChanged: 9,
-  valueChanged: 10,
+  projectUpdated: 74,
   unavailableTask: 11,
 };
 const auditActionIdByName: Record<string, number> = {
@@ -61,9 +60,7 @@ const auditActionIdByName: Record<string, number> = {
   "project completed": AUDIT_ACTION_IDS.projectCompleted,
   "task completed": AUDIT_ACTION_IDS.taskCompleted,
   "task created": AUDIT_ACTION_IDS.taskCreated,
-  "budget changed": AUDIT_ACTION_IDS.budgetChanged,
-  "goals changed": AUDIT_ACTION_IDS.goalsChanged,
-  "value changed": AUDIT_ACTION_IDS.valueChanged,
+  "project updated": AUDIT_ACTION_IDS.projectUpdated,
   "popup - unavailable task": AUDIT_ACTION_IDS.unavailableTask,
 };
 
@@ -80,7 +77,7 @@ vi.mock("../database/queries/projects.js", () => ({
   getProjectByIdForUpdate: vi.fn(),
   insertProject: vi.fn(),
   updateProject: vi.fn(),
-  refreshProjectGoalsMet: vi.fn(),
+  refreshGoals: vi.fn(),
 }));
 vi.mock("../database/queries/tasks.js", () => ({
   getTaskByIdForUpdate: vi.fn(),
@@ -135,7 +132,7 @@ const testToken = app.context.jwt.createToken(userId);
 app.use(errorHandler);
 app.use(bodyParser());
 app.use(async (ctx, next) => {
-  ctx.request.headers.cookie = `token=${testToken}`;
+  ctx.request.headers.cookie = `${AUTH_COOKIE}=${testToken}`;
   await next();
 });
 app.use(projectsRouter.routes());
@@ -205,7 +202,7 @@ describe("controller audit actions", () => {
     expect(logAction).not.toHaveBeenCalled();
   });
 
-  it("logs task completion and budget/value changes without premature project completion", async () => {
+  it("logs task completion and a project update without premature project completion", async () => {
     const response = await request(app.callback()).post(
       `/tasks/${taskId}/execute`,
     );
@@ -214,8 +211,7 @@ describe("controller audit actions", () => {
     expect(response.body).toEqual(updatedProject);
     expect(vi.mocked(logAction).mock.calls.map((call) => call[2])).toEqual([
       AUDIT_ACTION_IDS.taskCompleted,
-      AUDIT_ACTION_IDS.budgetChanged,
-      AUDIT_ACTION_IDS.valueChanged,
+      AUDIT_ACTION_IDS.projectUpdated,
     ]);
     for (const [db, actor, , ids] of vi.mocked(logAction).mock.calls) {
       expect(db.isTransaction).toBe(true);
@@ -224,15 +220,14 @@ describe("controller audit actions", () => {
     }
   });
 
-  it("logs project completion when the last task executes", async () => {
-    vi.mocked(areAllProjectTasksExecuted).mockResolvedValue(true);
-
+  it("does not log project completion when the last task executes", async () => {
     const response = await request(app.callback()).post(
       `/tasks/${taskId}/execute`,
     );
 
     expect(response.status).toBe(200);
-    expect(logAction).toHaveBeenLastCalledWith(
+    expect(areAllProjectTasksExecuted).not.toHaveBeenCalled();
+    expect(logAction).not.toHaveBeenCalledWith(
       expect.anything(),
       userId,
       AUDIT_ACTION_IDS.projectCompleted,
@@ -523,7 +518,10 @@ describe("controller audit actions", () => {
   });
 
   it("does not audit a task whose insert fails", async () => {
-    vi.mocked(insertTask).mockRejectedValue({ code: "23505" });
+    vi.mocked(insertTask).mockRejectedValue({
+      code: "23505",
+      constraint: "tasks_project_position_uq",
+    });
     const response = await request(app.callback())
       .post("/tasks/")
       .send(taskBody);
@@ -704,7 +702,7 @@ describe("controller audit actions", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       userId,
-      AUDIT_ACTION_IDS.budgetChanged,
+      AUDIT_ACTION_IDS.projectUpdated,
       {
         projectId,
       },
@@ -966,3 +964,4 @@ describe("controller audit actions", () => {
     expect(areAllProjectTasksExecuted).not.toHaveBeenCalled();
   });
 });
+

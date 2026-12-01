@@ -6,12 +6,7 @@ import {
   logAction,
 } from "../../database/queries/allQueries.js";
 import { spendBudgetOnTask } from "../../database/queries/allQueries.js";
-import {
-  ConflictError,
-  Entity,
-  NotFoundError,
-  RuleViolation,
-} from "../../errorClasses.js";
+import { ConflictError, Entity, NotFoundError } from "../../errorClasses.js";
 import {
   getTaskById,
   getTaskByIdForUpdate,
@@ -20,7 +15,8 @@ import {
 } from "../../database/queries/allQueries.js";
 import { canExecuteTask } from "../../functions/businessRules/taskExecutionRules.js";
 import type { idParamSchema } from "../../schemas/schemas.js";
-import { logProjectCompletion } from "../projects/logProjectCompletion.js";
+import { refreshGoals } from "../../database/queries/projects/refreshProjectGoalsMet.js";
+import { ACTION_IDS } from "../../database/actionIDs.js";
 
 export async function executeTask(ctx: Context) {
   const { params } = ctx.state.validated as {
@@ -35,13 +31,11 @@ export async function executeTask(ctx: Context) {
 
     if (!task) throw new NotFoundError(Entity.Task, params.id);
     const project = await getProjectByIdForUpdate(trx, task.project);
-    if (project?.completed) throw new ConflictError(RuleViolation.ProjectCompleted);
+    if (project?.completed) throw new ConflictError("projectCompleted");
     const check = await canExecuteTask(trx, task);
     if (!check.executable) {
-      if (task.executed)
-        throw new ConflictError(RuleViolation.TaskAlreadyExecuted);
-      const actionId = await getAuditActionId(trx, "popup - unavailable task");
-      await logAction(trx, userId, actionId, {
+      if (task.executed) throw new ConflictError("taskAlreadyExecuted");
+      await logAction(trx, userId, ACTION_IDS.POPUP_UNAVAILABLE_TASK, {
         projectId: task.project,
         taskId: task.task_id,
       });
@@ -60,46 +54,26 @@ export async function executeTask(ctx: Context) {
       task.value,
     );
     if (!updated) {
-      const actionId = await getAuditActionId(trx, "popup - unavailable task");
-      await logAction(trx, userId, actionId, {
+      await logAction(trx, userId, ACTION_IDS.POPUP_UNAVAILABLE_TASK, {
         projectId: task.project,
         taskId: task.task_id,
       });
-      return { error: { violation: RuleViolation.InsufficientBudget } };
+      return { error: { violation: "insufficientBudget" as const } };
     }
 
     await markExecuted(trx, task.task_id);
 
-    const taskCompletedActionId = await getAuditActionId(trx, "task completed");
-    await logAction(trx, userId, taskCompletedActionId, {
+    await logAction(trx, userId, ACTION_IDS.TASK_COMPLETED, {
       projectId: task.project,
       taskId: task.task_id,
     });
 
-    if (task.cost !== 0) {
-      await logAction(
-        trx,
-        userId,
-        9, //9 = id for budget change action log
-        {
-          projectId: task.project,
-          taskId: task.task_id,
-        },
-      );
+    if (task.cost !== 0 || task.value !== 0) {
+      await logAction(trx, userId, ACTION_IDS.PROJECT_UPDATED, {
+        projectId: task.project,
+        taskId: task.task_id,
+      });
     }
-    if (task.value !== 0) {
-      await logAction(
-        trx,
-        userId,
-        10, //10 = id for value change action log
-        {
-          projectId: task.project,
-          taskId: task.task_id,
-        },
-      );
-    }
-    await logProjectCompletion(trx, task.project);
-
     return { project: updated };
   });
 

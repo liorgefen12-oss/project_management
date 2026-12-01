@@ -6,16 +6,12 @@ import {
   getProjectByIdForUpdate,
   logAction,
   markProjectCompleted,
-  refreshProjectGoalsMet,
+  refreshGoals,
 } from "../../database/queries/allQueries.js";
-import {
-  ConflictError,
-  Entity,
-  NotFoundError,
-  RuleViolation,
-} from "../../errorClasses.js";
+import { ConflictError, Entity, NotFoundError } from "../../errorClasses.js";
 import { setHttpStatus } from "../../functions/setHttpStatus.js";
 import type { idRequestSchema } from "../../schemas/schemas.js";
+import { ACTION_IDS } from "../../database/actionIDs.js";
 
 export async function completeProject(ctx: Context) {
   const { params } = ctx.state.validated as z.infer<typeof idRequestSchema>;
@@ -24,12 +20,11 @@ export async function completeProject(ctx: Context) {
     if (!project) throw new NotFoundError(Entity.Project, params.id);
     if (project.completed) return;
     if (!(await areAllProjectTasksExecuted(trx, params.id))) {
-      throw new ConflictError(RuleViolation.ProjectTasksNotExecuted);
+      throw new ConflictError("projectTasksNotExecuted");
     }
-    await refreshProjectGoalsMet(trx, params.id);
+    await refreshGoals(trx, params.id);
     await markProjectCompleted(trx, params.id);
-    const actionId = await getAuditActionId(trx, "project completed");
-    await logAction(trx, ctx.state.userId, actionId, {
+    await logAction(trx, ctx.state.userId, ACTION_IDS.PROJECT_COMPLETED, {
       projectId: params.id,
     });
   });

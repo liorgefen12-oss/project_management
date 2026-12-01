@@ -19,7 +19,7 @@ export const COOKIE_OPTIONS = {
 export function setCookie(ctx: Context, token: string): void {
   ctx.cookies.set(AUTH_COOKIE, token, {
     ...COOKIE_OPTIONS,
-    maxAge: 1000 * 60 * 60 * 24, // 1 day
+    maxAge: 1000 * 60 * 60 * 2, // 2 hours
   });
 }
 

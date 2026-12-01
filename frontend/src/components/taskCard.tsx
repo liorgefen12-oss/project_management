@@ -147,8 +147,7 @@ export default function TaskCard({
           type="button"
           className={`task-card__execute${task.executed ? " task-card__execute--done" : ""}`}
           onClick={() => onExecute(task.task_id)}
-          //tasks with predecessors look unclickable, but arent, to audit log the execution attempts
-          disabled={task.executed || isExecuting || readOnly}
+          disabled={task.executed || blocked || isExecuting || readOnly}
           title={executeTitle}
           draggable={false}
         >

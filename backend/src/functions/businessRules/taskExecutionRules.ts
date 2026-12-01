@@ -2,9 +2,9 @@ import type { Kysely } from "kysely";
 import {
   NotFoundError,
   Entity,
-  RuleViolation,
   ruleViolationMessage,
 } from "../../errorClasses.js";
+import type { ConflictKey } from "../../messages.js";
 import type { Database, Task } from "../../database/interfaces.js";
 //import type { Database, Task } from "../database/interfaces.js";
 import {
@@ -17,7 +17,7 @@ import {
 export interface ExecutionCheck {
   executable: boolean;
   reason: string;
-  violation?: RuleViolation;
+  violation?: ConflictKey;
   taskName?: string;
 }
 
@@ -32,8 +32,8 @@ export async function isTaskWithinProjectBudget(
   if (task.cost > project.budget) {
     return {
       executable: false,
-      reason: RuleViolation.InsufficientBudget,
-      violation: RuleViolation.InsufficientBudget,
+      reason: ruleViolationMessage("insufficientBudget"),
+      violation: "insufficientBudget",
     };
   }
   return { executable: true, reason: "" };
@@ -56,8 +56,8 @@ async function areTaskPredecessorsExecuted(
     ? await getTaskById(db, unfinished.task_id)
     : undefined;
   const violation = unfinishedTask
-    ? RuleViolation.CompletePredecessorFirst
-    : RuleViolation.InvalidPredecessors;
+    ? "completePredecessorFirst"
+    : "invalidPredecessors";
   return {
     executable: false,
     reason: ruleViolationMessage(violation, unfinishedTask?.task_name),
@@ -73,8 +73,8 @@ export async function canExecuteTask(
   if (task.executed) {
     return {
       executable: false,
-      reason: RuleViolation.TaskAlreadyExecuted,
-      violation: RuleViolation.TaskAlreadyExecuted,
+      reason: ruleViolationMessage("taskAlreadyExecuted"),
+      violation: "taskAlreadyExecuted",
     };
   }
   const predecessors = await areTaskPredecessorsExecuted(db, task.task_id);

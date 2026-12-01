@@ -70,7 +70,7 @@ export default function ProjectDescription({
         </button>
       </div>
       <p className="project-summary__description">{project.description}</p>
-      {goals && (
+      {goals && (goals.steps !== null || goals.cost !== null) && (
         <p className="project-summary__goals">
           Goal - complete the project
           {goals.steps !== null && ` in under ${goals.steps} steps`}

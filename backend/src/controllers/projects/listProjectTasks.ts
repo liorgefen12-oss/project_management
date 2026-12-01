@@ -10,14 +10,12 @@ export async function listProjectTasks(ctx: Context) {
   const { params, query } = ctx.state.validated as z.infer<
     typeof projectTasksRequestSchema
   >;
-
-  if (!(await projectExists(ctx.database, params.id))) {
-    throw new NotFoundError(Entity.Project, params.id);
-  }
-  ctx.body = await getProjectBoardTasks(
-    ctx.database,
-    params.id,
-    query.executed,
-  );
+  ctx.body = await ctx.database.transaction().execute(async (trx) => {
+    if (!(await projectExists(trx, params.id))) {
+      throw new NotFoundError(Entity.Project, params.id);
+    }
+    const tasks = await getProjectBoardTasks(trx, params.id, query.executed);
+    return tasks;
+  });
   setHttpStatus(ctx, 200);
 }

@@ -12,7 +12,7 @@ import {
   insertTask,
   projectId,
   resetControllerMocks,
-  refreshProjectGoalsMet,
+  refreshGoals,
   task,
   taskId,
   updateTask,
@@ -36,7 +36,7 @@ describe("creating and editing tasks", () => {
     expect(response.status).toBe(201);
     expect(response.body).toEqual(task);
     expect(insertTask).toHaveBeenCalledOnce();
-    expect(refreshProjectGoalsMet).toHaveBeenCalledWith(expect.anything(), projectId);
+    expect(refreshGoals).toHaveBeenCalledWith(expect.anything(), projectId);
   });
 
   it("edits a task", async () => {

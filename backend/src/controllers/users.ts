@@ -19,14 +19,20 @@ import { getAuditActionId, logAction } from "../database/queries/allQueries.js";
 import { getUserById, getUserByEmail } from "../database/queries/allQueries.js";
 import type { loginSchema } from "../schemas/schemas.js";
 import { set } from "supertest/lib/cookies.js";
+import { ACTION_IDS } from "../database/actionIDs.js";
 
 export async function login(ctx: Context) {
   const { body } = ctx.state.validated as { body: z.infer<typeof loginSchema> };
-  const user = await getUserByEmail(ctx.database, body.email);
+  const user = await ctx.database.transaction().execute(async (trx) => {
+    const user = await getUserByEmail(trx, body.email);
 
-  if (!user || !(await verifyPassword(body.password, user.password))) {
-    throw new NotAuthenticatedError();
-  }
+    if (!user || !(await verifyPassword(body.password, user.password))) {
+      throw new NotAuthenticatedError();
+    }
+    await logAction(trx, user.user_id, ACTION_IDS.USER_LOG_IN);
+    return user;
+  });
+
   const token = ctx.jwt.createToken(user.user_id);
   setCookie(ctx, token);
 
@@ -38,16 +44,12 @@ export async function login(ctx: Context) {
   };
   setHttpStatus(ctx, 200);
   //leave out the password
-
-  const actionId = await getAuditActionId(ctx.database, "user log in");
-  await logAction(ctx.database, user.user_id, actionId);
 }
 
 export async function logout(ctx: Context) {
+  await logAction(ctx.database, ctx.state.userId, ACTION_IDS.USER_LOG_OUT);
   deleteCookie(ctx, AUTH_COOKIE);
-  setHttpStatus(ctx, 204); //action performed successfully, no body
-  const actionId = await getAuditActionId(ctx.database, "user log out");
-  await logAction(ctx.database, ctx.state.userId, actionId);
+  setHttpStatus(ctx, 204);
 }
 
 export async function getCurrentUser(ctx: Context) {

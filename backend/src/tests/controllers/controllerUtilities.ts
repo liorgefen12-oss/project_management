@@ -21,7 +21,7 @@ import {
   spendBudgetOnTask,
   insertProject,
   updateProject,
-  refreshProjectGoalsMet,
+  refreshGoals,
 } from "../../database/queries/projects.js";
 import {
   getTaskByIdForUpdate,
@@ -40,6 +40,7 @@ import { projectsRouter } from "../../routers/projects.js";
 import { tasksRouter } from "../../routers/tasks.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";
 import { createJwtService } from "../../functions/authentication/jwt.js";
+import { AUTH_COOKIE } from "../../config/cookieSettings.js";
 
 //export the imported functions for other files' readability
 export {
@@ -55,7 +56,7 @@ export {
   logAction,
   markExecuted,
   updateProject,
-  refreshProjectGoalsMet,
+  refreshGoals,
   updateTask,
 };
 //------provide smaple data and actions for tests
@@ -70,9 +71,7 @@ export const testAuditActionIds: Record<string, number> = {
   "project completed": 5,
   "task completed": 6,
   "task created": 7,
-  "budget changed": 8,
-  "goals changed": 9,
-  "value changed": 10,
+  "project updated": 74,
   "popup - unavailable task": 11,
 };
 export const task = {
@@ -100,12 +99,14 @@ const database = new Kysely<Database>({
 
 export const app = new Koa();
 app.context.database = database;
-app.context.jwt = createJwtService("controller-test-secret-12345678901234567890");
+app.context.jwt = createJwtService(
+  "controller-test-secret-12345678901234567890",
+);
 const testToken = app.context.jwt.createToken(userId);
 app.use(errorHandler);
 app.use(bodyParser());
 app.use(async (ctx, next) => {
-  ctx.request.headers.cookie = `token=${testToken}`;
+  ctx.request.headers.cookie = `${AUTH_COOKIE}=${testToken}`;
   await next();
 });
 app.use(projectsRouter.routes());

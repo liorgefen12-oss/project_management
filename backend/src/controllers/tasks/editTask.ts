@@ -11,10 +11,10 @@ import {
   ConflictError,
   Entity,
   NotFoundError,
-  BadRequest,
-  RuleViolation,
   BadRequestError,
 } from "../../errorClasses.js";
+import { logAction } from "../../database/queries/allQueries.js";
+import { ACTION_IDS } from "../../database/actionIDs.js";
 import { messages } from "../../messages.js";
 import type { idParamSchema, updateTaskSchema } from "../../schemas/schemas.js";
 import {
@@ -28,7 +28,7 @@ export async function editTask(ctx: Context) {
     body: z.infer<typeof updateTaskSchema>;
   };
   if (!Object.values(body).some((value) => value !== undefined)) {
-    throw new BadRequestError(BadRequest.nothingToUpdate);
+    throw new BadRequestError("nothingToUpdate");
   }
 
   const task = await ctx.database.transaction().execute(async (trx) => {
@@ -37,13 +37,13 @@ export async function editTask(ctx: Context) {
     const project = await getProjectByIdForUpdate(trx, currentTask.project);
     if (!project) throw new NotFoundError(Entity.Project, currentTask.project);
     if (project.completed) {
-      throw new ConflictError(RuleViolation.ProjectCompleted);
+      throw new ConflictError("projectCompleted");
     }
-    if (currentTask.executed)
-      throw new ConflictError(RuleViolation.ExecutedTaskReadOnly);
+    if (currentTask.executed) throw new ConflictError("executedTaskReadOnly");
     const { predecessor_ids, ...changes } = body;
     if (predecessor_ids !== undefined) {
       await validatePredecessors(
+        //throws if there's errors
         ctx,
         trx,
         currentTask.project,
@@ -58,8 +58,14 @@ export async function editTask(ctx: Context) {
         predecessor_ids,
       );
     }
+    await logAction(trx, ctx.state.userId, ACTION_IDS.TASK_UPDATED, {
+      projectId: currentTask.project,
+      taskId: currentTask.task_id,
+    });
+
     return updateTask(trx, params.id, changes, predecessor_ids);
   });
+
   ctx.body = { message: messages[200].taskUpdatedSuccessfully, task };
   setHttpStatus(ctx, 200);
 }
