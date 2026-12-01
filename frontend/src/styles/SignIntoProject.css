@@ -44,7 +44,6 @@
 .project-entry__selection .field__input--large {
   padding: var(--space-3);
   font-size: var(--font-size-md);
-  max-width: 280px;
 }
 
 .project-entry__empty {
@@ -68,19 +67,16 @@
 
 .project-entry .field__input {
   min-width: 0;
-  max-width: 200px;
 }
 
 .project-entry .btn {
   min-height: 44px;
 }
 .projects-dropdown {
-  max-width: 280px;
   padding: var(--space-2);
 }
 .field__input--small {
   min-width: 180px;
-  max-width: 280px;
   padding: var(--space-2);
 }
 .project-entry :is(.btn, .field__input):focus-visible {
