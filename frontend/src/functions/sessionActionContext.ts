@@ -1,4 +1,4 @@
-// State and setters from SignedInApp that the session actions read and update
+// State and setters from Container that the session actions read and update
 export interface SessionActionContext {
   projectId: string | null;
   busy: boolean;
