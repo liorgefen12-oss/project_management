@@ -1,7 +1,7 @@
 import AppHeader from "./appHeader";
 import AuditLogsPanel from "./auditLogsPanel";
 import BackToProjectsButton from "./backToProjectsButton";
-import EditProjectForm from "./editProjectForm";
+import ProjectEditDialog from "./projectEditDialog";
 import ErrorMessage from "./errorMessage";
 import Popup from "./popup";
 import ProjectDescription from "./projectDescription";
@@ -24,7 +24,7 @@ export {
   CreateTaskForm,
   TasksBoard,
   UserInfo,
-  EditProjectForm,
+  ProjectEditDialog,
   AuditLogsPanel,
   BackToProjectsButton,
   ProjectHeader,

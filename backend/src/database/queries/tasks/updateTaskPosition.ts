@@ -9,7 +9,40 @@ export async function updateTaskPosition(
   if (!Number.isInteger(newPosition)) {
     throw new RangeError("Task position must be an integer.");
   }
-  await sql`
-    select public.update_task_position(${taskId}::uuid, ${newPosition}::integer)
-  `.execute(db);
+  await db.transaction().execute(async (trx) => {
+    const task = await trx
+      .selectFrom("public.tasks")
+      .select(["project", "position"])
+      .where("task_id", "=", taskId)
+      .forUpdate()
+      .executeTakeFirstOrThrow();
+
+    if (task.position === newPosition) return;
+
+    if (newPosition > task.position) {
+      // moving down: shift the tasks in between up by one
+      await trx
+        .updateTable("public.tasks")
+        .set((eb) => ({ position: eb("position", "-", 1) }))
+        .where("project", "=", task.project)
+        .where("position", ">", task.position)
+        .where("position", "<=", newPosition)
+        .execute();
+    } else {
+      // moving up: shift the tasks in between down by one
+      await trx
+        .updateTable("public.tasks")
+        .set((eb) => ({ position: eb("position", "+", 1) }))
+        .where("project", "=", task.project)
+        .where("position", ">=", newPosition)
+        .where("position", "<", task.position)
+        .execute();
+    }
+
+    await trx
+      .updateTable("public.tasks")
+      .set({ position: newPosition })
+      .where("task_id", "=", taskId)
+      .execute();
+  });
 }

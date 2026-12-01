@@ -7,12 +7,12 @@ import Popup from "./popup";
 import ProjectGoalsFields from "./projectGoalsFields";
 import "../styles/input.css";
 
-type EditProjectFormProps = {
+type ProjectEditDialogProps = {
   project: Project;
   onClose: () => void;
 };
 
-export default function EditProjectForm({ project, onClose }: EditProjectFormProps) {
+export default function ProjectEditDialog({ project, onClose }: ProjectEditDialogProps) {
   const edit = useEditProject();
   const initialGoals = getProjectGoals(project.goals);
   const [name, setName] = useState(project.name);

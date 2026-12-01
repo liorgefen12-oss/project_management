@@ -8,7 +8,7 @@ import type { BoardTask, Project } from "../API/types";
 import {
   AuditLogsPanel,
   ErrorMessage,
-  EditProjectForm,
+  ProjectEditDialog,
   Popup,
   ProjectDescription,
   ProjectHeader,
@@ -203,7 +203,7 @@ export default function ProjectBoard({
         />
       )}
       {dialog !== null && dialog.kind === "edit-project" && (
-        <EditProjectForm project={project.data} onClose={closeDialog} />
+        <ProjectEditDialog project={project.data} onClose={closeDialog} />
       )}
       {dialog !== null && dialog.kind === "message" && (
         <Popup title={dialog.title} onClose={closeDialog}>
