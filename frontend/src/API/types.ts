@@ -8,12 +8,13 @@ export interface User {
 }
 
 export interface ProjectGoals {
-  steps: number;
-  cost: number;
+  steps: number | null;
+  cost: number | null;
 }
 
 export interface Project {
   project_id: string;
+  completed: boolean;
   name: string;
   budget: number;
   value: number;
@@ -34,6 +35,8 @@ export interface Task {
   executed: boolean;
 }
 
+export type TaskDescription = Pick<Task, "task_id" | "description">;
+
 // GET /projects/:id/tasks omits the owning project id
 export type BoardTask = Omit<Task, "project"> & {
   predecessor_ids: { predecessor_id: string }[];
@@ -42,6 +45,7 @@ export type BoardTask = Omit<Task, "project"> & {
 export interface ProjectCompletion {
   project_id: string;
   completed: boolean;
+  can_complete: boolean;
 }
 
 // POST /tasks/:id/execute returns only the updated money fields
@@ -79,11 +83,9 @@ export interface CreateProjectInput {
 }
 
 // At least one field must be present (enforced by the backend); goals: null clears them.
-// expected_budget = the budget the form was opened with, so a concurrent spend isn't overwritten.
 export type EditProjectInput = Partial<
   Omit<CreateProjectInput, "goals"> & {
     goals: ProjectGoals | null;
-    expected_budget: number;
   }
 >;
 

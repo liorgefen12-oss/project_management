@@ -2,6 +2,8 @@
 import { errorMessage } from "../API/apiErrorClass";
 import { useProject } from "../API/projects/useProject";
 import { useProjectTasks } from "../API/projects/useProjectTasks";
+import { useProjectCompletion } from "../API/projects/useProjectCompletion";
+import { useCompleteProject } from "../API/projects/useCompleteProject";
 import { useExecuteTask } from "../API/tasks/useExecuteTask";
 import { useMoveTask } from "../API/tasks/useMoveTask";
 import type { BoardTask, Project } from "../API/types";
@@ -54,6 +56,8 @@ export default function ProjectBoard({
   const allTasks = useProjectTasks(projectId);
   const execute = useExecuteTask(projectId);
   const move = useMoveTask(projectId);
+  const completion = useProjectCompletion(projectId);
+  const complete = useCompleteProject(projectId);
 
   function closeDialog() {
     setDialog(null);
@@ -61,6 +65,20 @@ export default function ProjectBoard({
 
   //------user action handlers-------------
   function handleExecute(taskId: string) {
+    const task = allTasks.data?.find((candidate) => candidate.task_id === taskId);
+    const taskById = new Map<string, BoardTask>(
+      (allTasks.data ?? []).map((candidate) => [candidate.task_id, candidate]),
+    );
+    if (
+      !task ||
+      task.executed ||
+      task.predecessor_ids.some(
+        ({ predecessor_id }) => !taskById.get(predecessor_id)?.executed,
+      )
+    ) {
+      return;
+    }
+
     execute.mutate(taskId, {
       onError: (err) => {
         setDialog({
@@ -85,6 +103,18 @@ export default function ProjectBoard({
         },
       },
     );
+  }
+
+  function handleCompleteProject() {
+    complete.mutate(undefined, {
+      onError: (err) => {
+        setDialog({
+          kind: "message",
+          title: "Project cannot be completed",
+          message: errorMessage(err),
+        });
+      },
+    });
   }
 
   const header = (
@@ -172,6 +202,10 @@ export default function ProjectBoard({
             taskCount={tasks.length}
             executedCount={executedCount}
             onEdit={() => setDialog({ kind: "edit-project" })}
+            completion={completion.data}
+            completionLoading={completion.isPending}
+            onComplete={handleCompleteProject}
+            completing={complete.isPending}
           />
           <TasksBoard
             tasks={shownTasks}
@@ -184,6 +218,7 @@ export default function ProjectBoard({
             onCreate={() => setDialog({ kind: "create" })}
             executingTaskId={executingTaskId}
             moving={move.isPending}
+            readOnly={project.data.completed}
           />
         </div>
         <AuditLogsPanel projectId={projectId} tasksById={tasksById} />

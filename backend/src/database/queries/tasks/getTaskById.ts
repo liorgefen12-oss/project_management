@@ -3,8 +3,8 @@ import type { Database } from "../../interfaces.js";
 
 export function getTaskById(db: Kysely<Database>, taskId: string) {
   return db
-    .selectFrom("public.tasks as t")
-    .selectAll("t")
+    .selectFrom("public.tasks")
+    .selectAll()
     .where("task_id", "=", taskId)
     .executeTakeFirst();
 }

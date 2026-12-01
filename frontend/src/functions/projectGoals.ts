@@ -5,12 +5,17 @@ import type { ProjectGoals } from "../API/types";
 export function getProjectGoals(goals: unknown): ProjectGoals | null {
   if (typeof goals !== "object" || goals === null) return null;
   const { steps, cost } = goals as Record<string, unknown>;
-  if (typeof steps !== "number" || typeof cost !== "number") return null;
-  return { steps, cost };
+  if (
+    (steps !== null && typeof steps !== "number") ||
+    (cost !== null && typeof cost !== "number")
+  ) return null;
+  return { steps: steps as number | null, cost: cost as number | null };
 }
 
-// Form inputs -> goals: both empty means "no goals"
-export function goalsFromInputs(cost: string, steps: string): ProjectGoals | null {
-  if (cost === "" && steps === "") return null;
-  return { cost: Number(cost), steps: Number(steps) };
+// Form inputs -> goals: both empty means "no goals"; either can be set alone.
+export function goalsFromInputs(cost: string, steps: string): ProjectGoals {
+  return {
+    cost: cost === "" ? null : Number(cost),
+    steps: steps === "" ? null : Number(steps),
+  };
 }

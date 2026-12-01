@@ -1,46 +1,50 @@
 export const messages = {
+  //successful request, info only
   200: {
     taskUpdatedSuccessfully: "Task updated successfully",
     taskMovedSuccessfully: "Task moved successfully",
     projectUpdatedSuccessfully: "Project updated successfully",
   },
+
+  //successful creation
+  201: {
+    projectCreatedSuccessfully: "Project created successfully",
+    taskCreatedSuccessfully: "Task created successfully",
+  },
+
+  // Bad requests
   400: {
-    requestFailed: "Invalid request",
-    sameProjectPredecessors: "Predecessors must belong to the same project",
-    selfPredecessor: "A task cannot be its own predecessor",
-    cyclicPredecessors: "Task dependencies cannot contain cycles",
-    taskPositionOutOfRange: "Task position is out of range",
-    predecessorOrderViolation: "A task must appear after its predecessors",
-    passwordRequired: "Password is required",
-    outlookEmailRequired: "Must be an @outlook.com email",
-    duplicatePredecessors: "Duplicate predecessor IDs",
-    nothingToUpdate: "Nothing to update",
-    expectedBudgetWithoutBudget: "Expected budget can only be provided when updating the budget",
-    validationErrors(issues: readonly { message: string }[]) {
-      return issues.map((issue) => issue.message);
-    },
+    outlookEmailRequired: "outlook email is required, xxx@outlook.com",
+    passwordRequired: "password Required",
+    invalidTaskPosition: "Invalid Task Position",
+    outOfRange: "out of range",
+    malformedJson: "malformed JSON",
+    nothingToUpdate: "No changes provided - nothing to update",
+    projectDescriptionRequired: "Project description is required",
   },
-  401: {
-    invalidCredentials: "Invalid email or password",
-    notAuthenticated: "Not authenticated",
-    noLoggedInUser: "Not authenticated (no logged-in user)",
-  },
+
+  // Conflicts and business rule violations
   409: {
+    // conflicts
     projectAlreadyExists: "A project with this name already exists",
     taskPositionTaken: "A task already exists in this position",
     taskReferenceMissing: "Project or predecessor no longer exists",
     taskAlreadyExecuted: "Task was already executed",
     executedTaskReadOnly: "Executed tasks are read-only",
-    budgetChangedMeanwhile:
-      "The budget changed since you opened the form. Reload the project and try again",
     insufficientBudget: "Not enough budget",
     invalidPredecessors:
       "Task predecessors must exist and be executed without cycles",
-    completePredecessorFirst(taskName: string) {
-      return `Complete "${taskName}" first`;
-    },
-  },
-  500: {
-    internalServerError: "Internal server error",
+    completePredecessorFirst: "Complete predecessor first",
+
+    // rule violations
+    cyclicPredecessors: "no cycles in tasks dependency connections",
+    invalidPredecessorPosition: "a task cannot be before its predecessor",
+    selfPredecessor: "a task cannot be its own predecessor",
+    sameProjectPredecessors: "predecessor must belong to the same project",
+    projectCompleted: "Completed projects are read-only",
+    projectTasksNotExecuted: "All project tasks must be executed first",
   },
 } as const;
+
+export type BadRequestKey = keyof (typeof messages)[400];
+export type ConflictKey = keyof (typeof messages)[409];

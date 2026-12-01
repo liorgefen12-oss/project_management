@@ -18,6 +18,7 @@ export const queryKeys = {
   tasks: {
     all: ["tasks"] as const,
     detail: taskDetail,
+    description: (taskId: string) => [...taskDetail(taskId), "description"] as const,
   },
   auditLogs: {
     all: ["audit-logs"] as const,

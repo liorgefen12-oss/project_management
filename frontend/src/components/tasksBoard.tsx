@@ -21,6 +21,7 @@ type TasksBoardProps = {
   onCreate: () => void;
   executingTaskId?: string;
   moving: boolean;
+  readOnly?: boolean;
 };
 
 export default function TasksBoard({
@@ -34,11 +35,12 @@ export default function TasksBoard({
   onCreate,
   executingTaskId,
   moving,
+  readOnly = false,
 }: TasksBoardProps) {
   const [draggedId, setDraggedId] = useState<string>();
   const [dropPosition, setDropPosition] = useState<number>();
   // Positions are only contiguous on the unfiltered board
-  const canReorder = filter === "all" && !moving;
+  const canReorder = filter === "all" && !moving && !readOnly;
 
   function endDrag() {
     setDraggedId(undefined);
@@ -74,9 +76,7 @@ export default function TasksBoard({
             </button>
           ))}
         </div>
-        <button type="button" className="btn" onClick={onCreate}>
-          + New task
-        </button>
+        {!readOnly && <button type="button" className="btn" onClick={onCreate}>+ New task</button>}
       </div>
       {canReorder && tasks.length > 1 && (
         <p className="tasks-board__hint muted">
@@ -113,6 +113,7 @@ export default function TasksBoard({
                 tasksById={tasksById}
                 onExecute={onExecute}
                 onEdit={onEdit}
+                readOnly={readOnly}
                 isExecuting={executingTaskId === task.task_id}
                 isDragging={draggedId === task.task_id}
                 draggable={canReorder && !task.executed}

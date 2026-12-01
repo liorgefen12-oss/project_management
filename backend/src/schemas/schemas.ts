@@ -21,4 +21,5 @@ export { updateProjectRequestSchema } from "./updateProjectRequestSchema.js";
 export { updateProjectSchema } from "./updateProjectSchema.js";
 export { updateTaskRequestSchema } from "./updateTaskRequestSchema.js";
 export { updateTaskSchema } from "./updateTaskSchema.js";
-export { dbInteger, MAX_DB_INTEGER, uuid } from "./types.js";
+export { integer, MAX_DB_INTEGER, uuid } from "./types.js";
+export { environmentSchema } from "./environmentSchema.js";

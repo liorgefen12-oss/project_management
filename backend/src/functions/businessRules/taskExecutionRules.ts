@@ -1,5 +1,10 @@
 import type { Kysely } from "kysely";
-import { NotFoundError } from "../../errorClasses.js";
+import {
+  NotFoundError,
+  Entity,
+  ruleViolationMessage,
+} from "../../errorClasses.js";
+import type { ConflictKey } from "../../messages.js";
 import type { Database, Task } from "../../database/interfaces.js";
 //import type { Database, Task } from "../database/interfaces.js";
 import {
@@ -8,11 +13,12 @@ import {
   getTaskById,
   getTaskProjectBudget,
 } from "../../database/queries/tasks.js";
-import { messages } from "../../messages.js";
 
 export interface ExecutionCheck {
   executable: boolean;
   reason: string;
+  violation?: ConflictKey;
+  taskName?: string;
 }
 
 export async function isTaskWithinProjectBudget(
@@ -21,10 +27,14 @@ export async function isTaskWithinProjectBudget(
 ): Promise<ExecutionCheck> {
   const project = await getTaskProjectBudget(db, task.task_id);
   if (!project) {
-    throw new NotFoundError("Project");
+    throw new NotFoundError(Entity.Project);
   }
   if (task.cost > project.budget) {
-    return { executable: false, reason: messages[409].insufficientBudget };
+    return {
+      executable: false,
+      reason: ruleViolationMessage("insufficientBudget"),
+      violation: "insufficientBudget",
+    };
   }
   return { executable: true, reason: "" };
 }
@@ -45,11 +55,14 @@ async function areTaskPredecessorsExecuted(
   const unfinishedTask = unfinished
     ? await getTaskById(db, unfinished.task_id)
     : undefined;
+  const violation = unfinishedTask
+    ? "completePredecessorFirst"
+    : "invalidPredecessors";
   return {
     executable: false,
-    reason: unfinishedTask
-      ? messages[409].completePredecessorFirst(unfinishedTask.task_name)
-      : messages[409].invalidPredecessors,
+    reason: ruleViolationMessage(violation, unfinishedTask?.task_name),
+    violation,
+    ...(unfinishedTask ? { taskName: unfinishedTask.task_name } : {}),
   };
 }
 
@@ -58,7 +71,11 @@ export async function canExecuteTask(
   task: Task,
 ): Promise<ExecutionCheck> {
   if (task.executed) {
-    return { executable: false, reason: messages[409].taskAlreadyExecuted };
+    return {
+      executable: false,
+      reason: ruleViolationMessage("taskAlreadyExecuted"),
+      violation: "taskAlreadyExecuted",
+    };
   }
   const predecessors = await areTaskPredecessorsExecuted(db, task.task_id);
   if (!predecessors.executable) return predecessors;

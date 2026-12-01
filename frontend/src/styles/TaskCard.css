@@ -14,7 +14,7 @@
   position: relative;
 }
 .task-card--disabled {
-  opacity: 0.6;
+  opacity: 0.9;
 }
 .task-card--executed {
   background: #eef6f5;
@@ -129,6 +129,17 @@
 }
 .task-card__edit:hover {
   color: var(--color-primary);
+}
+.task-card__description-button {
+  align-self: flex-start;
+  margin: 0 var(--space-2) var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* dollar sign before the cost */

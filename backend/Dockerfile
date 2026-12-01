@@ -32,6 +32,6 @@ USER node
 EXPOSE 3000
 #declare port
 
-CMD ["node", "dist/server.js"]
+CMD ["node", "dist/02_server.js"]
 
 

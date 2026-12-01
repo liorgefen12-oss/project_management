@@ -3,7 +3,7 @@
 import { getCurrentUser, login, logout } from "../controllers/users.js";
 import { requireAuthentication } from "../middlewares/authRequirer.js";
 import { validate } from "../middlewares/zodValidator.js";
-import { loginRequestSchema } from "../zod/schemas.js";
+import { loginRequestSchema } from "../schemas/schemas.js";
 
 export const usersRouter = new Router({ prefix: "/users" });
 

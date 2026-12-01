@@ -3,10 +3,10 @@ import type { Projects, Tasks } from "../db/types.js";
 
 // The Kysely database shape is generated from PostgreSQL and adapted to the
 // schema-qualified table names used by queries.
-export type { Database } from "./db.js";
+export type { Database } from "./createDB.js";
 
 // API and application shapes built from the generated table definitions.
-export type ProjectGoals = { steps: number; cost: number };
+export type ProjectGoals = { steps: number | null; cost: number | null };
 
 export type Task = Selectable<Tasks>;
 export type NewTask = Insertable<Tasks>;

@@ -15,7 +15,7 @@ references; the predecessor-list API keeps its existing response format.
 
 Requirements:
 
-- Node.js 20.19+
+- Node.js 24.21
 - Docker
 
 1. From the repository root, copy `backend/.env.example` to `backend/.env` and set `JWT_SECRET` (at least 32 characters).
@@ -50,17 +50,16 @@ password, and ensure `audit.task_actions` contains these action names:
 - `project completed`
 - `task completed`
 - `task created`
-- `budget changed`
-- `goals changed`
-- `value changed`
+- `project updated` (must use `action_id` 74)
 - `popup - unavailable task`
 
 Existing databases keep their data; no automatic seeding is performed.
 
-`src/database/db-schemas.sql` is the source of truth for the database structure. Docker
+`src/database/sql_files/01-db-schemas.sql` is the source of truth for the database structure. Docker
 runs it only when it creates a new database volume, so schema changes to an existing
-database must be applied manually (e.g. in pgAdmin). The integration tests also build
-their tables from this file.
+database must be applied manually (e.g. apply the SQL files in
+`src/database/migrations/` in pgAdmin). The integration tests also build their tables
+from this file.
 
 ## Environment variables
 
@@ -93,9 +92,10 @@ All endpoints except `/health` and `/users/login` require logging in first.
 - `GET /projects` — List projects.
 - `POST /projects` — Create a project.
 - `GET /projects/:id` — Get a project's details.
-- `PATCH /projects/:id` — Update a project. When changing `budget`, send `expected_budget` (the budget the client last saw) to get a 409 instead of overwriting a concurrent spend.
+- `PATCH /projects/:id` — Update a project.
 - `GET /projects/by-name?name=...` — Find a project by name.
-- `GET /projects/:id/completed` — Check whether all tasks in a project are complete.
+- `GET /projects/:id/completed` — Get the user's completion state and whether every task is executed.
+- `POST /projects/:id/complete` — Mark a project complete after every task is executed.
 - `GET /projects/:id/tasks` — List a project's tasks; optionally filter with `?executed=true` or `?executed=false`.
 - `POST /projects/:id/sign-in` — Record entering a project.
 - `POST /projects/:id/sign-out` — Record leaving a project.
@@ -123,15 +123,15 @@ To try the API, import `fullstack.postman_collection.json` into Postman.
 ### Project goals
 
 Goals live in `public.project_goals` (`project_id`, `cost`, `steps`, `met`), a 1-1
-companion table of `public.projects` keyed by `project_id`. A row exists only while
-the project has goals; the API still returns them on the project as
+companion table of `public.projects` keyed by `project_id`. Cost, steps, and met
+may be null; either threshold can be configured independently, and a row with both
+thresholds null is valid. The API returns goals on the project as
 `goals: { steps, cost } | null` and `goals_met`.
 
 The API recalculates `met` (`goals_met`) when a task is executed or created, or a project
-is edited. It is `NULL` for incomplete/empty projects or when no goals are set.
-For completed projects with goals, both total task cost and total task steps
-must be strictly below their respective `goals.cost` and `goals.steps` limits;
-equal to either limit means `false`. Goal edits are logged as `goals changed`.
+is edited. It is `NULL` for incomplete/empty projects or when no thresholds are
+configured. Once all tasks are executed, each configured threshold must be strictly
+met; equal to a limit means `false`. Project budget, value, and goal changes are logged as `project updated` (`action_id` 74).
 Direct task/goal changes in pgAdmin bypass the API and do not automatically
 recalculate `met`; use the app for subsequent edits.
 
@@ -140,7 +140,7 @@ recalculate `met`; use the app for subsequent edits.
 - Executed tasks are read-only: they cannot be edited or moved. Other tasks may still be moved across them, which shifts their position.
 - A task cannot be positioned on the board before its predecessors.
 - All whole numbers (budget, cost, value, steps, position, goals) must fit PostgreSQL's 32-bit `integer` (max 2147483647); larger values return 400.
-- A project is completed when all its tasks are executed.
+- A project can be marked completed by the user once all its tasks are executed.
 - Logins, logouts, project sign-ins/outs and task executions are recorded in the audit log.
 
 ## Project structure
@@ -170,3 +170,4 @@ npm test
 Database tests require `TEST_DATABASE_URL` and use an empty, disposable
 `fullstack_kysely_test` database with fake data. They are skipped when the
 variable is not set.
+

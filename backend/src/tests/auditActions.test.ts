@@ -29,7 +29,6 @@ import {
   getTaskProject,
   insertTask,
   markExecuted,
-  lockProjectTaskChanges,
   updateTask,
   updateTaskPosition,
   getProjectBoardTasks,
@@ -40,6 +39,7 @@ import { tasksRouter } from "../routers/tasks.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
 import { createJwtService } from "../functions/authentication/jwt.js";
 import { getAuditActionId } from "../database/queries/audit_logs.js";
+import { AUTH_COOKIE } from "../config/cookieSettings.js";
 
 const AUDIT_ACTION_IDS = {
   userLogIn: 1,
@@ -49,9 +49,7 @@ const AUDIT_ACTION_IDS = {
   projectCompleted: 5,
   taskCompleted: 6,
   taskCreated: 7,
-  budgetChanged: 8,
-  goalsChanged: 9,
-  valueChanged: 10,
+  projectUpdated: 74,
   unavailableTask: 11,
 };
 const auditActionIdByName: Record<string, number> = {
@@ -62,9 +60,7 @@ const auditActionIdByName: Record<string, number> = {
   "project completed": AUDIT_ACTION_IDS.projectCompleted,
   "task completed": AUDIT_ACTION_IDS.taskCompleted,
   "task created": AUDIT_ACTION_IDS.taskCreated,
-  "budget changed": AUDIT_ACTION_IDS.budgetChanged,
-  "goals changed": AUDIT_ACTION_IDS.goalsChanged,
-  "value changed": AUDIT_ACTION_IDS.valueChanged,
+  "project updated": AUDIT_ACTION_IDS.projectUpdated,
   "popup - unavailable task": AUDIT_ACTION_IDS.unavailableTask,
 };
 
@@ -81,7 +77,7 @@ vi.mock("../database/queries/projects.js", () => ({
   getProjectByIdForUpdate: vi.fn(),
   insertProject: vi.fn(),
   updateProject: vi.fn(),
-  refreshProjectGoalsMet: vi.fn(),
+  refreshGoals: vi.fn(),
 }));
 vi.mock("../database/queries/tasks.js", () => ({
   getTaskByIdForUpdate: vi.fn(),
@@ -94,7 +90,6 @@ vi.mock("../database/queries/tasks.js", () => ({
   getTaskProjectBudget: vi.fn(),
   getProjectBoardTasks: vi.fn(),
   getProjectTaskPredecessors: vi.fn(),
-  lockProjectTaskChanges: vi.fn(),
   updateTask: vi.fn(),
   updateTaskPosition: vi.fn(),
 }));
@@ -117,7 +112,8 @@ const boardTask = {
   ...task,
   predecessor_ids: [],
 } satisfies Awaited<ReturnType<typeof getProjectBoardTasks>>[number];
-const updatedProject = { project_id: projectId, budget: 90, value: 5 };
+const updatedProject = { project_id: projectId,
+      completed: false, budget: 90, value: 5 };
 const driver = new DummyDriver();
 const commitTransaction = vi.spyOn(driver, "commitTransaction");
 const rollbackTransaction = vi.spyOn(driver, "rollbackTransaction");
@@ -136,7 +132,7 @@ const testToken = app.context.jwt.createToken(userId);
 app.use(errorHandler);
 app.use(bodyParser());
 app.use(async (ctx, next) => {
-  ctx.request.headers.cookie = `token=${testToken}`;
+  ctx.request.headers.cookie = `${AUTH_COOKIE}=${testToken}`;
   await next();
 });
 app.use(projectsRouter.routes());
@@ -206,7 +202,7 @@ describe("controller audit actions", () => {
     expect(logAction).not.toHaveBeenCalled();
   });
 
-  it("logs task completion and budget/value changes without premature project completion", async () => {
+  it("logs task completion and a project update without premature project completion", async () => {
     const response = await request(app.callback()).post(
       `/tasks/${taskId}/execute`,
     );
@@ -215,8 +211,7 @@ describe("controller audit actions", () => {
     expect(response.body).toEqual(updatedProject);
     expect(vi.mocked(logAction).mock.calls.map((call) => call[2])).toEqual([
       AUDIT_ACTION_IDS.taskCompleted,
-      AUDIT_ACTION_IDS.budgetChanged,
-      AUDIT_ACTION_IDS.valueChanged,
+      AUDIT_ACTION_IDS.projectUpdated,
     ]);
     for (const [db, actor, , ids] of vi.mocked(logAction).mock.calls) {
       expect(db.isTransaction).toBe(true);
@@ -225,15 +220,14 @@ describe("controller audit actions", () => {
     }
   });
 
-  it("logs project completion when the last task executes", async () => {
-    vi.mocked(areAllProjectTasksExecuted).mockResolvedValue(true);
-
+  it("does not log project completion when the last task executes", async () => {
     const response = await request(app.callback()).post(
       `/tasks/${taskId}/execute`,
     );
 
     expect(response.status).toBe(200);
-    expect(logAction).toHaveBeenLastCalledWith(
+    expect(areAllProjectTasksExecuted).not.toHaveBeenCalled();
+    expect(logAction).not.toHaveBeenCalledWith(
       expect.anything(),
       userId,
       AUDIT_ACTION_IDS.projectCompleted,
@@ -524,7 +518,10 @@ describe("controller audit actions", () => {
   });
 
   it("does not audit a task whose insert fails", async () => {
-    vi.mocked(insertTask).mockRejectedValue({ code: "23505" });
+    vi.mocked(insertTask).mockRejectedValue({
+      code: "23505",
+      constraint: "tasks_project_position_uq",
+    });
     const response = await request(app.callback())
       .post("/tasks/")
       .send(taskBody);
@@ -591,10 +588,6 @@ describe("controller audit actions", () => {
       message: "Task updated successfully",
       task: edited,
     });
-    expect(lockProjectTaskChanges).toHaveBeenCalledWith(
-      expect.anything(),
-      projectId,
-    );
     expect(updateTask).toHaveBeenCalledWith(
       expect.objectContaining({ isTransaction: true }),
       taskId,
@@ -616,6 +609,7 @@ describe("controller audit actions", () => {
   it("uses zero as the initial project value", async () => {
     const newProject = {
       project_id: projectId,
+      completed: false,
       name: "New project",
       description: "",
       budget: 10,
@@ -640,6 +634,7 @@ describe("controller audit actions", () => {
     const goals = { steps: 12, cost: 800 };
     vi.mocked(insertProject).mockResolvedValue({
       project_id: projectId,
+      completed: false,
       name: "Goal project",
       description: "",
       budget: 10,
@@ -673,6 +668,7 @@ describe("controller audit actions", () => {
   it("edits a project and logs a budget change only when the budget changes", async () => {
     const current: Project = {
       project_id: projectId,
+      completed: false,
       name: "Project",
       description: "",
       budget: 100,
@@ -706,7 +702,7 @@ describe("controller audit actions", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       userId,
-      AUDIT_ACTION_IDS.budgetChanged,
+      AUDIT_ACTION_IDS.projectUpdated,
       {
         projectId,
       },
@@ -723,8 +719,6 @@ describe("controller audit actions", () => {
       .send({ value: 5 });
     expect(valueEdit.status).toBe(400);
     for (const body of [
-      { expected_budget: 100 },
-      { description: "x", expected_budget: 100 },
       { budget: 2_147_483_648 },
     ]) {
       const response = await request(app.callback())
@@ -733,37 +727,6 @@ describe("controller audit actions", () => {
       expect(response.status).toBe(400);
     }
     expect(updateProject).not.toHaveBeenCalled();
-  });
-
-  it("rejects a budget edit when the budget changed since the client loaded it", async () => {
-    const current: Project = {
-      project_id: projectId,
-      name: "Project",
-      description: "",
-      budget: 90,
-      value: 0,
-      goals: null,
-      goals_met: null,
-    };
-    vi.mocked(getProjectByIdForUpdate).mockResolvedValue(current);
-    vi.mocked(updateProject).mockImplementation(
-      async (_db, _id, changes) => ({ ...current, ...changes }),
-    );
-
-    const stale = await request(app.callback())
-      .patch(`/projects/${projectId}`)
-      .send({ budget: 150, expected_budget: 100 });
-    expect(stale.status).toBe(409);
-    expect(updateProject).not.toHaveBeenCalled();
-    expect(rollbackTransaction).toHaveBeenCalledOnce();
-
-    const fresh = await request(app.callback())
-      .patch(`/projects/${projectId}`)
-      .send({ budget: 150, expected_budget: 90 });
-    expect(fresh.status).toBe(200);
-    expect(updateProject).toHaveBeenCalledWith(expect.anything(), projectId, {
-      budget: 150,
-    });
   });
 
   it("returns 404 when editing a missing project", async () => {
@@ -1001,3 +964,4 @@ describe("controller audit actions", () => {
     expect(areAllProjectTasksExecuted).not.toHaveBeenCalled();
   });
 });
+

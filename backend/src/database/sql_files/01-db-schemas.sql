@@ -16,6 +16,7 @@
     CREATE TABLE public.projects (
       project_id uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY,
       budget integer NOT NULL,
+      completed boolean NOT NULL DEFAULT false,
       value integer NOT NULL DEFAULT 0,
       description varchar(250) NOT NULL,
       name varchar(50) NOT NULL UNIQUE,
@@ -26,8 +27,8 @@
     -- 1-1 with projects (project_id is the primary key); a row exists only while the project has goals
     CREATE TABLE public.project_goals (
       project_id uuid NOT NULL PRIMARY KEY,
-      cost integer NOT NULL,
-      steps integer NOT NULL,
+      cost integer,
+      steps integer,
       met boolean DEFAULT NULL,
       CONSTRAINT project_goals_cost_nonnegative CHECK (cost >= 0),
       CONSTRAINT project_goals_steps_nonnegative CHECK (steps >= 0),

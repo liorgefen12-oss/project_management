@@ -3,16 +3,24 @@ import type { z } from "zod";
 import {
   getAuditActionId,
   logAction,
-} from "../../database/queries/audit_logs.js";
+} from "../../database/queries/allQueries.js";
 import {
   getProjectByIdForUpdate,
-  refreshProjectGoalsMet,
-} from "../../database/queries/projects.js";
-import { getProjectBoardTasks, insertTask, lockProjectTaskChanges } from "../../database/queries/tasks.js";
-import { ConflictError, NotFoundError } from "../../errorClasses.js";
-import { messages } from "../../messages.js";
-import type { createTaskSchema } from "../../zod/schemas.js";
-import { validatePredecessors, validatePredecessorOrder } from "./validatePredecessors.js";
+  refreshGoals,
+} from "../../database/queries/allQueries.js";
+import {
+  getProjectBoardTasks,
+  insertTask,
+} from "../../database/queries/allQueries.js";
+
+import { setHttpStatus } from "../../functions/setHttpStatus.js";
+import { ACTION_IDS } from "../../database/actionIDs.js";
+import { ConflictError, Entity, NotFoundError } from "../../errorClasses.js";
+import type { createTaskSchema } from "../../schemas/schemas.js";
+import {
+  validatePredecessors,
+  validatePredecessorOrder,
+} from "./validatePredecessors.js";
 
 export async function createTask(ctx: Context) {
   const { body } = ctx.state.validated as {
@@ -20,38 +28,28 @@ export async function createTask(ctx: Context) {
   };
 
   const { predecessor_ids = [], ...fields } = body;
-  try {
-    ctx.body = await ctx.database.transaction().execute(async (trx) => {
-      await lockProjectTaskChanges(trx, fields.project);
-      if (!(await getProjectByIdForUpdate(trx, fields.project))) {
-        throw new NotFoundError("Project", fields.project);
-      }
-      await validatePredecessors(ctx, trx, fields.project, predecessor_ids);
-      const board = await getProjectBoardTasks(trx, fields.project);
-      // Append to the end of the board; the project lock keeps this race-free
-      const position =
-        board.reduce((max, boardTask) => Math.max(max, boardTask.position), 0) + 1;
-      const task = { ...fields, position };
-      validatePredecessorOrder(ctx, board, task.position, predecessor_ids);
-      const inserted = await insertTask(trx, task, predecessor_ids);
-      await refreshProjectGoalsMet(trx, task.project);
-      const actionId = await getAuditActionId(trx, "task created");
-      await logAction(trx, ctx.state.userId, actionId, {
-        projectId: inserted.project,
-        taskId: inserted.task_id,
-      });
-      return inserted;
-    });
-    ctx.status = 201;
-  } catch (err: unknown) {
-    if (err && typeof err === "object" && "code" in err) {
-      if (err.code === "23505") {
-        throw new ConflictError(messages[409].taskPositionTaken);
-      }
-      if (err.code === "23503") {
-        throw new ConflictError(messages[409].taskReferenceMissing);
-      }
+  ctx.body = await ctx.database.transaction().execute(async (trx) => {
+    const project = await getProjectByIdForUpdate(trx, fields.project);
+    if (!project) {
+      throw new NotFoundError(Entity.Project, fields.project);
     }
-    throw err;
-  }
+    if (project.completed) throw new ConflictError("projectCompleted");
+    await validatePredecessors(ctx, trx, fields.project, predecessor_ids);
+    const board = await getProjectBoardTasks(trx, fields.project);
+    // Append to the end of the board; the project lock keeps this race-free
+    const position =
+      board.reduce((max, boardTask) => Math.max(max, boardTask.position), 0) +
+      1;
+    const task = { ...fields, position };
+    validatePredecessorOrder(ctx, board, task.position, predecessor_ids);
+    const inserted = await insertTask(trx, task, predecessor_ids);
+    await refreshGoals(trx, task.project);
+
+    await logAction(trx, ctx.state.userId, ACTION_IDS.TASK_CREATED, {
+      projectId: inserted.project,
+      taskId: inserted.task_id,
+    });
+    return inserted;
+  });
+  setHttpStatus(ctx, 201);
 }

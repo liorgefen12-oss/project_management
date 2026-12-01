@@ -62,8 +62,8 @@ nginx for serving; the backend runs its compiled JavaScript with Node.js.
 ```
 backend/          REST API      → see backend/README.md
 frontend/         React app     → see frontend/README.md
-backend/src/database/01-create-test-db.sql creates the empty test database (new Docker volumes only)
-backend/src/database/db-schemas.sql      database schema (new Docker volumes and integration tests)
+backend/src/database/sql_files/02-create-test-db.sql creates the empty test database (new Docker volumes only)
+backend/src/database/sql_files/01-db-schemas.sql   database schema (new Docker volumes and integration tests)
 frontend/src/assets/  frontend images and other bundled assets
 docker-compose.yml
 ```

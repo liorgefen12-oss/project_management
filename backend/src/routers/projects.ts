@@ -2,10 +2,13 @@ import Router from "@koa/router";
 
 import { createProject } from "../controllers/projects/createProject.js";
 import { editProject } from "../controllers/projects/editProject.js";
-import { getProject } from "../controllers/projects/getProject.js";
-import { getProjectByItsName } from "../controllers/projects/getProjectByItsName.js";
+import {
+  getProject,
+  getProjectByItsName,
+} from "../controllers/projects/getProject.js";
 import { getProjectCompletion } from "../controllers/projects/getProjectCompletion.js";
-import { listProjects } from "../controllers/projects/listProjects.js";
+import { completeProject } from "../controllers/projects/completeProject.js";
+import { listProjects } from "../controllers/projects/getProject.js";
 import { listProjectTasks } from "../controllers/projects/listProjectTasks.js";
 import {
   signInToProject,
@@ -17,9 +20,9 @@ import {
   createProjectRequestSchema,
   idRequestSchema,
   projectNameRequestSchema,
-  projectTasksRequestSchema,
   updateProjectRequestSchema,
-} from "../zod/schemas.js";
+  projectTasksRequestSchema,
+} from "../schemas/schemas.js";
 
 export const projectsRouter = new Router({ prefix: "/projects" });
 
@@ -36,6 +39,11 @@ projectsRouter.get(
   "/by-name",
   validate(projectNameRequestSchema),
   getProjectByItsName,
+);
+projectsRouter.post(
+  "/:id/complete",
+  validate(idRequestSchema),
+  completeProject,
 );
 projectsRouter.get("/:id", validate(idRequestSchema), getProject);
 projectsRouter.get(

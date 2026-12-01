@@ -3,7 +3,7 @@ import type { Database } from "../interfaces.js";
 
 type Db = Kysely<Database>;
 export type AuditLogType = "user-logins" | "project-sign-ins-and-outs";
-
+/** get the action number by its name */
 export async function getAuditActionId(db: Db, actionName: string) {
   const action = await db
     .selectFrom("audit.task_actions")

@@ -17,7 +17,7 @@ import {
   markExecuted,
   projectId,
   resetControllerMocks,
-  refreshProjectGoalsMet,
+  refreshGoals,
   task,
   taskId,
   userId,
@@ -26,17 +26,16 @@ import {
 describe("executing a task", () => {
   beforeEach(resetControllerMocks);
 
-  it("executes a task and logs project completion when all tasks are done", async () => {
-    vi.mocked(areAllProjectTasksExecuted).mockResolvedValue(true);
-
+  it("refreshes goal status without completing the project when the last task executes", async () => {
     const response = await request(app.callback()).post(
       `/tasks/${taskId}/execute`,
     );
 
     expect(response.status).toBe(200);
     expect(markExecuted).toHaveBeenCalledWith(expect.anything(), taskId);
-    expect(refreshProjectGoalsMet).toHaveBeenCalledWith(expect.anything(), projectId);
-    expect(logAction).toHaveBeenCalledWith(
+    expect(refreshGoals).toHaveBeenCalledWith(expect.anything(), projectId);
+    expect(areAllProjectTasksExecuted).not.toHaveBeenCalled();
+    expect(logAction).not.toHaveBeenCalledWith(
       expect.anything(),
       userId,
       testAuditActionIds["project completed"],

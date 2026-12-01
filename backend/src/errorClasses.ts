@@ -1,66 +1,83 @@
-import type { ZodError } from "zod";
+import { messages, type BadRequestKey, type ConflictKey } from "./messages.js";
 
-/** Base error carrying its HTTP status and whether its message is safe to expose. */
+/** Base error carries its HTTP status. */
 export class DetailedError extends Error {
   readonly status: number;
-  readonly expose: boolean;
 
   constructor(status: number, message: string) {
     super(message);
     this.name = new.target.name;
     this.status = status;
-    this.expose = status < 500;
   }
+}
+
+export class NotAuthenticatedError extends DetailedError {
+  constructor(message: string = "not authenticated") {
+    super(401, message);
+  }
+}
+
+/** entities that can be looked for but not found */
+export enum Entity {
+  Project = "project",
+  Task = "task",
+  Predecessor = "predecessor",
+  User = "user",
 }
 
 /** An entity lookup failed. */
 export class NotFoundError extends DetailedError {
-  readonly entity: string;
+  readonly entity: Entity;
   readonly id?: string;
 
-  constructor(entity: string, id?: string) {
+  constructor(entity: Entity, id?: string) {
     super(404, `${entity} not found`);
     this.entity = entity;
     this.id = id;
   }
 }
 
-/** A request failed schema validation. */
-export class ZodValidationError extends DetailedError {
-  readonly issues: ZodError["issues"];
+// ---- bad request logic
 
-  constructor(zodError: ZodError, message = "Validation failed") {
-    super(400, message);
-    this.issues = zodError.issues;
+/** A client input error, identified by its messages[400] key. */
+export class BadRequestError extends DetailedError {
+  readonly badRequest: BadRequestKey;
+
+  constructor(key: BadRequestKey) {
+    super(400, messages[400][key]);
+    this.badRequest = key;
   }
 }
 
-/** A number is outside the supported range. */
-export class OutOfRangeError extends DetailedError {
-  constructor(message = "A number is too large") {
-    super(400, message);
-  }
-}
-
-/** Input could not be parsed, such as malformed JSON. */
-export class MalformedInputError extends DetailedError {
-  constructor(
-    message = "Request body contains invalid JSON, please check for typos",
-  ) {
-    super(400, message);
-  }
-}
+// ---- conflict logic
 
 /** The request conflicts with the current state of a resource. */
 export class ConflictError extends DetailedError {
-  constructor(message: string) {
-    super(409, message);
+  readonly conflict: ConflictKey;
+
+  constructor(key: ConflictKey) {
+    super(409, messages[409][key]);
+    this.conflict = key;
   }
+}
+
+// ---- business rules violation logic
+
+export function ruleViolationMessage(
+  violation: ConflictKey,
+  taskName?: string,
+): string {
+  return violation === "completePredecessorFirst"
+    ? `Complete "${taskName ?? ""}" first`
+    : messages[409][violation];
 }
 
 /** A task or project business rule prevents the requested action. */
 export class BusinessRulesError extends DetailedError {
-  constructor(message = "Rule violation") {
-    super(409, message);
+  readonly violation: ConflictKey;
+
+  constructor(violation: ConflictKey, taskName?: string) {
+    super(409, ruleViolationMessage(violation, taskName));
+    this.violation = violation;
   }
 }

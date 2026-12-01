@@ -1,11 +1,11 @@
 import type { Context } from "koa";
 
-export const COOKIE_NAME = "token";
-const isProd = process.env.NODE_ENV === "production";
-const cookieSecure = process.env.COOKIE_SECURE === "true";
+export const AUTH_COOKIE = "auth_token";
 
-export const cookieOptions = {
-  httpOnly: true, //browser js cant read the cookie
+const isProd = process.env.NODE_ENV === "production";
+
+export const COOKIE_OPTIONS = {
+  httpOnly: true,
   secure:
     process.env.COOKIE_SECURE === "true" || //is expicitely true
     (process.env.COOKIE_SECURE !== "false" && isProd), //is prod and not explicitly false
@@ -16,14 +16,13 @@ export const cookieOptions = {
   //the jwt already has a signature, another one by koa isnt needed
 };
 
-export function deleteCookie(
-  ctx: Context,
-  cookie_name: string,
-  cookie_options: any,
-): void {
-  ctx.cookies.set(cookie_name, null, {
-    ...cookie_options,
-    maxAge: 0,
-    expires: new Date(0),
+export function setCookie(ctx: Context, token: string): void {
+  ctx.cookies.set(AUTH_COOKIE, token, {
+    ...COOKIE_OPTIONS,
+    maxAge: 1000 * 60 * 60 * 2, // 2 hours
   });
+}
+
+export function deleteCookie(ctx: Context, name: string = AUTH_COOKIE): void {
+  ctx.cookies.set(name, null, COOKIE_OPTIONS);
 }

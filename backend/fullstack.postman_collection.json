@@ -176,7 +176,7 @@
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/projects/{{projectId}}",
-            "description": "Edits name, description, budget (the remaining budget) and/or goals. Returns 200 with { message, project }. Omitted fields are preserved; goals: null clears the goals. value cannot be edited (it only changes by executing tasks) and unknown fields return 400. An empty body returns 400, a name already used by another project returns 409, and a missing project returns 404. Changing the budget writes a 'budget changed' audit record. WARNING: permanently changes the project."
+            "description": "Edits name, description, budget (the remaining budget) and/or goals. Returns 200 with { message, project }. Omitted fields are preserved; goals: null clears the goals. value cannot be edited (it only changes by executing tasks) and unknown fields return 400. An empty body returns 400, a name already used by another project returns 409, and a missing project returns 404. Changing the budget or goals writes a 'project updated' audit record (action_id 74). WARNING: permanently changes the project."
           },
           "event": [
             {
@@ -755,3 +755,4 @@
     }
   ]
 }
+

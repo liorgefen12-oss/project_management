@@ -35,14 +35,15 @@ export interface AuditTaskActions {
 }
 
 export interface ProjectGoals {
-  cost: number;
+  cost: number | null;
   met: boolean | null;
   project_id: string;
-  steps: number;
+  steps: number | null;
 }
 
 export interface Projects {
   budget: number;
+  completed: Generated<boolean>;
   description: string;
   name: string;
   project_id: Generated<string>;

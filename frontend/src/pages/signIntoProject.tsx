@@ -7,6 +7,7 @@ import {
   ProjectGoalsFields,
   AppHeader,
   ErrorMessage,
+  Popup,
 } from "../components/components.js";
 
 import { goalsFromInputs } from "../functions/projectGoals";
@@ -33,9 +34,23 @@ function CreateProject({
   const [budget, setBudget] = useState(0);
   const [costGoal, setCostGoal] = useState("");
   const [stepsGoal, setStepsGoal] = useState("");
+  const [validationMessage, setValidationMessage] = useState<string | null>(null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!name.trim()) {
+      setValidationMessage("Project name is required.");
+      return;
+    }
+    if (!description.trim()) {
+      setValidationMessage("Project description is required.");
+      return;
+    }
+    if (!Number.isInteger(budget) || budget < 0) {
+      setValidationMessage("Budget must be a whole number of zero or more.");
+      return;
+    }
+    setValidationMessage(null);
     const goals = goalsFromInputs(costGoal, stepsGoal) ?? undefined;
     create.mutate(
       { name, description, budget, goals },
@@ -49,9 +64,9 @@ function CreateProject({
       aria-label="Create a project"
     >
       <h2 className="panel__title">Create a new project</h2>
-      <form onSubmit={handleSubmit}>
+      <form noValidate onSubmit={handleSubmit}>
         <label className="field">
-          <span className="field__label">Name</span>
+          <span className="field__label">Name (required)</span>
           <input
             className="field__input"
             required
@@ -62,9 +77,10 @@ function CreateProject({
           />
         </label>
         <label className="field">
-          <span className="field__label">Description</span>
+          <span className="field__label">Description (required)</span>
           <textarea
             className="field__input"
+            required
             maxLength={250}
             rows={3}
             placeholder="What would you like this project to achieve?"
@@ -105,6 +121,14 @@ function CreateProject({
           {create.isPending ? "Creating…" : "Create and open"}
         </button>
       </form>
+      {validationMessage && (
+        <Popup
+          title="Check the project details"
+          onClose={() => setValidationMessage(null)}
+        >
+          <p role="alert">{validationMessage}</p>
+        </Popup>
+      )}
     </section>
   );
 }

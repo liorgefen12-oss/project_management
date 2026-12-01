@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   areAllProjectTasksExecuted,
   getProjectById,
-  refreshProjectGoalsMet,
   updateProject,
 } from "../../database/queries/projects.js";
 import { insertTask } from "../../database/queries/tasks.js";

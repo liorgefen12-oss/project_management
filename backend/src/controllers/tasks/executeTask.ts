@@ -1,21 +1,22 @@
 import type { Context } from "koa";
 import type { z } from "zod";
+import { setHttpStatus } from "../../functions/setHttpStatus.js";
 import {
   getAuditActionId,
   logAction,
-} from "../../database/queries/audit_logs.js";
-import { spendBudgetOnTask } from "../../database/queries/projects.js";
-import { ConflictError, NotFoundError } from "../../errorClasses.js";
+} from "../../database/queries/allQueries.js";
+import { spendBudgetOnTask } from "../../database/queries/allQueries.js";
+import { ConflictError, Entity, NotFoundError } from "../../errorClasses.js";
 import {
   getTaskById,
   getTaskByIdForUpdate,
-  lockProjectTaskChanges,
   markExecuted,
-} from "../../database/queries/tasks.js";
+  getProjectByIdForUpdate,
+} from "../../database/queries/allQueries.js";
 import { canExecuteTask } from "../../functions/businessRules/taskExecutionRules.js";
-import { messages } from "../../messages.js";
-import type { idParamSchema } from "../../zod/schemas.js";
-import { logProjectCompletion } from "../projects/logProjectCompletion.js";
+import type { idParamSchema } from "../../schemas/schemas.js";
+import { refreshGoals } from "../../database/queries/projects/refreshProjectGoalsMet.js";
+import { ACTION_IDS } from "../../database/actionIDs.js";
 
 export async function executeTask(ctx: Context) {
   const { params } = ctx.state.validated as {
@@ -25,20 +26,25 @@ export async function executeTask(ctx: Context) {
 
   const result = await ctx.database.transaction().execute(async (trx) => {
     const initialTask = await getTaskById(trx, params.id);
-    if (!initialTask) throw new NotFoundError("Task", params.id);
-    await lockProjectTaskChanges(trx, initialTask.project);
+    if (!initialTask) throw new NotFoundError(Entity.Task, params.id);
     const task = await getTaskByIdForUpdate(trx, params.id);
 
-    if (!task) throw new NotFoundError("Task", params.id);
+    if (!task) throw new NotFoundError(Entity.Task, params.id);
+    const project = await getProjectByIdForUpdate(trx, task.project);
+    if (project?.completed) throw new ConflictError("projectCompleted");
     const check = await canExecuteTask(trx, task);
     if (!check.executable) {
-      if (task.executed) throw new ConflictError(check.reason);
-      const actionId = await getAuditActionId(trx, "popup - unavailable task");
-      await logAction(trx, userId, actionId, {
+      if (task.executed) throw new ConflictError("taskAlreadyExecuted");
+      await logAction(trx, userId, ACTION_IDS.POPUP_UNAVAILABLE_TASK, {
         projectId: task.project,
         taskId: task.task_id,
       });
-      return { error: check.reason };
+      return {
+        error: {
+          violation: check.violation!,
+          taskName: check.taskName,
+        },
+      };
     }
 
     const updated = await spendBudgetOnTask(
@@ -48,42 +54,32 @@ export async function executeTask(ctx: Context) {
       task.value,
     );
     if (!updated) {
-      const actionId = await getAuditActionId(trx, "popup - unavailable task");
-      await logAction(trx, userId, actionId, {
+      await logAction(trx, userId, ACTION_IDS.POPUP_UNAVAILABLE_TASK, {
         projectId: task.project,
         taskId: task.task_id,
       });
-      return { error: messages[409].insufficientBudget };
+      return { error: { violation: "insufficientBudget" as const } };
     }
 
     await markExecuted(trx, task.task_id);
 
-    const taskCompletedActionId = await getAuditActionId(trx, "task completed");
-    await logAction(trx, userId, taskCompletedActionId, {
+    await logAction(trx, userId, ACTION_IDS.TASK_COMPLETED, {
       projectId: task.project,
       taskId: task.task_id,
     });
 
-    if (task.cost !== 0) {
-      const budgetChangedActionId = await getAuditActionId(trx, "budget changed");
-      await logAction(trx, userId, budgetChangedActionId, {
+    if (task.cost !== 0 || task.value !== 0) {
+      await logAction(trx, userId, ACTION_IDS.PROJECT_UPDATED, {
         projectId: task.project,
         taskId: task.task_id,
       });
     }
-    if (task.value !== 0) {
-      const valueChangedActionId = await getAuditActionId(trx, "value changed");
-      await logAction(trx, userId, valueChangedActionId, {
-        projectId: task.project,
-        taskId: task.task_id,
-      });
-    }
-    await logProjectCompletion(trx, userId, task.project);
-
     return { project: updated };
   });
 
   // Throw after committing so rejected attempts keep their audit record.
-  if (result.error !== undefined) throw new ConflictError(result.error);
+  if (result.error !== undefined)
+    throw new ConflictError(result.error.violation);
   ctx.body = result.project;
+  setHttpStatus(ctx, 200);
 }
