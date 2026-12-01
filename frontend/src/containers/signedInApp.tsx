@@ -6,8 +6,8 @@ import { useSignOutOfProject } from "../API/projects/useSignOutOfProject";
 import { useLogout } from "../API/users/useLogout";
 import { useGlobalStore } from "../store/useGlobalStore";
 import { AppHeader, ErrorMessage } from "../components/components.js";
-import ProjectBoard from "./projectBoard";
-import SignIntoProject from "./signIntoProject";
+import EditProject from "../pages/editProject";
+import SignIntoProject from "../pages/signIntoProject";
 import {
   selectProject,
   handleLogout,
@@ -86,7 +86,7 @@ export default function SignedInApp() {
   return (
     <>
       {projectId && !projectMissing ? ( //project is chosen and exists
-        <ProjectBoard //go to the project board (component)
+        <EditProject //go to the selected project's board
           key={projectId}
           projectId={projectId}
           projects={projects.data}

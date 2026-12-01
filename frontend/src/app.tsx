@@ -1,7 +1,7 @@
 import { useCurrentUser } from "./API/users/useCurrentUser";
 import { useGlobalStore } from "./store/useGlobalStore";
 import Login from "./pages/login";
-import SignedInApp from "./pages/signedInApp";
+import SignedInApp from "./containers/signedInApp";
 
 export default function App() {
   const { isPending } = useCurrentUser();

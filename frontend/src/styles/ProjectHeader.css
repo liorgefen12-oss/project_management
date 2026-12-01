@@ -30,3 +30,7 @@
   align-items: center;
   gap: var(--space-2);
 }
+.project-header__switch .field__input {
+  width: min(280px, 100%);
+  max-width: 280px;
+}
