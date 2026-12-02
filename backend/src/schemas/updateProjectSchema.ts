@@ -3,7 +3,7 @@ import { integer } from "./types.js";
 import { projectGoalsSchema } from "./projectGoalsSchema.js";
 import { idParamSchema } from "./idParamSchema.js";
 import { messages } from "../messages.js";
-const REQUIRED = messages[400].requiredField;
+const NAME_REQUIRED = messages[400].projectNameRequired;
 const OUT_OF_RANGE = messages[400].outOfRange;
 const INVALID_UUID = messages[400].invalidUuid;
 
@@ -11,9 +11,9 @@ const INVALID_UUID = messages[400].invalidUuid;
 export const updateProjectSchema = z
   .object({
     name: z
-      .string({ error: REQUIRED })
+      .string({ error: NAME_REQUIRED })
       .trim()
-      .min(1, REQUIRED)
+      .min(1, NAME_REQUIRED)
       .max(50)
       .optional(),
     description: z

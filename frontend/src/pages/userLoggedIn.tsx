@@ -1,6 +1,6 @@
 import type { Project } from "../API/types";
 import { AppHeader, ErrorMessage } from "../components/components.js";
-import EditProject from "./editProject";
+import ProjectBoardContainer from "../containers/projectBoardContainer";
 import SignIntoProject from "./signIntoProject";
 
 type UserLoggedInProps = {
@@ -9,7 +9,6 @@ type UserLoggedInProps = {
   projectsLoading: boolean;
   projectsError?: string;
   onRetry: () => void;
-  onEnter: (projectId: string) => void;
   onSelectProject: (projectId: string) => void;
   onLeaveProject: () => void;
   onLogout: () => void;
@@ -23,7 +22,6 @@ export default function UserLoggedIn({
   projectsLoading,
   projectsError,
   onRetry,
-  onEnter,
   onSelectProject,
   onLeaveProject,
   onLogout,
@@ -43,11 +41,7 @@ export default function UserLoggedIn({
               <p role="alert" className="alert">
                 Could not load projects: {projectsError}
               </p>
-              <button
-                type="button"
-                className="btn"
-                onClick={onRetry}
-              >
+              <button type="button" className="btn" onClick={onRetry}>
                 Retry
               </button>
             </section>
@@ -59,7 +53,7 @@ export default function UserLoggedIn({
 
   if (projectId) {
     return (
-      <EditProject
+      <ProjectBoardContainer
         key={projectId}
         projectId={projectId}
         projects={projects}
@@ -75,7 +69,7 @@ export default function UserLoggedIn({
   return (
     <SignIntoProject
       projects={projects}
-      onEnter={onEnter}
+      onEnter={onSelectProject}
       onLogout={onLogout}
       busy={busy}
       error={error}

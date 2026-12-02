@@ -1,14 +1,5 @@
 ﻿import { useState } from "react";
-import { errorMessage } from "../API/apiErrorClass";
-import {
-  useProject,
-  useProjectTasks,
-  useProjectCompletion,
-  useCompleteProject,
-  useExecuteTask,
-  useMoveTask,
-} from "../API/hooks/allHooks";
-import type { BoardTask, Project } from "../API/types";
+import type { BoardTask, Project, ProjectCompletion } from "../API/types";
 import {
   AuditLogsPanel,
   ErrorMessage,
@@ -21,15 +12,14 @@ import {
   TasksBoard,
 } from "../components/components";
 import type { TaskFilter } from "../components/tasksBoard";
-import {
-  handleCompleteProject,
-  handleExecuteTask,
-  handleMoveTask,
-} from "../handlers/allHandlers";
 import "../styles/ProjectBoard.css";
 
 //----------types---------
 
+// Error popup content, set by the container when a board action fails
+export type BoardMessage = { title: string; message: string };
+
+// Props only: the data and the action handlers come from ProjectBoardContainer
 type ProjectBoardProps = {
   projectId: string;
   projects: Project[];
@@ -38,14 +28,26 @@ type ProjectBoardProps = {
   onLogout: () => void;
   busy: boolean;
   actionError?: string;
+  project?: Project;
+  tasks?: BoardTask[];
+  loadError?: string;
+  completion?: ProjectCompletion;
+  completionLoading: boolean;
+  completing: boolean;
+  executingTaskId?: string;
+  moving: boolean;
+  onExecute: (taskId: string) => void;
+  onMove: (taskId: string, position: number) => void;
+  onCompleteProject: () => void;
+  message: BoardMessage | null;
+  onCloseMessage: () => void;
 };
 
-// Which form pop up is open: create-task , edit-task, edit-project, or an error message
+// Which form pop up is open: create-task , edit-task or edit-project
 type Dialog =
   | { kind: "create" }
   | { kind: "edit"; taskId: string }
-  | { kind: "edit-project" }
-  | { kind: "message"; title: string; message: string };
+  | { kind: "edit-project" };
 
 export default function ProjectBoard({
   projectId,
@@ -55,38 +57,27 @@ export default function ProjectBoard({
   onLogout,
   busy,
   actionError,
+  project,
+  tasks,
+  loadError,
+  completion,
+  completionLoading,
+  completing,
+  executingTaskId,
+  moving,
+  onExecute,
+  onMove,
+  onCompleteProject,
+  message,
+  onCloseMessage,
 }: ProjectBoardProps) {
+  // UI-only state: which filter is chosen and which form is open
   const [filter, setFilter] = useState<TaskFilter>("all");
   const [dialog, setDialog] = useState<Dialog | null>(null);
-
-  const project = useProject(projectId);
-  const allTasks = useProjectTasks(projectId);
-  const execute = useExecuteTask(projectId);
-  const move = useMoveTask(projectId);
-  const completion = useProjectCompletion(projectId);
-  const complete = useCompleteProject(projectId);
 
   function closeDialog() {
     setDialog(null);
   }
-
-  //------user action handlers (logic lives in ../handlers)-------------
-  function showMessage(title: string, message: string) {
-    setDialog({ kind: "message", title, message });
-  }
-
-  const onExecute = (taskId: string) =>
-    handleExecuteTask(taskId, {
-      tasks: allTasks.data,
-      executeTask: execute.mutate,
-      showMessage,
-    });
-
-  const onMove = (taskId: string, position: number) =>
-    handleMoveTask(taskId, position, { moveTask: move.mutate, showMessage });
-
-  const onCompleteProject = () =>
-    handleCompleteProject({ completeProject: complete.mutate, showMessage });
 
   const header = (
     <ProjectHeader
@@ -99,20 +90,19 @@ export default function ProjectBoard({
     />
   );
 
-  if (project.error || allTasks.error) {
+  if (loadError) {
     return (
       <div className="board-page">
         {header}
         <ErrorMessage message={actionError} />
         <p role="alert" className="alert">
-          Could not load the board:{" "}
-          {errorMessage(project.error || allTasks.error)}
+          Could not load the board: {loadError}
         </p>
       </div>
     );
   }
 
-  if (!project.data || !allTasks.data) {
+  if (!project || !tasks) {
     return (
       <div className="board-page">
         {header}
@@ -121,8 +111,6 @@ export default function ProjectBoard({
       </div>
     );
   }
-
-  const tasks = allTasks.data;
 
   // Tasks shown on the board, depending on the filter
   const shownTasks = [];
@@ -154,12 +142,6 @@ export default function ProjectBoard({
     tasksById.set(task.task_id, task);
   }
 
-  // The id of the task being executed right now (if any), so its card shows a spinner
-  let executingTaskId = undefined;
-  if (execute.isPending) {
-    executingTaskId = execute.variables;
-  }
-
   return (
     <div className="board-page">
       {header}
@@ -167,16 +149,16 @@ export default function ProjectBoard({
       <div className="board-layout">
         <div className="board-main">
           <ProjectDescription
-            project={project.data}
+            project={project}
             steps={totalSteps}
             spent={spent}
             taskCount={tasks.length}
             executedCount={executedCount}
             onEdit={() => setDialog({ kind: "edit-project" })}
-            completion={completion.data}
-            completionLoading={completion.isPending}
+            completion={completion}
+            completionLoading={completionLoading}
             onComplete={onCompleteProject}
-            completing={complete.isPending}
+            completing={completing}
           />
           <TasksBoard
             tasks={shownTasks}
@@ -188,8 +170,8 @@ export default function ProjectBoard({
             onMove={onMove}
             onCreate={() => setDialog({ kind: "create" })}
             executingTaskId={executingTaskId}
-            moving={move.isPending}
-            readOnly={project.data.completed}
+            moving={moving}
+            readOnly={project.completed}
           />
         </div>
         <AuditLogsPanel projectId={projectId} tasksById={tasksById} />
@@ -209,11 +191,11 @@ export default function ProjectBoard({
         />
       )}
       {dialog !== null && dialog.kind === "edit-project" && (
-        <ProjectEditDialog project={project.data} onClose={closeDialog} />
+        <ProjectEditDialog project={project} onClose={closeDialog} />
       )}
-      {dialog !== null && dialog.kind === "message" && (
-        <Popup title={dialog.title} onClose={closeDialog}>
-          <p>{dialog.message}</p>
+      {message !== null && (
+        <Popup title={message.title} onClose={onCloseMessage}>
+          <p>{message.message}</p>
         </Popup>
       )}
     </div>

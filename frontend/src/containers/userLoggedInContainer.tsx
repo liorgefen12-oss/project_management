@@ -1,41 +1,32 @@
 import { useEffect, useState } from "react";
-import { errorMessage } from "./src/API/apiErrorClass.js";
+import { errorMessage } from "../API/apiErrorClass";
 import {
   useProjects,
   useSignInToProject,
   useSignOutOfProject,
-  useCurrentUser,
   useLogout,
-} from "./src/API/hooks/allHooks";
-import Login from "./src/pages/login.js";
-import UserLoggedIn from "./src/pages/userLoggedIn.js";
-import { useGlobalStore } from "./src/store/useGlobalStore.js";
+} from "../API/hooks/allHooks";
+import { useGlobalStore } from "../store/useGlobalStore";
 import {
-  selectProject,
+  handleSignIntoProject,
   handleLogout,
-  leaveProject,
-} from "./src/handlers/allHandlers.js";
+  handleSignOutOfProject,
+} from "../handlers/allHandlers";
+import UserLoggedIn from "../pages/userLoggedIn";
 
-export default function Container() {
-  const { isPending } = useCurrentUser();
-  const user = useGlobalStore((state) => state.user);
-
-  if (isPending) return <p className="center-page muted">Loading...</p>;
-  if (!user) return <Login />;
-
-  return <UserLoggedInContainer key={user.user_id} />;
-}
-
-function UserLoggedInContainer() {
+// Opens once a user is logged in: the projects list, which project is open,
+// switching/leaving projects and logging out
+export default function UserLoggedInContainer() {
   const projectId = useGlobalStore((state) => state.projectId);
   const setProjectId = useGlobalStore((state) => state.setProjectId);
   const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false); //busy - another action is running
   const projects = useProjects();
   const signIn = useSignInToProject();
   const signOut = useSignOutOfProject();
   const logout = useLogout();
 
+  // A project remembered from before a refresh may no longer exist
   const projectMissing =
     !!projectId &&
     projects.isSuccess &&
@@ -56,7 +47,7 @@ function UserLoggedInContainer() {
   };
 
   const onSelectProject = (nextId: string) =>
-    selectProject(nextId, {
+    handleSignIntoProject(nextId, {
       ...sessionContext,
       signInToProject: signIn.mutateAsync,
     });
@@ -64,7 +55,7 @@ function UserLoggedInContainer() {
   const onLogout = () =>
     handleLogout({ ...sessionContext, logout: () => logout.mutateAsync() });
 
-  const onLeaveProject = () => leaveProject(sessionContext);
+  const onLeaveProject = () => handleSignOutOfProject(sessionContext);
 
   return (
     <UserLoggedIn
@@ -77,7 +68,6 @@ function UserLoggedInContainer() {
       onRetry={() => {
         void projects.refetch();
       }}
-      onEnter={onSelectProject}
       onSelectProject={onSelectProject}
       onLeaveProject={onLeaveProject}
       onLogout={onLogout}

@@ -40,10 +40,14 @@ To run the frontend in Docker instead, use `docker compose --env-file backend/.e
 
 ```
 src/
-  pages/        app screens (login, project selection, board)
-  components/   reusable UI parts
+  containers/   smart components: hold the hooks, state and handler calls, and pass data + callbacks down as props
+                  authContainer           login check → Login page or UserLoggedInContainer
+                  userLoggedInContainer   projects list, open/switch/leave project, log out → UserLoggedIn page
+                  projectBoardContainer   the open project's board: project, tasks, execute/move/complete → ProjectBoard page
+  pages/        app screens (login, project selection, board); props only, except login
+  components/   reusable UI parts; small forms/panels may call their own hook
   API/          API calls; hooks/ holds the React Query hooks (barrel: allHooks.ts)
   store/        Zustand global state
-  handlers/     event-handler logic used by pages/containers (barrel: allHandlers.ts)
+  handlers/     event-handler logic called by the containers (barrel: allHandlers.ts)
   styles/       CSS files
 ```

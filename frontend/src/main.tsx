@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import App from "./app";
+import AuthContainer from "./containers/authContainer";
+
 import "./styles/theme.css";
 
 const queryClient = new QueryClient({
@@ -18,7 +19,7 @@ const queryClient = new QueryClient({
 //create root dom object, with the main component app
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>
-    <App />
+    <AuthContainer />
     <ReactQueryDevtools initialIsOpen={false} />
   </QueryClientProvider>,
 );

@@ -30,27 +30,11 @@ export default function ProjectEditDialog({
   const [stepsGoal, setStepsGoal] = useState(
     initialGoals?.steps == null ? "" : String(initialGoals.steps),
   );
-  const [validationMessage, setValidationMessage] = useState<string | null>(
-    null,
-  );
   const nameTooLong = name.trim().length > 50;
   const descriptionTooLong = description.length > 250;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!name.trim()) {
-      setValidationMessage("Project name is required.");
-      return;
-    }
-    if (!description.trim()) {
-      setValidationMessage("Project description is required.");
-      return;
-    }
-    if (!Number.isInteger(budget) || budget < 0) {
-      setValidationMessage("Budget must be a whole number of zero or more.");
-      return;
-    }
-    setValidationMessage(null);
     // Only send what changed
     const changes: EditProjectInput = {};
     if (name !== project.name) changes.name = name;
@@ -146,14 +130,6 @@ export default function ProjectEditDialog({
           </p>
         )}
       </form>
-      {validationMessage && (
-        <Popup
-          title="Check the project details"
-          onClose={() => setValidationMessage(null)}
-        >
-          <p role="alert">{validationMessage}</p>
-        </Popup>
-      )}
     </Popup>
   );
 }

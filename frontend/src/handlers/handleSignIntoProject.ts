@@ -1,7 +1,7 @@
 import { errorMessage } from "../API/apiErrorClass";
 import type { SessionActionContext } from "./contextInterfaces";
 
-export async function selectProject(
+export async function handleSignIntoProject(
   nextId: string,
   ctx: SessionActionContext & {
     signInToProject: (projectId: string) => Promise<unknown>;
