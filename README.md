@@ -33,7 +33,7 @@ Users can:
 3. For a new database, use pgAdmin to add the required audit actions and a user
    with a bcrypt-hashed password, as described in the [backend README](backend/README.md).
    Existing databases retain their data.
-4. Open http://localhost:5173 and log in with an existing database user.
+4. Open http://bookstack.local (see `FRONTEND_HOST` in backend/README.md) and log in with an existing database user.
 
 To stop: `docker compose --env-file backend/.env down`.
 
@@ -51,7 +51,9 @@ Select a configuration in **Run and Debug**, then press **F5**:
   - Node.js runs the compiled backend.
     Rebuild to include source changes.
 
-Both run locally, open http://localhost:5173, and use the same database.
+Both run locally, open http://bookstack.local, and use the same database.
+They use the same ports, so only one runs at a time: starting one first stops the other
+(tasks **docker: stop app containers** and **dev: stop servers** in `.vscode/tasks.json`).
 
 Both Dockerfiles use two stages, so the final images contain only what is needed
 to run:

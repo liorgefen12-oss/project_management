@@ -61,7 +61,7 @@ services:
       BACKEND_PORT: ${BACKEND_PORT}
     ports:
       - "127.0.0.1:${FRONTEND_PORT}:80"
-      # FRONTEND_PORT also builds the backend's FRONTEND_ORIGIN (CORS), so they always match
+      # FRONTEND_PORT=80 lets the browser hide the port (http://<FRONTEND_HOST>); stop this container before running the Vite dev server, which uses the same port
       # the service listens on 80 (nginx)
     depends_on:
       backend:

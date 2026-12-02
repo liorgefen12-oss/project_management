@@ -3,8 +3,45 @@
   "tasks": [
     {
       "label": "docker: stop app containers",
-      "type": "shell",
-      "command": "docker compose --env-file ./backend/.env stop backend frontend",
+      "detail": "Frees the ports for the dev servers (does nothing if Docker isn't running)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "docker info *> $null;",
+        "if ($LASTEXITCODE -ne 0) { Write-Host 'Docker is not running - no containers to stop'; exit 0 };",
+        "docker compose --env-file ./backend/.env stop backend frontend;",
+        "exit $LASTEXITCODE"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "dev: stop servers",
+      "detail": "Frees the ports for the Docker containers (stops Vite and the backend dev server)",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ports = Get-Content ./backend/.env | Where-Object { $_ -match '^(FRONTEND_PORT|BACKEND_PORT)=(\\d+)' } | ForEach-Object { [int]$Matches[2] };",
+        "foreach ($port in $ports) {",
+        "  $owners = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique;",
+        "  if (-not $owners) { Write-Host ('port ' + $port + ': free'); continue };",
+        "  foreach ($id in $owners) {",
+        "    $name = (Get-Process -Id $id).ProcessName;",
+        "    if ($name -ne 'node') { Write-Host ('port ' + $port + ': used by ' + $name + ', left running'); continue };",
+        "    while ($true) {",
+        "      $parentId = (Get-CimInstance Win32_Process -Filter ('ProcessId=' + $id)).ParentProcessId;",
+        "      if ((Get-Process -Id $parentId -ErrorAction SilentlyContinue).ProcessName -ne 'node') { break };",
+        "      $id = $parentId",
+        "    };",
+        "    taskkill /PID $id /T /F | Out-Null;",
+        "    Write-Host ('port ' + $port + ': stopped dev server (node, pid ' + $id + ')')",
+        "  }",
+        "}"
+      ],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
     },
@@ -59,6 +96,7 @@
       "type": "shell",
       "command": "docker compose --env-file ./backend/.env up --build -d --wait",
       "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": "dev: stop servers",
       "problemMatcher": []
     },
     {

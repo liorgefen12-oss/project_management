@@ -11,9 +11,9 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       host: true,
-      allowedHosts: ["projects_management.local"],
+      allowedHosts: [env.FRONTEND_HOST], // the app's name from backend/.env (e.g. bookstack.local)
 
-      port: Number(env.FRONTEND_PORT), // builds the backend's FRONTEND_ORIGIN
+      port: Number(env.FRONTEND_PORT), // 80 = the browser hides the port: http://bookstack.local
       strictPort: true, //if the frontend port is takem,  fail
       //instead of silently move to another port (which would be rejected by CORS)
       proxy: {

@@ -24,7 +24,7 @@ Requirements:
    ```bash
    docker compose --env-file backend/.env up --build -d --wait
    ```
-   - Frontend: http://localhost:5173 (`FRONTEND_PORT`)
+   - Frontend: http://bookstack.local (`FRONTEND_HOST`, `FRONTEND_PORT`)
    - API: http://localhost:3000 (`BACKEND_PORT`)
    - Database: `localhost:5433` (`APP_DB_PORT`, the PostgreSQL on the computer); the Docker database used by the tests is on `localhost:5434` (`DOCKER_DB_PORT`)
 
@@ -70,7 +70,8 @@ Base values:
 
 - `HOST` — Host name used for the local URLs (`localhost`).
 - `BACKEND_PORT` — The port the API listens on (defaults to `3000`).
-- `FRONTEND_PORT` — The port the frontend is served on (Vite in dev, nginx in Docker).
+- `FRONTEND_PORT` — The port the frontend is served on (Vite in dev, nginx in Docker). `80` hides the port in the browser; Vite and the Docker frontend can't run on it at the same time.
+- `FRONTEND_HOST` — The app's name in the browser (`bookstack.local`). Needs the line `127.0.0.1 bookstack.local` in `C:\Windows\System32\drivers\etc\hosts` (edit as Administrator).
 - `APP_DB_PORT` — The port of the PostgreSQL server holding the app's data (your local server, `5433`).
 - `DOCKER_DB_PORT` — The port the Docker database (used by the tests) is published on, on your computer.
 - `DOCKER_HOST_ALIAS` — How the backend container reaches your computer (`host.docker.internal`).

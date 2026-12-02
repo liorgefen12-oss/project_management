@@ -8,7 +8,7 @@
       "type": "chrome",
       "request": "launch",
       "name": "Launch full app (dev)",
-      "url": "http://localhost:5173",
+      "url": "http://bookstack.local",
       "webRoot": "${workspaceFolder}/frontend",
       "preLaunchTask": "dev: all"
     },
@@ -16,7 +16,7 @@
       "type": "chrome",
       "request": "launch",
       "name": "Launch full app in Docker (production build)",
-      "url": "http://localhost:5173",
+      "url": "http://bookstack.local",
       "preLaunchTask": "docker: all"
     }
   ]

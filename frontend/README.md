@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The dev server reads `FRONTEND_PORT` and `BACKEND_PORT` from `backend/.env`; `FRONTEND_PORT` also builds the backend's allowed address (`FRONTEND_ORIGIN`), so change the port there rather than in `vite.config.ts`.
+Open http://bookstack.local. The dev server reads `FRONTEND_PORT`, `FRONTEND_HOST` and `BACKEND_PORT` from `backend/.env`, so change them there rather than in `vite.config.ts`.
 
 To run the frontend in Docker instead, use `docker compose --env-file backend/.env up --build -d --wait` from the repository root.
 
