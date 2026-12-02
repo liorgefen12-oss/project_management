@@ -12,6 +12,7 @@ import {
   handleSignOutOfProject,
 } from "../handlers/allHandlers";
 import UserLoggedIn from "../pages/userLoggedIn";
+import { useLogoutOnBackToLogin } from "../path_navigation/loginBase";
 import { useProjectUrl } from "../path_navigation/useProjectUrl";
 
 // Opens once a user is logged in: the projects list, which project is open,
@@ -26,6 +27,11 @@ export default function UserLoggedInContainer() {
   const signOut = useSignOutOfProject();
   const logout = useLogout();
 
+  // Back to the /login base page: sign out of the open project (best effort), then log out
+  useLogoutOnBackToLogin(async () => {
+    if (projectId) await signOut.mutateAsync(projectId).catch(() => undefined);
+    await logout.mutateAsync();
+  });
   // The project in the url may not exist (typed by hand, or deleted)
   const projectMissing =
     !!projectId &&

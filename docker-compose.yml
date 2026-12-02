@@ -1,4 +1,6 @@
 services:
+  # Values come from two files: docker compose --env-file frontend/.env --env-file backend/.env ...
+  # (backend/.env is last, so its BACKEND_PORT wins if the two differ)
   db:
     image: postgres:17
     environment:
@@ -60,6 +62,7 @@ services:
       # nginx fills ${BACKEND_PORT} into its config template at startup
       BACKEND_PORT: ${BACKEND_PORT}
     ports:
+      # FRONTEND_PORT comes from frontend/.env
       - "127.0.0.1:${FRONTEND_PORT}:80"
       # FRONTEND_PORT=80 lets the browser hide the port (http://<FRONTEND_HOST>); stop this container before running the Vite dev server, which uses the same port
       # the service listens on 80 (nginx)

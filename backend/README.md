@@ -18,13 +18,13 @@ Requirements:
 - Node.js 20.19+ (the Docker image uses Node.js 22)
 - Docker
 
-1. From the repository root, copy `backend/.env.example` to `backend/.env` and set `JWT_SECRET` (at least 32 characters).
+1. From the repository root, copy `backend/.env.example` to `backend/.env` and set `JWT_SECRET` (at least 32 characters), and copy `frontend/.env.example` to `frontend/.env`.
 2. Run the whole stack from the repository root:
 
    ```bash
-   docker compose --env-file backend/.env up --build -d --wait
+   docker compose --env-file frontend/.env --env-file backend/.env up --build -d --wait
    ```
-   - Frontend: http://bookstack.local (`FRONTEND_HOST`, `FRONTEND_PORT`)
+   - Frontend: http://bookstack.local (`FRONTEND_HOST`, `FRONTEND_PORT` in `frontend/.env`)
    - API: http://localhost:3000 (`BACKEND_PORT`)
    - Database: `localhost:5433` (`APP_DB_PORT`, the PostgreSQL on the computer); the Docker database used by the tests is on `localhost:5434` (`DOCKER_DB_PORT`)
 
@@ -62,20 +62,19 @@ from this file.
 ## Environment variables
 
 `.env` is split into base values and URLs built from them with `${VAR}` references
-(expanded by `dotenv-expand` in `src/config/loadEnv.ts`, by Docker Compose, and by Vite).
+(expanded by `dotenv-expand` in `src/config/loadEnv.ts` and by Docker Compose).
 Change a port or credential once and every URL follows. Variables already set in the
-real environment take priority over `.env`.
+real environment take priority over `.env`. The frontend has its own `frontend/.env`
+(`FRONTEND_PORT`, `FRONTEND_HOST`, `BACKEND_HOST`, `BACKEND_PORT`); see the [frontend README](../frontend/README.md).
 
 Base values:
 
-- `HOST` — Host name used for the local URLs (`localhost`).
-- `BACKEND_PORT` — The port the API listens on (defaults to `3000`).
-- `FRONTEND_PORT` — The port the frontend is served on (Vite in dev, nginx in Docker). `80` hides the port in the browser; Vite and the Docker frontend can't run on it at the same time.
-- `FRONTEND_HOST` — The app's name in the browser (`bookstack.local`). Needs the line `127.0.0.1 bookstack.local` in `C:\Windows\System32\drivers\etc\hosts` (edit as Administrator).
+- `APP_HOST` — Host name used for the local URLs (`localhost`).
+- `BACKEND_PORT` — The port the API listens on (defaults to `3000`). Keep it equal to `BACKEND_PORT` in `frontend/.env`.
 - `APP_DB_PORT` — The port of the PostgreSQL server holding the app's data (your local server, `5433`).
 - `DOCKER_DB_PORT` — The port the Docker database (used by the tests) is published on, on your computer.
 - `DOCKER_HOST_ALIAS` — How the backend container reaches your computer (`host.docker.internal`).
-- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` — Database credentials. Docker applies them only when it creates a new volume; recreate the volume (`docker compose --env-file backend/.env down -v`) after changing them. The password is inserted into URLs as-is, so avoid characters such as `@`, `:`, `/` or `#`.
+- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` — Database credentials. Docker applies them only when it creates a new volume; recreate the volume (`docker compose --env-file frontend/.env --env-file backend/.env down -v`) after changing them. The password is inserted into URLs as-is, so avoid characters such as `@`, `:`, `/` or `#`.
 - `POSTGRES_TEST_DB` — Must stay `fullstack_kysely_test`.
 - `JWT_SECRET` — Secret used to sign and verify JWTs (at least 32 characters).
 
@@ -85,7 +84,7 @@ Built from the values above:
 - `DATABASE_URL` — Connection URL for the main `fullstack_db` database.
 - `TEST_DATABASE_URL` — Connection URL for `fullstack_kysely_test`, used only by tests.
 - `DATABASE_URL_DOCKER` — Connection URL the backend container uses.
-- `FRONTEND_ORIGIN` — The frontend address allowed to make API requests.
+- `FRONTEND_ORIGIN` — The frontend address allowed to make API requests (`http://bookstack.local`). Must match `FRONTEND_HOST`/`FRONTEND_PORT` in `frontend/.env` (add `:port` unless it is `80`).
 
 ## Scripts
 
@@ -187,7 +186,7 @@ The database tests need the Docker test database running. Start it with the VS C
 task **docker: test db**, or from the repository root:
 
 ```bash
-docker compose --env-file backend/.env up -d --wait db
+docker compose --env-file frontend/.env --env-file backend/.env up -d --wait db
 cd backend
 npm test
 ```

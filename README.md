@@ -24,18 +24,19 @@ Users can:
 ## Getting started
 
 1. Copy `backend/.env.example` to `backend/.env` and set `JWT_SECRET` (at least 32 characters).
+   Copy `frontend/.env.example` to `frontend/.env`.
 2. run:
 
    ```bash
-   docker compose --env-file backend/.env up --build -d --wait
+   docker compose --env-file frontend/.env --env-file backend/.env up --build -d --wait
    ```
 
 3. For a new database, use pgAdmin to add the required audit actions and a user
    with a bcrypt-hashed password, as described in the [backend README](backend/README.md).
    Existing databases retain their data.
-4. Open http://bookstack.local (see `FRONTEND_HOST` in backend/README.md) and log in with an existing database user.
+4. Open http://bookstack.local (see `FRONTEND_HOST` in frontend/.env) and log in with an existing database user.
 
-To stop: `docker compose --env-file backend/.env down`.
+To stop: `docker compose --env-file frontend/.env --env-file backend/.env down`.
 
 ## VS Code launch configurations
 

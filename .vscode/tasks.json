@@ -11,7 +11,7 @@
         "-Command",
         "docker info *> $null;",
         "if ($LASTEXITCODE -ne 0) { Write-Host 'Docker is not running - no containers to stop'; exit 0 };",
-        "docker compose --env-file ./backend/.env stop backend frontend;",
+        "docker compose --env-file ./frontend/.env --env-file ./backend/.env stop backend frontend;",
         "exit $LASTEXITCODE"
       ],
       "options": { "cwd": "${workspaceFolder}" },
@@ -25,7 +25,7 @@
       "args": [
         "-NoProfile",
         "-Command",
-        "$ports = Get-Content ./backend/.env | Where-Object { $_ -match '^(FRONTEND_PORT|BACKEND_PORT)=(\\d+)' } | ForEach-Object { [int]$Matches[2] };",
+        "$ports = @(Get-Content ./frontend/.env | Where-Object { $_ -match '^FRONTEND_PORT=(\\d+)' } | ForEach-Object { [int]$Matches[1] }) + @(Get-Content ./backend/.env | Where-Object { $_ -match '^BACKEND_PORT=(\\d+)' } | ForEach-Object { [int]$Matches[1] });",
         "foreach ($port in $ports) {",
         "  $owners = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique;",
         "  if (-not $owners) { Write-Host ('port ' + $port + ': free'); continue };",
@@ -48,7 +48,7 @@
     {
       "label": "docker: test db",
       "type": "shell",
-      "command": "docker compose --env-file ./backend/.env up -d --wait db",
+      "command": "docker compose --env-file ./frontend/.env --env-file ./backend/.env up -d --wait db",
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
     },
@@ -94,7 +94,7 @@
     {
       "label": "docker: all",
       "type": "shell",
-      "command": "docker compose --env-file ./backend/.env up --build -d --wait",
+      "command": "docker compose --env-file ./frontend/.env --env-file ./backend/.env up --build -d --wait",
       "options": { "cwd": "${workspaceFolder}" },
       "dependsOn": "dev: stop servers",
       "problemMatcher": []
@@ -102,7 +102,7 @@
     {
       "label": "docker: down",
       "type": "shell",
-      "command": "docker compose --env-file ./backend/.env down",
+      "command": "docker compose --env-file ./frontend/.env --env-file ./backend/.env down",
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
     }
