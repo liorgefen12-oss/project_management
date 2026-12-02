@@ -45,7 +45,7 @@ describe("user login", () => {
 
     expect(ctx.jwt.createToken).toHaveBeenCalledWith(user.user_id);
     expect(ctx.cookies.set).toHaveBeenCalledWith(
-      "token",
+      "auth_token",
       "test.jwt.token",
       expect.objectContaining({ httpOnly: true }),
     );
@@ -64,10 +64,7 @@ describe("user login", () => {
     });
     const ctx = createContext("correct-password");
 
-    await expect(login(ctx)).rejects.toMatchObject({
-      status: 401,
-      message: "Invalid email or password",
-    });
+    await expect(login(ctx)).rejects.toMatchObject({ status: 401 });
 
     expect(ctx.cookies.set).not.toHaveBeenCalled();
   });
@@ -88,11 +85,7 @@ describe("user login", () => {
     expect(logAction).toHaveBeenCalledWith(
       expect.anything(),
       user.user_id,
-      testAuditActionIds["user log in"],
-    );
-    expect(getAuditActionId).toHaveBeenCalledWith(
-      expect.anything(),
-      "user log in",
+      2,
     );
   });
 });

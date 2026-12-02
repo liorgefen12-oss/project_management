@@ -1,16 +1,27 @@
 import { z } from "zod";
 import { integer } from "./types.js";
 import { projectGoalsSchema } from "./projectGoalsSchema.js";
+import { messages } from "../messages.js";
+
+const REQUIRED = messages[400].requiredField;
+const OUT_OF_RANGE = messages[400].outOfRange;
+const PROJECT_DESCRIPTION_REQUIRED = messages[400].projectDescriptionRequired;
 
 export const createProjectSchema = z
   .object({
-    name: z.string().trim().min(1).max(50),
+    name: z.string({ error: REQUIRED }).trim().min(1, REQUIRED).max(50),
     description: z
-      .string()
+      .string({ error: PROJECT_DESCRIPTION_REQUIRED })
       .trim()
-      .min(1, "Project description is required")
+      .min(1, PROJECT_DESCRIPTION_REQUIRED)
       .max(250),
-    budget: integer().nonnegative(),
+    budget: integer().nonnegative(OUT_OF_RANGE),
     goals: projectGoalsSchema.optional(),
+  })
+  .strict();
+
+export const createProjectRequestSchema = z
+  .object({
+    body: createProjectSchema,
   })
   .strict();

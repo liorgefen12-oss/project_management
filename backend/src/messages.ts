@@ -14,9 +14,16 @@ export const messages = {
 
   // Bad requests
   400: {
-    outlookEmailRequired: "outlook email is required, xxx@outlook.com",
-    passwordRequired: "password Required",
+    outlookEmailRequired: "A valid Outlook email is required",
+    passwordRequired: "Password is required",
+    requiredField: "This field is required",
+    invalidUuid: "A valid ID is required",
+    invalidBoolean: "Must be true or false",
     invalidTaskPosition: "Invalid Task Position",
+    positiveIntegerRequired: "Must be a positive integer",
+    invalidUrl: "Must be a valid URL",
+    jwtSecretTooShort: "JWT_SECRET must be at least 32 characters",
+    jwtSecretTooLong: "JWT_SECRET must be no more than 80 characters",
     outOfRange: "out of range",
     malformedJson: "malformed JSON",
     nothingToUpdate: "No changes provided - nothing to update",

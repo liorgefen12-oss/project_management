@@ -29,7 +29,7 @@ describe("controller behavior", () => {
       project_id: projectId,
       completed: false,
       name: "New project",
-      description: "",
+      description: "Project description",
       budget: 10,
       value: 0,
       goals: null,
@@ -38,11 +38,11 @@ describe("controller behavior", () => {
     vi.mocked(insertProject).mockResolvedValue(newProject);
     const response = await request(app.callback())
       .post("/projects/")
-      .send({ name: "New project", description: "", budget: 10 });
+      .send({ name: "New project", description: "Project description", budget: 10 });
     expect(response.status).toBe(201); //created
     expect(insertProject).toHaveBeenCalledWith(expect.anything(), {
       name: "New project",
-      description: "",
+      description: "Project description",
       budget: 10,
       value: 0,
     });

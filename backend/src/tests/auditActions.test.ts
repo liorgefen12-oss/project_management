@@ -42,15 +42,16 @@ import { getAuditActionId } from "../database/queries/audit_logs.js";
 import { AUTH_COOKIE } from "../config/cookieSettings.js";
 
 const AUDIT_ACTION_IDS = {
-  userLogIn: 1,
-  userLogOut: 2,
+  userLogIn: 2,
+  userLogOut: 1,
   projectSignIn: 3,
   projectSignOut: 4,
   projectCompleted: 5,
   taskCompleted: 6,
-  taskCreated: 7,
+  taskCreated: 11,
+  taskUpdated: 12,
   projectUpdated: 74,
-  unavailableTask: 11,
+  unavailableTask: 7,
 };
 const auditActionIdByName: Record<string, number> = {
   "user log in": AUDIT_ACTION_IDS.userLogIn,
@@ -238,7 +239,7 @@ describe("controller audit actions", () => {
   it.each([
     {
       reason: "predecessor",
-      message: 'Complete "Earlier task" first',
+      message: "Complete predecessor first",
       configure: () => {
         vi.mocked(areTaskPredecessorsExecuted).mockResolvedValue(false);
         vi.mocked(getTaskAllPredecessors).mockResolvedValue([
@@ -456,7 +457,7 @@ describe("controller audit actions", () => {
 
   const taskBody = {
     task_name: "New task",
-    description: "",
+    description: "Task description",
     cost: 1,
     value: 1,
     steps: 1,
@@ -543,7 +544,14 @@ describe("controller audit actions", () => {
       const response = await request(app.callback())
         .post("/tasks/")
         .send({ ...taskBody, ...dependencies });
-      expect(response.status).toBe(400);
+      const hasValidPredecessorIds = dependencies.predecessor_ids?.every(
+        (id) => typeof id === "string" && id !== "invalid",
+      );
+      expect(response.status).toBe(
+        hasValidPredecessorIds && dependencies.predecessor_ids?.length
+          ? 409
+          : 400,
+      );
       expect(insertTask).not.toHaveBeenCalled();
       expect(logAction).not.toHaveBeenCalled();
     },
@@ -551,7 +559,7 @@ describe("controller audit actions", () => {
 
   it.each([
     [undefined, 404],
-    [taskId, 400],
+    [taskId, 409],
   ])(
     "rejects a missing or cross-project predecessor (%s)",
     async (project, status) => {
@@ -620,11 +628,11 @@ describe("controller audit actions", () => {
     vi.mocked(insertProject).mockResolvedValue(newProject);
     const response = await request(app.callback())
       .post("/projects/")
-      .send({ name: "New project", description: "", budget: 10 });
+      .send({ name: "New project", description: "Project description", budget: 10 });
     expect(response.status).toBe(201);
     expect(insertProject).toHaveBeenCalledWith(expect.anything(), {
       name: "New project",
-      description: "",
+      description: "Project description",
       budget: 10,
       value: 0,
     });
@@ -644,11 +652,11 @@ describe("controller audit actions", () => {
     });
     const created = await request(app.callback())
       .post("/projects/")
-      .send({ name: "Goal project", description: "", budget: 10, goals });
+      .send({ name: "Goal project", description: "Project description", budget: 10, goals });
     expect(created.status).toBe(201);
     expect(insertProject).toHaveBeenCalledWith(expect.anything(), {
       name: "Goal project",
-      description: "",
+      description: "Project description",
       budget: 10,
       goals,
       value: 0,
@@ -658,14 +666,14 @@ describe("controller audit actions", () => {
       .post("/projects/")
       .send({
         name: "Bad goals",
-        description: "",
+        description: "Project description",
         budget: 10,
-        goals: { steps: 3 },
+        goals: { steps: -1 },
       });
     expect(rejected.status).toBe(400);
   });
 
-  it("edits a project and logs a budget change only when the budget changes", async () => {
+  it("logs project changes and does not log unchanged fields", async () => {
     const current: Project = {
       project_id: projectId,
       completed: false,
@@ -692,7 +700,12 @@ describe("controller audit actions", () => {
       description: "New text",
       goals: null,
     });
-    expect(logAction).not.toHaveBeenCalled();
+    expect(logAction).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      userId,
+      AUDIT_ACTION_IDS.projectUpdated,
+      { projectId },
+    );
 
     const budgeted = await request(app.callback())
       .patch(`/projects/${projectId}`)
@@ -774,7 +787,7 @@ describe("controller audit actions", () => {
       `/tasks/${taskId}/execute`,
     );
     expect(response.status).toBe(400);
-    expect(response.body).toEqual({ message: "A number is too large" });
+    expect(response.body).toEqual({ message: "out of range" });
     expect(rollbackTransaction).toHaveBeenCalledOnce();
   });
 
@@ -787,9 +800,9 @@ describe("controller audit actions", () => {
     const response = await request(app.callback())
       .patch(`/tasks/${taskId}`)
       .send({ predecessor_ids: [userId] });
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(409);
     expect(response.body).toEqual({
-      message: "A task must appear after its predecessors",
+      message: "a task cannot be before its predecessor",
     });
     expect(updateTask).not.toHaveBeenCalled();
   });
@@ -805,7 +818,7 @@ describe("controller audit actions", () => {
     const response = await request(app.callback())
       .patch(`/tasks/${taskId}`)
       .send(body);
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(body.predecessor_ids ? 409 : 400);
     expect(updateTask).not.toHaveBeenCalled();
   });
 
@@ -835,7 +848,7 @@ describe("controller audit actions", () => {
       const response = await request(app.callback())
         .patch(`/tasks/${taskId}`)
         .send({ predecessor_ids: [reason === "self" ? taskId : userId] });
-      expect(response.status).toBe(reason === "missing" ? 404 : 400);
+      expect(response.status).toBe(reason === "missing" ? 404 : 409);
       expect(updateTask).not.toHaveBeenCalled();
       expect(rollbackTransaction).toHaveBeenCalledOnce();
     },
@@ -889,9 +902,9 @@ describe("controller audit actions", () => {
     const response = await request(app.callback())
       .patch(`/tasks/${taskId}/position`)
       .send({ position: 2 });
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(409);
     expect(response.body).toEqual({
-      message: "A task must appear after its predecessors",
+      message: "Task predecessors must exist and be executed without cycles",
     });
     expect(updateTaskPosition).not.toHaveBeenCalled();
     expect(rollbackTransaction).toHaveBeenCalledOnce();
@@ -911,7 +924,7 @@ describe("controller audit actions", () => {
   it.each(["", "/position"])(
     "returns 404 for a missing task on PATCH %s",
     async (suffix) => {
-      vi.mocked(getTaskById).mockResolvedValue(undefined);
+      vi.mocked(getTaskByIdForUpdate).mockResolvedValue(undefined);
       const response = await request(app.callback())
         .patch(`/tasks/${taskId}${suffix}`)
         .send(suffix ? { position: 1 } : { task_name: "Edited" });

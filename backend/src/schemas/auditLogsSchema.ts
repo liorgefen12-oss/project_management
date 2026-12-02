@@ -5,3 +5,8 @@ export const auditLogsQuerySchema = z
     type: z.enum(["user-logins", "project-sign-ins-and-outs"]).optional(),
   })
   .strict();
+export const auditLogsRequestSchema = z
+  .object({
+    query: auditLogsQuerySchema,
+  })
+  .strict();

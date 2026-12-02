@@ -26,7 +26,7 @@ describe("creating and editing tasks", () => {
 
     const response = await request(app.callback()).post("/tasks/").send({
       task_name: "New task",
-      description: "",
+      description: "Task description",
       cost: 1,
       value: 1,
       steps: 1,
@@ -70,7 +70,7 @@ describe("creating and editing tasks", () => {
       .patch(`/tasks/${taskId}`)
       .send({ predecessor_ids: [taskId] });
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(409);
     expect(updateTask).not.toHaveBeenCalled();
   });
 

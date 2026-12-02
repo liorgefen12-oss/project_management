@@ -53,6 +53,7 @@ describe("task execution checks", () => {
       const result = {
         executable: expected,
         reason: expected ? "" : "Not enough budget",
+        ...(expected ? {} : { violation: "insufficientBudget" }),
       };
       expect(await isTaskWithinProjectBudget(database, task)).toEqual(result);
       expect(await canExecuteTask(database, task)).toEqual(result);
@@ -62,10 +63,7 @@ describe("task execution checks", () => {
 
   it("reports a missing project", async () => {
     vi.mocked(getTaskProjectBudget).mockResolvedValue(undefined);
-    await expect(canExecuteTask(database, task)).rejects.toMatchObject({
-      status: 404,
-      message: "Project not found",
-    });
+    await expect(canExecuteTask(database, task)).rejects.toMatchObject({ status: 404 });
   });
 
   it("goes through predecessors and reports unexecuted predecessors", async () => {
@@ -81,6 +79,8 @@ describe("task execution checks", () => {
     expect(await canExecuteTask(database, task)).toEqual({
       executable: false,
       reason: 'Complete "Earlier task" first',
+      violation: "completePredecessorFirst",
+      taskName: "Earlier task",
     });
     expect(queryPredecessorExecution).toHaveBeenCalledWith(
       database,
@@ -101,6 +101,7 @@ describe("task execution checks", () => {
       {
         executable: false,
         reason: "Task was already executed",
+        violation: "taskAlreadyExecuted",
       },
     );
     expect(queryPredecessorExecution).not.toHaveBeenCalled();

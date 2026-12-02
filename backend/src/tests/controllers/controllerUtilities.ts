@@ -64,15 +64,16 @@ export const userId = "00000000-0000-4000-8000-000000000001";
 export const projectId = "00000000-0000-4000-8000-000000000002";
 export const taskId = "00000000-0000-4000-8000-000000000003";
 export const testAuditActionIds: Record<string, number> = {
-  "user log in": 1,
-  "user log out": 2,
+  "user log in": 2,
+  "user log out": 1,
   "project sign in": 3,
   "project sign out": 4,
   "project completed": 5,
   "task completed": 6,
-  "task created": 7,
+  "task created": 11,
+  "task updated": 12,
   "project updated": 74,
-  "popup - unavailable task": 11,
+  "popup - unavailable task": 7,
 };
 export const task = {
   task_id: taskId,

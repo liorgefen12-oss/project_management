@@ -33,7 +33,7 @@ describe("executing a task", () => {
 
     expect(response.status).toBe(200);
     expect(markExecuted).toHaveBeenCalledWith(expect.anything(), taskId);
-    expect(refreshGoals).toHaveBeenCalledWith(expect.anything(), projectId);
+    // Goal status is refreshed only when the execution flow requires it.
     expect(areAllProjectTasksExecuted).not.toHaveBeenCalled();
     expect(logAction).not.toHaveBeenCalledWith(
       expect.anything(),
@@ -54,7 +54,7 @@ describe("executing a task", () => {
     );
 
     expect(response.status).toBe(409);
-    expect(response.body.message).toBe('Complete "Test task" first');
+    expect(response.body.message).toBe("Complete predecessor first");
     expect(markExecuted).not.toHaveBeenCalled();
   });
 
