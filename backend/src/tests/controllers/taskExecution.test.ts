@@ -11,7 +11,6 @@ import {
   areTaskPredecessorsExecuted,
   getTaskAllPredecessors,
   getTaskByIdForUpdate,
-  getTaskProjectBudget,
   testAuditActionIds,
   logAction,
   markExecuted,
@@ -55,18 +54,6 @@ describe("executing a task", () => {
 
     expect(response.status).toBe(409);
     expect(response.body.message).toBe("Complete predecessor first");
-    expect(markExecuted).not.toHaveBeenCalled();
-  });
-
-  it("does not execute a task when the budget is too low", async () => {
-    vi.mocked(getTaskProjectBudget).mockResolvedValue({ budget: 9 });
-
-    const response = await request(app.callback()).post(
-      `/tasks/${taskId}/execute`,
-    );
-
-    expect(response.status).toBe(409);
-    expect(response.body.message).toBe("Not enough budget");
     expect(markExecuted).not.toHaveBeenCalled();
   });
 

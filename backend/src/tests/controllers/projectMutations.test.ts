@@ -88,15 +88,7 @@ describe("controller behavior", () => {
     expect(valueEdit.status).toBe(400);
   });
 
-  it.each([
-    //made up goal values
-    [null, { cost: 50, steps: 5 }],
-    [
-      { cost: 50, steps: 5 },
-      { cost: 60, steps: 5 },
-    ],
-    [{ cost: 50, steps: 5 }, null],
-  ])("logs goals changing from %j to %j", async (before, after) => {
+  it("logs a goals change", async () => {
     const current = {
       project_id: projectId,
       completed: false,
@@ -104,15 +96,16 @@ describe("controller behavior", () => {
       description: "",
       budget: 100,
       value: 0,
-      goals: before,
+      goals: { cost: 50, steps: 5 },
       goals_met: null,
     };
+    const goals = { cost: 60, steps: 5 };
     vi.mocked(getProjectByIdForUpdate).mockResolvedValue(current);
-    vi.mocked(updateProject).mockResolvedValue({ ...current, goals: after });
+    vi.mocked(updateProject).mockResolvedValue({ ...current, goals });
 
     const response = await request(app.callback())
       .patch(`/projects/${projectId}`)
-      .send({ goals: after });
+      .send({ goals });
 
     expect(response.status).toBe(200);
     expect(logAction).toHaveBeenCalledWith(

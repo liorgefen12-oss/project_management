@@ -9,11 +9,10 @@
       "problemMatcher": []
     },
     {
-      "label": "db",
+      "label": "docker: test db",
       "type": "shell",
-      "command": "docker compose --env-file ./backend/.env up -d db",
+      "command": "docker compose --env-file ./backend/.env up -d --wait db",
       "options": { "cwd": "${workspaceFolder}" },
-      "dependsOn": "docker: stop app containers",
       "problemMatcher": []
     },
     {
@@ -21,7 +20,7 @@
       "type": "shell",
       "command": "npm.cmd run dev",
       "options": { "cwd": "${workspaceFolder}/backend" },
-      "dependsOn": "db",
+      "dependsOn": "docker: stop app containers",
       "isBackground": true,
       "problemMatcher": {
         "owner": "backend",

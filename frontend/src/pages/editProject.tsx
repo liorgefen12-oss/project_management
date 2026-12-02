@@ -1,11 +1,13 @@
 ﻿import { useState } from "react";
 import { errorMessage } from "../API/apiErrorClass";
-import { useProject } from "../API/projects/useProject";
-import { useProjectTasks } from "../API/projects/useProjectTasks";
-import { useProjectCompletion } from "../API/projects/useProjectCompletion";
-import { useCompleteProject } from "../API/projects/useCompleteProject";
-import { useExecuteTask } from "../API/tasks/useExecuteTask";
-import { useMoveTask } from "../API/tasks/useMoveTask";
+import {
+  useProject,
+  useProjectTasks,
+  useProjectCompletion,
+  useCompleteProject,
+  useExecuteTask,
+  useMoveTask,
+} from "../API/hooks/allHooks";
 import type { BoardTask, Project } from "../API/types";
 import {
   AuditLogsPanel,
@@ -19,6 +21,11 @@ import {
   TasksBoard,
 } from "../components/components";
 import type { TaskFilter } from "../components/tasksBoard";
+import {
+  handleCompleteProject,
+  handleExecuteTask,
+  handleMoveTask,
+} from "../handlers/allHandlers";
 import "../styles/ProjectBoard.css";
 
 //----------types---------
@@ -63,59 +70,23 @@ export default function ProjectBoard({
     setDialog(null);
   }
 
-  //------user action handlers-------------
-  function handleExecute(taskId: string) {
-    const task = allTasks.data?.find((candidate) => candidate.task_id === taskId);
-    const taskById = new Map<string, BoardTask>(
-      (allTasks.data ?? []).map((candidate) => [candidate.task_id, candidate]),
-    );
-    if (
-      !task ||
-      task.executed ||
-      task.predecessor_ids.some(
-        ({ predecessor_id }) => !taskById.get(predecessor_id)?.executed,
-      )
-    ) {
-      return;
-    }
+  //------user action handlers (logic lives in ../handlers)-------------
+  function showMessage(title: string, message: string) {
+    setDialog({ kind: "message", title, message });
+  }
 
-    execute.mutate(taskId, {
-      onError: (err) => {
-        setDialog({
-          kind: "message",
-          title: "Task unavailable",
-          message: errorMessage(err),
-        });
-      },
+  const onExecute = (taskId: string) =>
+    handleExecuteTask(taskId, {
+      tasks: allTasks.data,
+      executeTask: execute.mutate,
+      showMessage,
     });
-  }
 
-  function handleMove(taskId: string, position: number) {
-    move.mutate(
-      { taskId: taskId, position: position },
-      {
-        onError: (err) => {
-          setDialog({
-            kind: "message",
-            title: "Order unavailable",
-            message: errorMessage(err),
-          });
-        },
-      },
-    );
-  }
+  const onMove = (taskId: string, position: number) =>
+    handleMoveTask(taskId, position, { moveTask: move.mutate, showMessage });
 
-  function handleCompleteProject() {
-    complete.mutate(undefined, {
-      onError: (err) => {
-        setDialog({
-          kind: "message",
-          title: "Project cannot be completed",
-          message: errorMessage(err),
-        });
-      },
-    });
-  }
+  const onCompleteProject = () =>
+    handleCompleteProject({ completeProject: complete.mutate, showMessage });
 
   const header = (
     <ProjectHeader
@@ -204,7 +175,7 @@ export default function ProjectBoard({
             onEdit={() => setDialog({ kind: "edit-project" })}
             completion={completion.data}
             completionLoading={completion.isPending}
-            onComplete={handleCompleteProject}
+            onComplete={onCompleteProject}
             completing={complete.isPending}
           />
           <TasksBoard
@@ -212,9 +183,9 @@ export default function ProjectBoard({
             tasksById={tasksById}
             filter={filter}
             onFilterChange={setFilter}
-            onExecute={handleExecute}
+            onExecute={onExecute}
             onEdit={(taskId) => setDialog({ kind: "edit", taskId: taskId })}
-            onMove={handleMove}
+            onMove={onMove}
             onCreate={() => setDialog({ kind: "create" })}
             executingTaskId={executingTaskId}
             moving={move.isPending}

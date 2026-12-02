@@ -1,5 +1,5 @@
 import type { Project, ProjectCompletion } from "../API/types";
-import { getProjectGoals } from "../functions/projectGoals";
+import { getProjectGoals } from "../handlers/handleSetProjectGoals";
 
 type ProjectDescriptionProps = {
   project: Project;

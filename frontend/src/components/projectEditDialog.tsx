@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "../API/apiErrorClass";
-import { useEditProject } from "../API/projects/useEditProject";
+import { useEditProject } from "../API/hooks/allHooks";
 import type { EditProjectInput, Project } from "../API/types";
-import { getProjectGoals, goalsFromInputs } from "../functions/projectGoals";
+import {
+  getProjectGoals,
+  goalsFromInputs,
+} from "../handlers/handleSetProjectGoals";
 import Popup from "./popup";
 import ProjectGoalsFields from "./projectGoalsFields";
 import "../styles/input.css";
@@ -12,7 +15,10 @@ type ProjectEditDialogProps = {
   onClose: () => void;
 };
 
-export default function ProjectEditDialog({ project, onClose }: ProjectEditDialogProps) {
+export default function ProjectEditDialog({
+  project,
+  onClose,
+}: ProjectEditDialogProps) {
   const edit = useEditProject();
   const initialGoals = getProjectGoals(project.goals);
   const [name, setName] = useState(project.name);
@@ -24,7 +30,9 @@ export default function ProjectEditDialog({ project, onClose }: ProjectEditDialo
   const [stepsGoal, setStepsGoal] = useState(
     initialGoals?.steps == null ? "" : String(initialGoals.steps),
   );
-  const [validationMessage, setValidationMessage] = useState<string | null>(null);
+  const [validationMessage, setValidationMessage] = useState<string | null>(
+    null,
+  );
   const nameTooLong = name.trim().length > 50;
   const descriptionTooLong = description.length > 250;
 
@@ -55,7 +63,10 @@ export default function ProjectEditDialog({ project, onClose }: ProjectEditDialo
     if (goalsChanged) changes.goals = goals;
 
     if (Object.keys(changes).length === 0) return onClose();
-    edit.mutate({ projectId: project.project_id, changes }, { onSuccess: onClose });
+    edit.mutate(
+      { projectId: project.project_id, changes },
+      { onSuccess: onClose },
+    );
   }
 
   return (
@@ -64,7 +75,11 @@ export default function ProjectEditDialog({ project, onClose }: ProjectEditDialo
       onClose={onClose}
       actions={
         <>
-          <button type="button" className="btn btn--secondary" onClick={onClose}>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={onClose}
+          >
             Cancel
           </button>
           <button

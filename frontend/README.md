@@ -42,8 +42,8 @@ To run the frontend in Docker instead, use `docker compose --env-file backend/.e
 src/
   pages/        app screens (login, project selection, board)
   components/   reusable UI parts
-  API/          API calls and React Query hooks
+  API/          API calls; hooks/ holds the React Query hooks (barrel: allHooks.ts)
   store/        Zustand global state
-  functions/    helper logic
+  handlers/     event-handler logic used by pages/containers (barrel: allHandlers.ts)
   styles/       CSS files
 ```

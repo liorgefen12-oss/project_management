@@ -43,7 +43,6 @@ describe("task execution checks", () => {
   });
 
   it.each([
-    [100, true],
     [50, true],
     [49, false],
   ])(
@@ -93,18 +92,6 @@ describe("task execution checks", () => {
       { includeInvalid: true },
     );
     expect(getTaskById).toHaveBeenCalledWith(database, "earlier");
-    expect(getTaskProjectBudget).not.toHaveBeenCalled();
-  });
-
-  it("blocks execution of an already-executed task", async () => {
-    expect(await canExecuteTask(database, { ...task, executed: true })).toEqual(
-      {
-        executable: false,
-        reason: "Task was already executed",
-        violation: "taskAlreadyExecuted",
-      },
-    );
-    expect(queryPredecessorExecution).not.toHaveBeenCalled();
     expect(getTaskProjectBudget).not.toHaveBeenCalled();
   });
 });

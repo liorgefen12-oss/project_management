@@ -28,10 +28,9 @@ Requirements:
    - API: http://localhost:3000 (`BACKEND_PORT`)
    - Database: `localhost:5433` (`APP_DB_PORT`, the PostgreSQL on the computer); the Docker database used by the tests is on `localhost:5434` (`DOCKER_DB_PORT`)
 
-To run the API locally instead:
+To run the API locally instead (it uses your own PostgreSQL server on `APP_DB_PORT`, no Docker needed):
 
 ```bash
-docker compose --env-file backend/.env up -d --wait db
 cd backend
 npm install
 npm run dev
@@ -181,8 +180,12 @@ The suite covers project and task operations, execution and dependency rules,
 and authentication. It includes both mocked controller tests and PostgreSQL
 integration tests.
 
+The database tests need the Docker test database running. Start it with the VS Code
+task **docker: test db**, or from the repository root:
+
 ```bash
 docker compose --env-file backend/.env up -d --wait db
+cd backend
 npm test
 ```
 

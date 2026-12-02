@@ -1,5 +1,7 @@
 import { useState, type DragEvent } from "react";
-import { useTaskDescription } from "../API/tasks/useTaskDescription";
+import {
+  useTaskDescription,
+} from "../API/hooks/allHooks";
 import { errorMessage } from "../API/apiErrorClass";
 import type { BoardTask } from "../API/types";
 import Popup from "./popup";

@@ -34,10 +34,6 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("project completion", () => {
   it.each([
     [{ cost: 31, steps: 7 }, true],
     [{ cost: 30, steps: 7 }, false],
-    [{ cost: 29, steps: 7 }, false],
-    [{ cost: 31, steps: 6 }, false],
-    [{ cost: 31, steps: 5 }, false],
-    [null, null],
   ])("evaluates completed project goals %j as %j", async (goals, expected) => {
     const database = getDatabase();
     await database

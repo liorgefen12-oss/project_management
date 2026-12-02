@@ -41,9 +41,9 @@ To stop: `docker compose --env-file backend/.env down`.
 
 Select a configuration in **Run and Debug**, then press **F5**:
 
-- **Launch full app (db + backend + frontend):** Development mode. Vite and the
-  backend run directly on your computer and watch for source changes; only
-  PostgreSQL runs in Docker.
+- **Launch full app (dev):** Development mode. Vite and the backend run directly
+  on your computer and watch for source changes; no Docker containers are used.
+  The backend connects to your own PostgreSQL server (`APP_DB_PORT` in `backend/.env`).
 - **Launch full app in Docker (production build):** Builds and runs all three
   services in Docker.
   - Vite builds the frontend files,

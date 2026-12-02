@@ -1,18 +1,16 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { errorMessage } from "../API/apiErrorClass";
-import { useLogin } from "../API/users/useLogin";
+import {
+  useLogin,
+} from "../API/hooks/allHooks";
 import { AppHeader } from "../components/components";
+import { handleLogin } from "../handlers/allHandlers";
 import "../styles/input.css";
 
 export default function Login() {
   const login = useLogin();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    login.mutate({ email, password });
-  }
 
   return (
     <>
@@ -22,7 +20,11 @@ export default function Login() {
         <h1 className="popup__title">Welcome back</h1>
         <p className="muted">Log in to view your project board.</p>
 
-        <form onSubmit={handleSubmit}>
+        <form
+          onSubmit={(event) =>
+            handleLogin(event, { email, password, login: login.mutate })
+          }
+        >
           <label className="field">
             <span className="field__label">Email</span>
             <input

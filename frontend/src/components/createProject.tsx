@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "../API/apiErrorClass";
-import { useCreateProject } from "../API/projects/useCreateProject";
+import { useCreateProject } from "../API/hooks/allHooks";
 import ProjectGoalsFields from "./projectGoalsFields";
-import { goalsFromInputs } from "../functions/projectGoals";
+import { goalsFromInputs } from "../handlers/handleSetProjectGoals";
 
 type CreateProjectProps = {
   onEnter: (projectId: string) => void;
@@ -27,32 +27,58 @@ export default function CreateProject({ onEnter, busy }: CreateProjectProps) {
   }
 
   return (
-    <section className="panel project-entry__create" aria-label="Create a project">
+    <section
+      className="panel project-entry__create"
+      aria-label="Create a project"
+    >
       <h2 className="panel__title">Create a new project</h2>
       <form noValidate onSubmit={handleSubmit}>
         <label className="field">
           <span className="field__label">Name (required)</span>
-          <input className="field__input"
-            placeholder="e.g. A community reading corner" value={name}
-            onChange={(e) => setName(e.target.value)} />
+          <input
+            className="field__input"
+            placeholder="e.g. A community reading corner"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </label>
         <label className="field">
           <span className="field__label">Description (required)</span>
-          <textarea className="field__input" rows={3}
-            placeholder="What would you like this project to achieve?" value={description}
-            onChange={(e) => setDescription(e.target.value)} />
+          <textarea
+            className="field__input"
+            rows={3}
+            placeholder="What would you like this project to achieve?"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
         </label>
         <div className="project-entry__goals">
-          <ProjectGoalsFields costGoal={costGoal} stepsGoal={stepsGoal}
-            onCostGoalChange={setCostGoal} onStepsGoalChange={setStepsGoal} />
+          <ProjectGoalsFields
+            costGoal={costGoal}
+            stepsGoal={stepsGoal}
+            onCostGoalChange={setCostGoal}
+            onStepsGoalChange={setStepsGoal}
+          />
         </div>
         <label className="field">
           <span className="field__label">Budget</span>
-          <input className="field__input" type="number"
-            value={budget} onChange={(e) => setBudget(e.target.valueAsNumber)} />
+          <input
+            className="field__input"
+            type="number"
+            value={budget}
+            onChange={(e) => setBudget(e.target.valueAsNumber)}
+          />
         </label>
-        {create.error && <p role="alert" className="alert">{errorMessage(create.error)}</p>}
-        <button type="submit" className="btn btn--block" disabled={busy || create.isPending}>
+        {create.error && (
+          <p role="alert" className="alert">
+            {errorMessage(create.error)}
+          </p>
+        )}
+        <button
+          type="submit"
+          className="btn btn--block"
+          disabled={busy || create.isPending}
+        >
           {create.isPending ? "Creating…" : "Create and open"}
         </button>
       </form>

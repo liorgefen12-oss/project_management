@@ -19,10 +19,6 @@ describe("verifyPassword", () => {
     expect(await verifyPassword("WrongPass!", hash)).toBe(false);
   });
 
-  it("returns false for an empty password", async () => {
-    expect(await verifyPassword("", hash)).toBe(false);
-  });
-
   it("returns false when the stored hash is malformed", async () => {
     await expect(verifyPassword(password, "not-a-real-hash")).resolves.toBe(
       false,

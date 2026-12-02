@@ -1,5 +1,7 @@
 import { errorMessage } from "../API/apiErrorClass";
-import { useProjectAuditLogs } from "../API/audit_logs/useProjectAuditLogs";
+import {
+  useProjectAuditLogs,
+} from "../API/hooks/allHooks";
 import type { BoardTask } from "../API/types";
 
 type AuditLogsPanelProps = {

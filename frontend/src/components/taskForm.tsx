@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "../API/apiErrorClass";
-import { useCreateTask } from "../API/tasks/useCreateTask";
-import { useEditTask } from "../API/tasks/useEditTask";
-import { useTask } from "../API/tasks/useTask";
+import {
+  useCreateTask,
+  useEditTask,
+  useTask,
+} from "../API/hooks/allHooks";
 import type { BoardTask, EditTaskInput } from "../API/types";
 import Popup from "./popup";
 import "../styles/input.css";

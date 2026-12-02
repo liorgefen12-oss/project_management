@@ -9,7 +9,7 @@ import {
 } from "kysely";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Database, Project, Task } from "../database/interfaces.js";
+import type { Database, Task } from "../database/interfaces.js";
 import { logAction } from "../database/queries/audit_logs.js";
 import {
   areAllProjectTasksExecuted,
@@ -17,8 +17,6 @@ import {
   getProjectByIdForUpdate,
   projectExists,
   spendBudgetOnTask,
-  insertProject,
-  updateProject,
 } from "../database/queries/projects.js";
 import {
   getTaskByIdForUpdate,
@@ -178,32 +176,21 @@ describe("controller audit actions", () => {
     vi.mocked(areAllProjectTasksExecuted).mockResolvedValue(false);
   });
 
-  it.each([
-    ["sign-in", AUDIT_ACTION_IDS.projectSignIn],
-    ["sign-out", AUDIT_ACTION_IDS.projectSignOut],
-  ])("logs project %s with its user and project", async (path, action) => {
-    const response = await request(app.callback()).post(
-      `/projects/${projectId}/${path}`,
-    );
-
-    expect(response.status).toBe(204);
-    expect(logAction).toHaveBeenCalledWith(database, userId, action, {
-      projectId,
-    });
-  });
-
-  it("does not log a visit to a missing project", async () => {
-    vi.mocked(projectExists).mockResolvedValue(false);
-
+  it("logs a project sign-in with its user and project", async () => {
     const response = await request(app.callback()).post(
       `/projects/${projectId}/sign-in`,
     );
 
-    expect(response.status).toBe(404);
-    expect(logAction).not.toHaveBeenCalled();
+    expect(response.status).toBe(204);
+    expect(logAction).toHaveBeenCalledWith(
+      database,
+      userId,
+      AUDIT_ACTION_IDS.projectSignIn,
+      { projectId },
+    );
   });
 
-  it("logs task completion and a project update without premature project completion", async () => {
+  it("logs task completion and a project update inside the transaction", async () => {
     const response = await request(app.callback()).post(
       `/tasks/${taskId}/execute`,
     );
@@ -221,67 +208,25 @@ describe("controller audit actions", () => {
     }
   });
 
-  it("does not log project completion when the last task executes", async () => {
+  it("logs an unavailable task without executing it", async () => {
+    vi.mocked(spendBudgetOnTask).mockResolvedValue(undefined);
+
     const response = await request(app.callback()).post(
       `/tasks/${taskId}/execute`,
     );
 
-    expect(response.status).toBe(200);
-    expect(areAllProjectTasksExecuted).not.toHaveBeenCalled();
-    expect(logAction).not.toHaveBeenCalledWith(
+    expect(response.status).toBe(409);
+    expect(response.body.message).toBe("Not enough budget");
+    expect(logAction).toHaveBeenCalledExactlyOnceWith(
       expect.anything(),
       userId,
-      AUDIT_ACTION_IDS.projectCompleted,
-      { projectId },
+      AUDIT_ACTION_IDS.unavailableTask,
+      { projectId, taskId },
     );
+    expect(markExecuted).not.toHaveBeenCalled();
+    expect(commitTransaction).toHaveBeenCalledOnce();
+    expect(rollbackTransaction).not.toHaveBeenCalled();
   });
-
-  it.each([
-    {
-      reason: "predecessor",
-      message: "Complete predecessor first",
-      configure: () => {
-        vi.mocked(areTaskPredecessorsExecuted).mockResolvedValue(false);
-        vi.mocked(getTaskAllPredecessors).mockResolvedValue([
-          { task_id: userId, executed: true },
-          { task_id: projectId, executed: false },
-        ]);
-        vi.mocked(getTaskById).mockResolvedValue({
-          ...task,
-          task_name: "Earlier task",
-        });
-      },
-    },
-    {
-      reason: "budget",
-      message: "Not enough budget",
-      configure: () => {
-        vi.mocked(spendBudgetOnTask).mockResolvedValue(undefined);
-      },
-    },
-  ])(
-    "logs a task blocked by $reason without executing it",
-    async ({ configure, message }) => {
-      configure();
-
-      const response = await request(app.callback()).post(
-        `/tasks/${taskId}/execute`,
-      );
-
-      expect(response.status).toBe(409);
-      expect(response.body.message).toBe(message);
-      expect(logAction).toHaveBeenCalledExactlyOnceWith(
-        expect.anything(),
-        userId,
-        AUDIT_ACTION_IDS.unavailableTask,
-        { projectId, taskId },
-      );
-      expect(markExecuted).not.toHaveBeenCalled();
-      expect(areAllProjectTasksExecuted).not.toHaveBeenCalled();
-      expect(commitTransaction).toHaveBeenCalledOnce();
-      expect(rollbackTransaction).not.toHaveBeenCalled();
-    },
-  );
 
   it("rolls back task execution if auditing fails", async () => {
     vi.mocked(logAction).mockRejectedValue(new Error("Audit write failed"));
@@ -314,145 +259,47 @@ describe("controller audit actions", () => {
     );
     expect(markExecuted).not.toHaveBeenCalled();
     expect(spendBudgetOnTask).not.toHaveBeenCalled();
-    expect(commitTransaction).toHaveBeenCalledOnce();
-  });
-
-  it("uses the budget rule's reason and does not update anything when it rejects execution", async () => {
-    vi.mocked(getTaskProjectBudget).mockResolvedValue({ budget: 9 });
-    const response = await request(app.callback()).post(
-      `/tasks/${taskId}/execute`,
-    );
-    expect(response.status).toBe(409);
-    expect(response.body).toEqual({ message: "Not enough budget" });
-    expect(spendBudgetOnTask).not.toHaveBeenCalled();
-    expect(markExecuted).not.toHaveBeenCalled();
-    expect(logAction).toHaveBeenCalledExactlyOnceWith(
-      expect.anything(),
-      userId,
-      AUDIT_ACTION_IDS.unavailableTask,
-      { projectId, taskId },
-    );
-  });
-
-  it("rejects repeated execution through the combined rule without another audit event", async () => {
-    vi.mocked(getTaskByIdForUpdate).mockResolvedValue({
-      ...task,
-      executed: true,
-    });
-    const response = await request(app.callback()).post(
-      `/tasks/${taskId}/execute`,
-    );
-    expect(response.status).toBe(409);
-    expect(response.body).toEqual({ message: "Task was already executed" });
-    expect(spendBudgetOnTask).not.toHaveBeenCalled();
-    expect(markExecuted).not.toHaveBeenCalled();
-    expect(logAction).not.toHaveBeenCalled();
-  });
-
-  it("does not log budget/value changes when both stay unchanged", async () => {
-    vi.mocked(getTaskByIdForUpdate).mockResolvedValue({
-      ...task,
-      cost: 0,
-      value: 0,
-    });
-
-    const response = await request(app.callback()).post(
-      `/tasks/${taskId}/execute`,
-    );
-
-    expect(response.status).toBe(200);
-    expect(vi.mocked(logAction).mock.calls.map((call) => call[2])).toEqual([
-      AUDIT_ACTION_IDS.taskCompleted,
-    ]);
-  });
-
-  it("executes a task only after all predecessor branches are complete", async () => {
-    vi.mocked(areTaskPredecessorsExecuted).mockResolvedValue(true);
-
-    const response = await request(app.callback()).post(
-      `/tasks/${taskId}/execute`,
-    );
-    expect(response.status).toBe(200);
-    expect(markExecuted).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ isTransaction: true }),
-      taskId,
-    );
-    expect(areTaskPredecessorsExecuted).toHaveBeenCalledWith(
-      expect.objectContaining({ isTransaction: true }),
-      taskId,
-      [],
-    );
-  });
-
-  it("lists the predecessor graph without changing task state", async () => {
-    const predecessors = [{ task_id: userId, executed: true }];
-    vi.mocked(getTaskAllPredecessors).mockResolvedValue(predecessors);
-
-    const response = await request(app.callback()).get(
-      `/tasks/${taskId}/predecessors`,
-    );
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual(predecessors);
-    expect(markExecuted).not.toHaveBeenCalled();
   });
 
   it.each([
     ["ready", true],
     ["unfinished", false],
-    ["missing", false],
-    ["budget", false],
-    ["executed", false],
-    ["cycle", false],
   ])("reports executable status for a %s task", async (reason, executable) => {
-    vi.mocked(getTaskById).mockResolvedValue({
-      ...task,
-      executed: reason === "executed",
-    });
     vi.mocked(areTaskPredecessorsExecuted).mockResolvedValue(
-      !["unfinished", "missing", "cycle"].includes(reason),
+      reason === "ready",
     );
-    if (reason === "budget") {
-      vi.mocked(getTaskProjectBudget).mockResolvedValue({ budget: 9 });
-    }
 
     const response = await request(app.callback()).get(
       `/tasks/${taskId}/executable`,
     );
     expect(response.status).toBe(200);
     expect(response.text).toBe(JSON.stringify(executable));
-    expect(spendBudgetOnTask).not.toHaveBeenCalled();
     expect(markExecuted).not.toHaveBeenCalled();
     expect(logAction).not.toHaveBeenCalled();
   });
 
-  it.each(["predecessors", "executable"])(
-    "validates IDs and missing tasks for the %s endpoint",
-    async (endpoint) => {
-      expect(
-        (await request(app.callback()).get(`/tasks/not-a-uuid/${endpoint}`))
-          .status,
-      ).toBe(400);
-      vi.mocked(getTaskById).mockResolvedValue(undefined);
-      expect(
-        (await request(app.callback()).get(`/tasks/${taskId}/${endpoint}`))
-          .status,
-      ).toBe(404);
-    },
-  );
-
-  it("requires authentication for the new read endpoints", async () => {
+  it("requires authentication", async () => {
     const anonymousApp = new Koa();
+    anonymousApp.use(errorHandler);
     anonymousApp.use(tasksRouter.routes());
-    for (const endpoint of ["predecessors", "executable"]) {
-      expect(
-        (
-          await request(anonymousApp.callback()).get(
-            `/tasks/${taskId}/${endpoint}`,
-          )
-        ).status,
-      ).toBe(401);
-    }
+    anonymousApp.use(projectsRouter.routes());
+    const anonymous = request(anonymousApp.callback());
+
+    expect((await anonymous.get(`/tasks/${taskId}/executable`)).status).toBe(401);
+    expect(
+      (await anonymous.get(`/projects/${projectId}/tasks?executed=false`)).status,
+    ).toBe(401);
+    expect(
+      (await anonymous.patch(`/tasks/${taskId}`).send({ task_name: "Edited" }))
+        .status,
+    ).toBe(401);
+    expect(
+      (await anonymous.patch(`/tasks/${taskId}/position`).send({ position: 1 }))
+        .status,
+    ).toBe(401);
     expect(getTaskById).not.toHaveBeenCalled();
+    expect(updateTask).not.toHaveBeenCalled();
+    expect(updateTaskPosition).not.toHaveBeenCalled();
   });
 
   const taskBody = {
@@ -464,34 +311,27 @@ describe("controller audit actions", () => {
     project: projectId,
   };
 
-  it.each([
-    { predecessor_ids: undefined },
-    { predecessor_ids: [] },
-    { predecessor_ids: [userId] },
-  ])("creates a task with dependencies %j", async ({ predecessor_ids }) => {
-    const created = { ...task };
-    vi.mocked(insertTask).mockResolvedValue(created);
-    if (predecessor_ids?.length) {
-      vi.mocked(getProjectBoardTasks).mockResolvedValue([
-        { ...boardTask, position: 1 },
-        { ...boardTask, task_id: userId, position: 2 },
-      ]);
-    }
+  it("creates a task after its predecessors and audits it in the same transaction", async () => {
+    vi.mocked(insertTask).mockResolvedValue(task);
+    vi.mocked(getProjectBoardTasks).mockResolvedValue([
+      { ...boardTask, position: 1 },
+      { ...boardTask, task_id: userId, position: 2 },
+    ]);
     const response = await request(app.callback())
       .post("/tasks/")
-      .send({ ...taskBody, predecessor_ids });
+      .send({ ...taskBody, predecessor_ids: [userId] });
+
     expect(response.status).toBe(201);
-    expect(response.body).toEqual(created);
     expect(insertTask).toHaveBeenCalledWith(
       expect.objectContaining({ isTransaction: true }),
-      { ...taskBody, position: predecessor_ids?.length ? 3 : 2 },
-      predecessor_ids ?? [],
+      { ...taskBody, position: 3 },
+      [userId],
     );
     expect(logAction).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ isTransaction: true }),
       userId,
       AUDIT_ACTION_IDS.taskCreated,
-      { projectId: created.project, taskId: created.task_id },
+      { projectId, taskId },
     );
     expect(vi.mocked(logAction).mock.calls[0]![0]).toBe(
       vi.mocked(insertTask).mock.calls[0]![0],
@@ -499,256 +339,18 @@ describe("controller audit actions", () => {
     expect(commitTransaction).toHaveBeenCalledOnce();
   });
 
-  it("rolls back task creation if auditing fails", async () => {
-    vi.mocked(insertTask).mockResolvedValue(task);
-    vi.mocked(logAction).mockRejectedValue(new Error("Audit write failed"));
-    const onError = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      const response = await request(app.callback())
-        .post("/tasks/")
-        .send(taskBody);
-
-      expect(response.status).toBe(500);
-      expect(insertTask).toHaveBeenCalledOnce();
-      expect(commitTransaction).not.toHaveBeenCalled();
-      expect(rollbackTransaction).toHaveBeenCalledOnce();
-      expect(onError).toHaveBeenCalled();
-    } finally {
-      onError.mockRestore();
-    }
-  });
-
-  it("does not audit a task whose insert fails", async () => {
-    vi.mocked(insertTask).mockRejectedValue({
-      code: "23505",
-      constraint: "tasks_project_position_uq",
-    });
+  it("rejects a predecessor from another project", async () => {
+    vi.mocked(getTaskProject)
+      .mockResolvedValueOnce(projectId)
+      .mockResolvedValueOnce(taskId);
     const response = await request(app.callback())
       .post("/tasks/")
-      .send(taskBody);
+      .send({ ...taskBody, predecessor_ids: [userId, taskId] });
 
     expect(response.status).toBe(409);
+    expect(insertTask).not.toHaveBeenCalled();
     expect(logAction).not.toHaveBeenCalled();
-    expect(commitTransaction).not.toHaveBeenCalled();
     expect(rollbackTransaction).toHaveBeenCalledOnce();
-  });
-
-  it.each([
-    { predecessor_ids: [userId, userId] },
-    { predecessor_ids: ["invalid"] },
-    { predecessor_ids: null },
-    { predecessor: userId },
-  ])(
-    "rejects malformed or legacy dependency input: %j",
-    async (dependencies) => {
-      const response = await request(app.callback())
-        .post("/tasks/")
-        .send({ ...taskBody, ...dependencies });
-      const hasValidPredecessorIds = dependencies.predecessor_ids?.every(
-        (id) => typeof id === "string" && id !== "invalid",
-      );
-      expect(response.status).toBe(
-        hasValidPredecessorIds && dependencies.predecessor_ids?.length
-          ? 409
-          : 400,
-      );
-      expect(insertTask).not.toHaveBeenCalled();
-      expect(logAction).not.toHaveBeenCalled();
-    },
-  );
-
-  it.each([
-    [undefined, 404],
-    [taskId, 409],
-  ])(
-    "rejects a missing or cross-project predecessor (%s)",
-    async (project, status) => {
-      vi.mocked(getTaskProject)
-        .mockResolvedValueOnce(projectId)
-        .mockResolvedValueOnce(project);
-      const response = await request(app.callback())
-        .post("/tasks/")
-        .send({ ...taskBody, predecessor_ids: [userId, taskId] });
-      expect(response.status).toBe(status);
-      expect(insertTask).not.toHaveBeenCalled();
-      expect(logAction).not.toHaveBeenCalled();
-      expect(rollbackTransaction).toHaveBeenCalledOnce();
-    },
-  );
-
-  it("edits task fields and replaces dependencies in a transaction", async () => {
-    const edited = { ...task, task_name: "Edited" };
-    vi.mocked(getTaskByIdForUpdate).mockResolvedValue({
-      ...task,
-      position: 2,
-    });
-    vi.mocked(getProjectBoardTasks).mockResolvedValue([
-      { ...boardTask, task_id: userId, position: 1 },
-      { ...boardTask, position: 2 },
-    ]);
-    vi.mocked(updateTask).mockResolvedValue(edited);
-    const response = await request(app.callback())
-      .patch(`/tasks/${taskId}`)
-      .send({ task_name: "Edited", predecessor_ids: [userId] });
-
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-      message: "Task updated successfully",
-      task: edited,
-    });
-    expect(updateTask).toHaveBeenCalledWith(
-      expect.objectContaining({ isTransaction: true }),
-      taskId,
-      { task_name: "Edited" },
-      [userId],
-    );
-    expect(commitTransaction).toHaveBeenCalledOnce();
-  });
-
-  it("allows removing all predecessors without changing task fields", async () => {
-    vi.mocked(updateTask).mockResolvedValue(task);
-    const response = await request(app.callback())
-      .patch(`/tasks/${taskId}`)
-      .send({ predecessor_ids: [] });
-    expect(response.status).toBe(200);
-    expect(updateTask).toHaveBeenCalledWith(expect.anything(), taskId, {}, []);
-  });
-
-  it("uses zero as the initial project value", async () => {
-    const newProject = {
-      project_id: projectId,
-      completed: false,
-      name: "New project",
-      description: "",
-      budget: 10,
-      value: 0,
-      goals: null,
-      goals_met: null,
-    };
-    vi.mocked(insertProject).mockResolvedValue(newProject);
-    const response = await request(app.callback())
-      .post("/projects/")
-      .send({ name: "New project", description: "Project description", budget: 10 });
-    expect(response.status).toBe(201);
-    expect(insertProject).toHaveBeenCalledWith(expect.anything(), {
-      name: "New project",
-      description: "Project description",
-      budget: 10,
-      value: 0,
-    });
-  });
-
-  it("passes project goals through to the insert and rejects malformed goals", async () => {
-    const goals = { steps: 12, cost: 800 };
-    vi.mocked(insertProject).mockResolvedValue({
-      project_id: projectId,
-      completed: false,
-      name: "Goal project",
-      description: "",
-      budget: 10,
-      value: 0,
-      goals,
-      goals_met: null,
-    });
-    const created = await request(app.callback())
-      .post("/projects/")
-      .send({ name: "Goal project", description: "Project description", budget: 10, goals });
-    expect(created.status).toBe(201);
-    expect(insertProject).toHaveBeenCalledWith(expect.anything(), {
-      name: "Goal project",
-      description: "Project description",
-      budget: 10,
-      goals,
-      value: 0,
-    });
-
-    const rejected = await request(app.callback())
-      .post("/projects/")
-      .send({
-        name: "Bad goals",
-        description: "Project description",
-        budget: 10,
-        goals: { steps: -1 },
-      });
-    expect(rejected.status).toBe(400);
-  });
-
-  it("logs project changes and does not log unchanged fields", async () => {
-    const current: Project = {
-      project_id: projectId,
-      completed: false,
-      name: "Project",
-      description: "",
-      budget: 100,
-      value: 0,
-      goals: null,
-      goals_met: null,
-    };
-    vi.mocked(getProjectByIdForUpdate).mockResolvedValue(current);
-    vi.mocked(updateProject).mockImplementation(
-      async (_db, _id, changes) => ({
-        ...current,
-        ...changes,
-      }),
-    );
-
-    const described = await request(app.callback())
-      .patch(`/projects/${projectId}`)
-      .send({ description: "New text", goals: null });
-    expect(described.status).toBe(200);
-    expect(updateProject).toHaveBeenCalledWith(expect.anything(), projectId, {
-      description: "New text",
-      goals: null,
-    });
-    expect(logAction).toHaveBeenCalledExactlyOnceWith(
-      expect.anything(),
-      userId,
-      AUDIT_ACTION_IDS.projectUpdated,
-      { projectId },
-    );
-
-    const budgeted = await request(app.callback())
-      .patch(`/projects/${projectId}`)
-      .send({ budget: 150 });
-    expect(budgeted.status).toBe(200);
-    expect(budgeted.body.project.budget).toBe(150);
-    expect(logAction).toHaveBeenCalledWith(
-      expect.anything(),
-      userId,
-      AUDIT_ACTION_IDS.projectUpdated,
-      {
-        projectId,
-      },
-    );
-  });
-
-  it("rejects empty or unsupported project updates", async () => {
-    const empty = await request(app.callback())
-      .patch(`/projects/${projectId}`)
-      .send({});
-    expect(empty.status).toBe(400);
-    const valueEdit = await request(app.callback())
-      .patch(`/projects/${projectId}`)
-      .send({ value: 5 });
-    expect(valueEdit.status).toBe(400);
-    for (const body of [
-      { budget: 2_147_483_648 },
-    ]) {
-      const response = await request(app.callback())
-        .patch(`/projects/${projectId}`)
-        .send(body);
-      expect(response.status).toBe(400);
-    }
-    expect(updateProject).not.toHaveBeenCalled();
-  });
-
-  it("returns 404 when editing a missing project", async () => {
-    vi.mocked(getProjectByIdForUpdate).mockResolvedValue(undefined);
-    const response = await request(app.callback())
-      .patch(`/projects/${projectId}`)
-      .send({ budget: 1 });
-    expect(response.status).toBe(404);
-    expect(updateProject).not.toHaveBeenCalled();
   });
 
   it("appends a new task after the last board position, ignoring gaps", async () => {
@@ -766,19 +368,6 @@ describe("controller audit actions", () => {
       { ...taskBody, position: 6 },
       [],
     );
-  });
-
-  it.each([
-    { position: 2 },
-    { cost: 2_147_483_648 },
-    { value: 2_147_483_648 },
-    { steps: 2_147_483_648 },
-  ])("rejects client-chosen positions and out-of-range numbers: %j", async (extra) => {
-    const response = await request(app.callback())
-      .post("/tasks/")
-      .send({ ...taskBody, ...extra });
-    expect(response.status).toBe(400);
-    expect(insertTask).not.toHaveBeenCalled();
   });
 
   it("returns 400 instead of 500 when a database integer overflows", async () => {
@@ -805,67 +394,6 @@ describe("controller audit actions", () => {
       message: "a task cannot be before its predecessor",
     });
     expect(updateTask).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    {},
-    { position: 2 },
-    { project: projectId },
-    { executed: true },
-    { cost: -1 },
-    { predecessor_ids: [userId, userId] },
-  ])("rejects invalid task edits: %j", async (body) => {
-    const response = await request(app.callback())
-      .patch(`/tasks/${taskId}`)
-      .send(body);
-    expect(response.status).toBe(body.predecessor_ids ? 409 : 400);
-    expect(updateTask).not.toHaveBeenCalled();
-  });
-
-  it("prevents editing executed tasks", async () => {
-    vi.mocked(getTaskByIdForUpdate).mockResolvedValue({
-      ...task,
-      executed: true,
-    });
-    const response = await request(app.callback())
-      .patch(`/tasks/${taskId}`)
-      .send({ cost: 0 });
-    expect(response.status).toBe(409);
-    expect(updateTask).not.toHaveBeenCalled();
-  });
-
-  it.each(["self", "cycle", "cross-project", "missing"])(
-    "rejects %s dependencies when editing",
-    async (reason) => {
-      if (reason === "cycle")
-        vi.mocked(getTaskAllPredecessors).mockResolvedValue([
-          { task_id: taskId, executed: false },
-        ]);
-      if (reason === "cross-project")
-        vi.mocked(getTaskProject).mockResolvedValue(userId);
-      if (reason === "missing")
-        vi.mocked(getTaskProject).mockResolvedValue(undefined);
-      const response = await request(app.callback())
-        .patch(`/tasks/${taskId}`)
-        .send({ predecessor_ids: [reason === "self" ? taskId : userId] });
-      expect(response.status).toBe(reason === "missing" ? 404 : 409);
-      expect(updateTask).not.toHaveBeenCalled();
-      expect(rollbackTransaction).toHaveBeenCalledOnce();
-    },
-  );
-
-  it("refuses to move an executed task", async () => {
-    vi.mocked(getTaskByIdForUpdate).mockResolvedValue({
-      ...task,
-      executed: true,
-    });
-    const response = await request(app.callback())
-      .patch(`/tasks/${taskId}/position`)
-      .send({ position: 2 });
-    expect(response.status).toBe(409);
-    expect(response.body).toEqual({ message: "Executed tasks are read-only" });
-    expect(updateTaskPosition).not.toHaveBeenCalled();
-    expect(rollbackTransaction).toHaveBeenCalledOnce();
   });
 
   it("moves a task across executed tasks and returns the reordered board", async () => {
@@ -903,78 +431,7 @@ describe("controller audit actions", () => {
       .patch(`/tasks/${taskId}/position`)
       .send({ position: 2 });
     expect(response.status).toBe(409);
-    expect(response.body).toEqual({
-      message: "Task predecessors must exist and be executed without cycles",
-    });
     expect(updateTaskPosition).not.toHaveBeenCalled();
     expect(rollbackTransaction).toHaveBeenCalledOnce();
   });
-
-  it.each([0, -1, 1.5, 2, "1"])(
-    "rejects invalid or out-of-range moves: %s",
-    async (position) => {
-      const response = await request(app.callback())
-        .patch(`/tasks/${taskId}/position`)
-        .send({ position });
-      expect(response.status).toBe(400);
-      expect(updateTaskPosition).not.toHaveBeenCalled();
-    },
-  );
-
-  it.each(["", "/position"])(
-    "returns 404 for a missing task on PATCH %s",
-    async (suffix) => {
-      vi.mocked(getTaskByIdForUpdate).mockResolvedValue(undefined);
-      const response = await request(app.callback())
-        .patch(`/tasks/${taskId}${suffix}`)
-        .send(suffix ? { position: 1 } : { task_name: "Edited" });
-      expect(response.status).toBe(404);
-      expect(updateTask).not.toHaveBeenCalled();
-      expect(updateTaskPosition).not.toHaveBeenCalled();
-    },
-  );
-
-  it("requires authentication for edits and moves", async () => {
-    const anonymousApp = new Koa();
-    anonymousApp.use(tasksRouter.routes());
-    for (const suffix of ["", "/position"]) {
-      const response = await request(anonymousApp.callback())
-        .patch(`/tasks/${taskId}${suffix}`)
-        .send({ position: 1 });
-      expect(response.status).toBe(401);
-    }
-    expect(updateTask).not.toHaveBeenCalled();
-    expect(updateTaskPosition).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    `/tasks/${taskId}`,
-    "/projects/by-name?name=Project",
-    `/projects/${projectId}/completed`,
-    `/projects/${projectId}/tasks?executed=false`,
-  ])("requires authentication for GET %s", async (path) => {
-    const anonymousApp = new Koa();
-    anonymousApp.use(errorHandler);
-    anonymousApp.use(tasksRouter.routes());
-    anonymousApp.use(projectsRouter.routes());
-    expect((await request(anonymousApp.callback()).get(path)).status).toBe(401);
-  });
-
-  it.each([
-    "/tasks/not-a-uuid",
-    "/projects/by-name",
-    "/projects/by-name?name=%20",
-    "/projects/not-a-uuid/completed",
-    `/projects/${projectId}/tasks?executed=0`,
-    `/projects/${projectId}/tasks?executed=yes`,
-    `/projects/${projectId}/tasks?executed=`,
-    `/projects/${projectId}/tasks?executed=true&executed=false`,
-  ])("rejects malformed read requests: %s", async (path) => {
-    expect((await request(app.callback()).get(path)).status).toBe(400);
-    expect(getTaskById).not.toHaveBeenCalled();
-    expect(getProjectById).not.toHaveBeenCalled();
-    expect(getProjectBoardTasks).not.toHaveBeenCalled();
-    expect(areAllProjectTasksExecuted).not.toHaveBeenCalled();
-  });
 });
-

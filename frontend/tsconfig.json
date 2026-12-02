@@ -12,5 +12,5 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "vite.config.ts"] //compile all files those folder
+  "include": ["src", "vite.config.ts", "container.tsx"] //compile all files those folder
 }

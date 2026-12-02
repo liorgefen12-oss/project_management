@@ -1,4 +1,4 @@
-import Container from "./containers/container";
+import Container from "../container";
 
 export default function App() {
   return <Container />;
