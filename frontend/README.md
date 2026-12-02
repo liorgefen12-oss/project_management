@@ -34,21 +34,35 @@ To run the frontend in Docker instead, use `docker compose --env-file backend/.e
 ## Tech stack
 
 - **React Query**: fetching and caching data from the API
-- **Zustand**: global state (logged-in user, selected project)
+- **React Router**: the url shows the current page and open project
+- **Zustand**: global state (logged-in user)
+
+## Pages (urls)
+
+| URL | Page |
+| --- | --- |
+| `/login` | login form (logged-in users are sent to `/projects`) |
+| `/projects` | choose or create a project |
+| `/projects/:projectId/:projectName` | that project's board; the name part is added automatically and fixed after a rename (unknown ids are sent back to `/projects`) |
+
+Any other url goes to `/projects`; logged-out users are always sent to `/login`.
 
 ## Project structure
 
 ```
 src/
+  main.tsx      creates the React Query client and the router, renders App
+  app.tsx       the routes (url → page)
   containers/   smart components: hold the hooks, state and handler calls, and pass data + callbacks down as props
-                  authContainer           login check → Login page or UserLoggedInContainer
-                  userLoggedInContainer   projects list, open/switch/leave project, log out → UserLoggedIn page
+                  authContainer           login check → redirects to /login or /projects, then renders the matching route
+                  userLoggedInContainer   projects list, open/switch/leave project (= change the url), log out → UserLoggedIn page
                   projectBoardContainer   the open project's board: project, tasks, execute/move/complete → ProjectBoard page
   pages/        app screens (login, project selection, board); props only, except login
   components/   reusable UI parts; small forms/panels may call their own hook
   API/          API calls; hooks/ holds the React Query hooks (barrel: allHooks.ts)
   store/        Zustand global state
   handlers/     event-handler logic called by the containers (barrel: allHandlers.ts)
+  path_navigation/  useProjectUrl (open project ↔ page url) and slugify (project name → url-safe text)
   styles/       CSS files
   pictures/     images
 ```

@@ -1,19 +1,16 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import {
-  getAuditActionId,
-  logAction,
-} from "../../database/queries/allQueries.js";
+import { getAuditActionId, logAction } from "../../database/queries/index.js";
 import {
   getProjectByIdForUpdate,
   refreshGoals,
-} from "../../database/queries/allQueries.js";
+} from "../../database/queries/index.js";
 import {
   getProjectBoardTasks,
   insertTask,
-} from "../../database/queries/allQueries.js";
+} from "../../database/queries/index.js";
 
-import { setHttpStatus } from "../../functions/setHttpStatus.js";
+import { setCtxBody } from "../../functions/setCtxProperties.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 import { ConflictError, Entity, NotFoundError } from "../../errorClasses.js";
 import type { createTaskSchema } from "../../schemas/schemas.js";
@@ -28,7 +25,7 @@ export async function createTask(ctx: Context) {
   };
 
   const { predecessor_ids = [], ...fields } = body;
-  ctx.body = await ctx.database.transaction().execute(async (trx) => {
+  const inserted = await ctx.database.transaction().execute(async (trx) => {
     const project = await getProjectByIdForUpdate(trx, fields.project);
     if (!project) {
       throw new NotFoundError(Entity.Project, fields.project);
@@ -51,5 +48,5 @@ export async function createTask(ctx: Context) {
     });
     return inserted;
   });
-  setHttpStatus(ctx, 201);
+  setCtxBody(ctx, 201, inserted);
 }

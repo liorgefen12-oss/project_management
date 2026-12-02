@@ -5,6 +5,7 @@ import { editProject } from "../controllers/projects/editProject.js";
 import {
   getProject,
   getProjectByItsName,
+  getProjectNameByItsId,
 } from "../controllers/projects/getProject.js";
 import { getProjectCompletion } from "../controllers/projects/getProjectCompletion.js";
 import { completeProject } from "../controllers/projects/completeProject.js";
@@ -40,6 +41,14 @@ projectsRouter.get(
   validate(projectNameRequestSchema),
   getProjectByItsName,
 );
+
+// Only the project's name (e.g. for the page url)
+projectsRouter.get(
+  "/:id/name",
+  validate(idRequestSchema),
+  getProjectNameByItsId,
+);
+
 projectsRouter.post(
   "/:id/complete",
   validate(idRequestSchema),

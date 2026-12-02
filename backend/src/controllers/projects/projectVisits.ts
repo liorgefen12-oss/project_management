@@ -1,8 +1,8 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import { setHttpStatus } from "../../functions/setHttpStatus.js";
-import { logAction } from "../../database/queries/allQueries.js";
-import { projectExists } from "../../database/queries/allQueries.js";
+import { setHttpStatus } from "../../functions/setCtxProperties.js";
+import { logAction } from "../../database/queries/index.js";
+import { projectExists } from "../../database/queries/index.js";
 import { Entity, NotFoundError } from "../../errorClasses.js";
 import type { idRequestSchema } from "../../schemas/schemas.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";

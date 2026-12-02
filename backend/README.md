@@ -68,7 +68,7 @@ real environment take priority over `.env`.
 
 Base values:
 
-- `LOCAL_HOST` — Host name used for the local URLs (`localhost`).
+- `HOST` — Host name used for the local URLs (`localhost`).
 - `BACKEND_PORT` — The port the API listens on (defaults to `3000`).
 - `FRONTEND_PORT` — The port the frontend is served on (Vite in dev, nginx in Docker).
 - `APP_DB_PORT` — The port of the PostgreSQL server holding the app's data (your local server, `5433`).

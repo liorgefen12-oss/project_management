@@ -6,7 +6,7 @@ import {
   updateProject,
 } from "../../database/queries/projects.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
-import { setHttpStatus } from "../../functions/setHttpStatus.js";
+import { setCtxBody } from "../../functions/setCtxProperties.js";
 import {
   BadRequestError,
   ConflictError,
@@ -55,6 +55,5 @@ export async function editProject(ctx: Context) {
     return updated;
   });
 
-  ctx.body = { message: messages[200].projectUpdatedSuccessfully, project };
-  setHttpStatus(ctx, 200);
+  setCtxBody(ctx, 200, { message: messages[200].projectUpdatedSuccessfully, project });
 }

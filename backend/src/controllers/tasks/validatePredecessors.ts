@@ -4,7 +4,7 @@ import type { Database } from "../../database/interfaces.js";
 import {
   getTaskAllPredecessors,
   getTaskProject,
-} from "../../database/queries/allQueries.js";
+} from "../../database/queries/index.js";
 import {
   NotFoundError,
   Entity,

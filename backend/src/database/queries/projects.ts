@@ -11,5 +11,5 @@ export { spendBudgetOnTask } from "./projects/spendBudgetOnTask.js";
 export { selectProjects } from "./projects/selectProjects.js";
 export { updateProject } from "./projects/updateProject.js";
 export { markProjectCompleted } from "./projects/markProjectCompleted.js";
-
+export { getProjectNameById } from "./projects/getProjectById.js";
 //re-export file for queries in queries/projects

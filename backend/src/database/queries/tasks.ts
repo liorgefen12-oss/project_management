@@ -11,5 +11,4 @@ export { insertTask } from "./tasks/insertTask.js";
 export { markExecuted } from "./tasks/markExecuted.js";
 export { updateTask } from "./tasks/updateTask.js";
 export { updateTaskPosition } from "./tasks/updateTaskPosition.js";
-
 //re-export file for queries in queries/tasks

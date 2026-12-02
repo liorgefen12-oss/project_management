@@ -1,6 +1,6 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import { setHttpStatus } from "../functions/setHttpStatus.js";
+import { setHttpStatus, setCtxBody } from "../functions/setCtxProperties.js";
 import { verifyPassword } from "../functions/businessRules/passwordRules.js";
 import {
   AUTH_COOKIE,
@@ -15,8 +15,8 @@ import {
   BusinessRulesError,
   NotAuthenticatedError,
 } from "../errorClasses.js";
-import { getAuditActionId, logAction } from "../database/queries/allQueries.js";
-import { getUserById, getUserByEmail } from "../database/queries/allQueries.js";
+import { getAuditActionId, logAction } from "../database/queries/index.js";
+import { getUserById, getUserByEmail } from "../database/queries/index.js";
 import type { loginSchema } from "../schemas/schemas.js";
 import { set } from "supertest/lib/cookies.js";
 import { ACTION_IDS } from "../database/actionIDs.js";
@@ -36,14 +36,13 @@ export async function login(ctx: Context) {
   const token = ctx.jwt.createToken(user.user_id);
   setCookie(ctx, token);
 
-  ctx.body = {
+  //leave out the password
+  setCtxBody(ctx, 200, {
     user_id: user.user_id,
     first_name: user.first_name,
     last_name: user.last_name,
     email: user.email,
-  };
-  setHttpStatus(ctx, 200);
-  //leave out the password
+  });
 }
 
 export async function logout(ctx: Context) {
@@ -60,6 +59,5 @@ export async function getCurrentUser(ctx: Context) {
     deleteCookie(ctx, AUTH_COOKIE);
     throw new NotAuthenticatedError();
   }
-  ctx.body = user;
-  setHttpStatus(ctx, 200);
+  setCtxBody(ctx, 200, user);
 }

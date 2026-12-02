@@ -1,19 +1,19 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import { setHttpStatus } from "../../functions/setHttpStatus.js";
+import { setCtxBody } from "../../functions/setCtxProperties.js";
 import {
   getTaskByIdForUpdate,
   getProjectBoardTasks,
   getProjectByIdForUpdate,
   updateTask,
-} from "../../database/queries/allQueries.js";
+} from "../../database/queries/index.js";
 import {
   ConflictError,
   Entity,
   NotFoundError,
   BadRequestError,
 } from "../../errorClasses.js";
-import { logAction } from "../../database/queries/allQueries.js";
+import { logAction } from "../../database/queries/index.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 import { messages } from "../../messages.js";
 import type { idParamSchema, updateTaskSchema } from "../../schemas/schemas.js";
@@ -66,6 +66,5 @@ export async function editTask(ctx: Context) {
     return updateTask(trx, params.id, changes, predecessor_ids);
   });
 
-  ctx.body = { message: messages[200].taskUpdatedSuccessfully, task };
-  setHttpStatus(ctx, 200);
+  setCtxBody(ctx, 200, { message: messages[200].taskUpdatedSuccessfully, task });
 }

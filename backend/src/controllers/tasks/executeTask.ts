@@ -1,18 +1,15 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import { setHttpStatus } from "../../functions/setHttpStatus.js";
-import {
-  getAuditActionId,
-  logAction,
-} from "../../database/queries/allQueries.js";
-import { spendBudgetOnTask } from "../../database/queries/allQueries.js";
+import { setCtxBody } from "../../functions/setCtxProperties.js";
+import { getAuditActionId, logAction } from "../../database/queries/index.js";
+import { spendBudgetOnTask } from "../../database/queries/index.js";
 import { ConflictError, Entity, NotFoundError } from "../../errorClasses.js";
 import {
   getTaskById,
   getTaskByIdForUpdate,
   markExecuted,
   getProjectByIdForUpdate,
-} from "../../database/queries/allQueries.js";
+} from "../../database/queries/index.js";
 import { canExecuteTask } from "../../functions/businessRules/taskExecutionRules.js";
 import type { idParamSchema } from "../../schemas/schemas.js";
 import { refreshGoals } from "../../database/queries/projects/refreshProjectGoalsMet.js";
@@ -80,6 +77,5 @@ export async function executeTask(ctx: Context) {
   // Throw after committing so rejected attempts keep their audit record.
   if (result.error !== undefined)
     throw new ConflictError(result.error.violation);
-  ctx.body = result.project;
-  setHttpStatus(ctx, 200);
+  setCtxBody(ctx, 200, result.project);
 }

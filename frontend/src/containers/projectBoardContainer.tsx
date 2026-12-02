@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { errorMessage } from "../API/apiErrorClass";
+import { Navigate, Route, Routes } from "react-router";
 import {
   useProject,
   useProjectTasks,
@@ -38,6 +39,8 @@ export default function ProjectBoardContainer({
   actionError,
 }: ProjectBoardContainerProps) {
   // Error popup shown when a board action fails
+  if (!projectId) return <Navigate to="/login" replace />;
+
   const [message, setMessage] = useState<BoardMessage | null>(null);
 
   const project = useProject(projectId);

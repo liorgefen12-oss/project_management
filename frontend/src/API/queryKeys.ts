@@ -14,6 +14,8 @@ export const queryKeys = {
       [...projectDetail(projectId), "completion-status"] as const,
     tasks: (projectId: string) =>
       [...projectDetail(projectId), "tasks"] as const,
+    name: (projectId: string) =>
+      [...projectDetail(projectId), "name"] as const,
   },
   tasks: {
     all: ["tasks"] as const,

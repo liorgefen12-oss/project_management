@@ -11,7 +11,7 @@ Users can:
 
 ## Tools
 
-- **Frontend:** React, TypeScript, Vite, Tanstack Query, Zustand
+- **Frontend:** React, TypeScript, Vite, Tanstack Query, React Router, Zustand
 - **Backend:** Koa, TypeScript, Kysely, Vitest
 - **Database:** PostgreSQL 17
 - **Infrastructure:** Docker Compose

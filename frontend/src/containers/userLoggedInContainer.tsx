@@ -6,19 +6,19 @@ import {
   useSignOutOfProject,
   useLogout,
 } from "../API/hooks/allHooks";
-import { useGlobalStore } from "../store/useGlobalStore";
 import {
   handleSignIntoProject,
   handleLogout,
   handleSignOutOfProject,
 } from "../handlers/allHandlers";
 import UserLoggedIn from "../pages/userLoggedIn";
+import { useProjectUrl } from "../path_navigation/useProjectUrl";
 
 // Opens once a user is logged in: the projects list, which project is open,
 // switching/leaving projects and logging out
 export default function UserLoggedInContainer() {
-  const projectId = useGlobalStore((state) => state.projectId);
-  const setProjectId = useGlobalStore((state) => state.setProjectId);
+  // The open project comes from the url; opening/closing a project changes the url
+  const { projectId, openProject } = useProjectUrl();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false); //busy - another action is running
   const projects = useProjects();
@@ -26,7 +26,7 @@ export default function UserLoggedInContainer() {
   const signOut = useSignOutOfProject();
   const logout = useLogout();
 
-  // A project remembered from before a refresh may no longer exist
+  // The project in the url may not exist (typed by hand, or deleted)
   const projectMissing =
     !!projectId &&
     projects.isSuccess &&
@@ -34,15 +34,15 @@ export default function UserLoggedInContainer() {
     !projects.data.some((project) => project.project_id === projectId);
 
   useEffect(() => {
-    if (projectMissing) setProjectId(null);
-  }, [projectMissing, setProjectId]);
+    if (projectMissing) openProject(null, true); // back to the list, replacing the bad url
+  }, [projectMissing, openProject]);
 
   const sessionContext = {
     projectId,
     busy,
     setBusy,
     setError,
-    setProjectId,
+    setProjectId: (nextId: string | null) => openProject(nextId),
     signOutOfProject: signOut.mutateAsync,
   };
 

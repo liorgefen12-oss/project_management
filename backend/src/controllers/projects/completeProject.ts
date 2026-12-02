@@ -7,9 +7,9 @@ import {
   logAction,
   markProjectCompleted,
   refreshGoals,
-} from "../../database/queries/allQueries.js";
+} from "../../database/queries/index.js";
 import { ConflictError, Entity, NotFoundError } from "../../errorClasses.js";
-import { setHttpStatus } from "../../functions/setHttpStatus.js";
+import { setCtxBody } from "../../functions/setCtxProperties.js";
 import type { idRequestSchema } from "../../schemas/schemas.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 
@@ -28,6 +28,5 @@ export async function completeProject(ctx: Context) {
       projectId: params.id,
     });
   });
-  ctx.body = { project_id: params.id, completed: true, can_complete: true };
-  setHttpStatus(ctx, 200);
+  setCtxBody(ctx, 200, { project_id: params.id, completed: true, can_complete: true });
 }

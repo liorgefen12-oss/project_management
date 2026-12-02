@@ -1,13 +1,13 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import { setHttpStatus } from "../../functions/setHttpStatus.js";
+import { setHttpStatus, setCtxBody } from "../../functions/setCtxProperties.js";
 import {
   getTaskByIdForUpdate,
   getProjectBoardTasks,
   getProjectTaskPredecessors,
   updateTaskPosition,
   getProjectByIdForUpdate,
-} from "../../database/queries/allQueries.js";
+} from "../../database/queries/index.js";
 import {
   ConflictError,
   Entity,
@@ -15,7 +15,7 @@ import {
   BadRequestError,
   BusinessRulesError,
 } from "../../errorClasses.js";
-import { logAction } from "../../database/queries/allQueries.js";
+import { logAction } from "../../database/queries/index.js";
 import { messages } from "../../messages.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 import type { idParamSchema, moveTaskSchema } from "../../schemas/schemas.js";
@@ -125,6 +125,5 @@ export async function moveTask(ctx: Context) {
     });
     return getProjectBoardTasks(trx, dragged_task.project);
   });
-  ctx.body = { message: messages[200].taskMovedSuccessfully, tasks };
-  setHttpStatus(ctx, 200);
+  setCtxBody(ctx, 200, { message: messages[200].taskMovedSuccessfully, tasks });
 }
