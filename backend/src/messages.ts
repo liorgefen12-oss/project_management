@@ -14,20 +14,27 @@ export const messages = {
 
   // Bad requests
   400: {
+    //required fileds
     outlookEmailRequired: "A valid Outlook email is required",
-    passwordRequired: "Password is required",
+    passwordRequired: "password is required",
+    projectNameRequired: "project name is required",
+    taskNameRequired: "task name is required",
+
     requiredField: "This field is required",
+    positiveIntegerRequired: "Must be a positive integer",
+    projectDescriptionRequired: "Project description is required",
+    taskDescriptionRequired: "task description is required",
+
+    //invalid input
     invalidUuid: "A valid ID is required",
     invalidBoolean: "Must be true or false",
     invalidTaskPosition: "Invalid Task Position",
-    positiveIntegerRequired: "Must be a positive integer",
     invalidUrl: "Must be a valid URL",
     jwtSecretTooShort: "JWT_SECRET must be at least 32 characters",
     jwtSecretTooLong: "JWT_SECRET must be no more than 80 characters",
     outOfRange: "out of range",
     malformedJson: "malformed JSON",
     nothingToUpdate: "No changes provided - nothing to update",
-    projectDescriptionRequired: "Project description is required",
   },
 
   // Conflicts and business rule violations

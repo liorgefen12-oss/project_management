@@ -7,14 +7,15 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
       # host_ip : host_port : container_port (inside the container, pg listens on 5432)
-      - "127.0.0.1:5434:5432"
+      - "127.0.0.1:${DOCKER_DB_PORT}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./backend/src/database/sql_files/02-create-test-db.sql:/docker-entrypoint-initdb.d/01-create-test-db.sql:ro
       - ./backend/src/database/sql_files/01-db-schemas.sql:/docker-entrypoint-initdb.d/02-db-schemas.sql:ro
     healthcheck:
       #when pg is started and ready
-      test: ["CMD-SHELL", "pg_isready -U app -d fullstack_db"]
+      # $$ = read the variable inside the container, not when Compose parses this file
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       # check every 5s, test fails if it takes longer then 5s,unhealthy after 10 retries
       interval: 5s
       timeout: 5s
@@ -23,15 +24,20 @@ services:
   backend:
     build:
       context: ./backend
+      args:
+        PORT: ${BACKEND_PORT}
     env_file:
       - ./backend/.env
     environment:
       NODE_ENV: production #run node/libraries in production mode
-      PORT: 3000
+      PORT: ${BACKEND_PORT}
       DATABASE_URL: ${DATABASE_URL_DOCKER}
       COOKIE_SECURE: "false" # served over plain HTTP on localhost; Koa rejects secure cookies without HTTPS
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${BACKEND_PORT}:${BACKEND_PORT}"
+    # lets the container reach the database on your computer (built into Docker Desktop, needed on Linux)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       db:
         condition: service_healthy
@@ -40,8 +46,8 @@ services:
         - CMD
         - node
         - -e
-        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
-      # node -e "fetch('http://127.0.0.1:3000/health')..."
+        - "fetch('http://127.0.0.1:' + process.env.PORT + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      # node -e "fetch('http://127.0.0.1:<PORT>/health')..."
       interval: 10s
       timeout: 5s
       retries: 5
@@ -50,9 +56,12 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    environment:
+      # nginx fills ${BACKEND_PORT} into its config template at startup
+      BACKEND_PORT: ${BACKEND_PORT}
     ports:
-      - "127.0.0.1:5173:80"
-      # keep 5173 so it matches the backend's FRONTEND_ORIGIN (CORS)
+      - "127.0.0.1:${FRONTEND_PORT}:80"
+      # FRONTEND_PORT also builds the backend's FRONTEND_ORIGIN (CORS), so they always match
       # the service listens on 80 (nginx)
     depends_on:
       backend:

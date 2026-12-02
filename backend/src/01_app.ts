@@ -1,10 +1,4 @@
-import "dotenv/config";
-/*
-//support ${VAR} expansion
-import dotenv from "dotenv";
-import dotenvExpand from "dotenv-expand";
-dotenvExpand.expand(dotenv.config());
-*/
+import "./config/loadEnv.js";
 
 import Koa from "koa";
 import { bodyParser } from "@koa/bodyparser";

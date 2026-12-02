@@ -1,1 +1,1 @@
-import "dotenv/config";
+import "../config/loadEnv.js";

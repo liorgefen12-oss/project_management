@@ -29,8 +29,10 @@ COPY --from=build /app/dist ./dist
 
 
 USER node
-EXPOSE 3000
-#declare port
+ARG PORT=3000
+ENV PORT=${PORT}
+EXPOSE ${PORT}
+#declare port (passed from BACKEND_PORT by docker compose)
 
 CMD ["node", "dist/02_server.js"]
 

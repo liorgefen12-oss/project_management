@@ -24,9 +24,9 @@ Requirements:
    ```bash
    docker compose --env-file backend/.env up --build -d --wait
    ```
-   - Frontend: http://localhost:5173
-   - API: http://localhost:3000
-   - Database: `localhost:5434` (user `app`, password `app`)
+   - Frontend: http://localhost:5173 (`FRONTEND_PORT`)
+   - API: http://localhost:3000 (`BACKEND_PORT`)
+   - Database: `localhost:5433` (`APP_DB_PORT`, the PostgreSQL on the computer); the Docker database used by the tests is on `localhost:5434` (`DOCKER_DB_PORT`)
 
 To run the API locally instead:
 
@@ -63,10 +63,29 @@ from this file.
 
 ## Environment variables
 
-- `PORT` — The port the API listens on (defaults to `3000`).
+`.env` is split into base values and URLs built from them with `${VAR}` references
+(expanded by `dotenv-expand` in `src/config/loadEnv.ts`, by Docker Compose, and by Vite).
+Change a port or credential once and every URL follows. Variables already set in the
+real environment take priority over `.env`.
+
+Base values:
+
+- `LOCAL_HOST` — Host name used for the local URLs (`localhost`).
+- `BACKEND_PORT` — The port the API listens on (defaults to `3000`).
+- `FRONTEND_PORT` — The port the frontend is served on (Vite in dev, nginx in Docker).
+- `APP_DB_PORT` — The port of the PostgreSQL server holding the app's data (your local server, `5433`).
+- `DOCKER_DB_PORT` — The port the Docker database (used by the tests) is published on, on your computer.
+- `DOCKER_HOST_ALIAS` — How the backend container reaches your computer (`host.docker.internal`).
+- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` — Database credentials. Docker applies them only when it creates a new volume; recreate the volume (`docker compose --env-file backend/.env down -v`) after changing them. The password is inserted into URLs as-is, so avoid characters such as `@`, `:`, `/` or `#`.
+- `POSTGRES_TEST_DB` — Must stay `fullstack_kysely_test`.
+- `JWT_SECRET` — Secret used to sign and verify JWTs (at least 32 characters).
+
+Built from the values above:
+
+- `PORT` — The port the API listens on.
 - `DATABASE_URL` — Connection URL for the main `fullstack_db` database.
 - `TEST_DATABASE_URL` — Connection URL for `fullstack_kysely_test`, used only by tests.
-- `JWT_SECRET` — Secret used to sign and verify JWTs (at least 32 characters).
+- `DATABASE_URL_DOCKER` — Connection URL the backend container uses.
 - `FRONTEND_ORIGIN` — The frontend address allowed to make API requests.
 
 ## Scripts
@@ -170,4 +189,3 @@ npm test
 Database tests require `TEST_DATABASE_URL` and use an empty, disposable
 `fullstack_kysely_test` database with fake data. They are skipped when the
 variable is not set.
-

@@ -3,13 +3,17 @@ import { integer } from "./types.js";
 import { projectGoalsSchema } from "./projectGoalsSchema.js";
 import { messages } from "../messages.js";
 
-const REQUIRED = messages[400].requiredField;
+const NAME_REQUIRED = messages[400].projectNameRequired;
 const OUT_OF_RANGE = messages[400].outOfRange;
 const PROJECT_DESCRIPTION_REQUIRED = messages[400].projectDescriptionRequired;
 
 export const createProjectSchema = z
   .object({
-    name: z.string({ error: REQUIRED }).trim().min(1, REQUIRED).max(50),
+    name: z
+      .string({ error: NAME_REQUIRED })
+      .trim()
+      .min(1, NAME_REQUIRED)
+      .max(50),
     description: z
       .string({ error: PROJECT_DESCRIPTION_REQUIRED })
       .trim()

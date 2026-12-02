@@ -20,8 +20,6 @@ export default function ProjectGoalsFields({
         <input
           className="field__input"
           type="number"
-          min={0}
-          step={1}
           value={costGoal}
           onChange={(e) => onCostGoalChange(e.target.value)}
         />
@@ -31,8 +29,6 @@ export default function ProjectGoalsFields({
         <input
           className="field__input"
           type="number"
-          min={0}
-          step={1}
           value={stepsGoal}
           onChange={(e) => onStepsGoalChange(e.target.value)}
         />

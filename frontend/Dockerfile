@@ -16,8 +16,9 @@ FROM nginx:alpine
 # Built React files go where nginx serves from
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Replace nginx's default config with ours
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# at startup nginx replaces ${BACKEND_PORT} with the
+# container's environment variable and writes /etc/nginx/conf.d/default.conf
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 
 EXPOSE 80
 
