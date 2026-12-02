@@ -15,14 +15,22 @@ type SignIntoProjectProps = {
 };
 
 export default function SignIntoProject({
-  projects, onEnter, onLogout, busy, error,
+  projects,
+  onEnter,
+  onLogout,
+  busy,
+  error,
 }: SignIntoProjectProps) {
   return (
     <>
       <AppHeader onLogout={onLogout} disabled={busy} />
       <ErrorMessage message={error} />
       <main className="project-entry">
-        <ChooseExistingProject projects={projects} onEnter={onEnter} busy={busy} />
+        <ChooseExistingProject
+          projects={projects}
+          onEnter={onEnter}
+          busy={busy}
+        />
         <CreateProject onEnter={onEnter} busy={busy} />
       </main>
     </>

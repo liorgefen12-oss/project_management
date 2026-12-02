@@ -140,7 +140,7 @@ export default function ProjectBoard({
   const tasksById = new Map<string, BoardTask>();
   for (const task of tasks) {
     tasksById.set(task.task_id, task);
-  }
+  } //todo - move array to map directly
 
   return (
     <div className="board-page">

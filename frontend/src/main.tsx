@@ -6,6 +6,7 @@ import AuthContainer from "./containers/authContainer";
 import "./styles/theme.css";
 
 const queryClient = new QueryClient({
+  //react query's cache, holding all server data the app has fetched
   //manages server data
   defaultOptions: {
     queries: {

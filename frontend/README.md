@@ -50,4 +50,5 @@ src/
   store/        Zustand global state
   handlers/     event-handler logic called by the containers (barrel: allHandlers.ts)
   styles/       CSS files
+  pictures/     images
 ```

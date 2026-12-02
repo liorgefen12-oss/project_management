@@ -15,7 +15,7 @@ references; the predecessor-list API keeps its existing response format.
 
 Requirements:
 
-- Node.js 24.21
+- Node.js 20.19+ (the Docker image uses Node.js 22)
 - Docker
 
 1. From the repository root, copy `backend/.env.example` to `backend/.env` and set `JWT_SECRET` (at least 32 characters).
@@ -56,8 +56,7 @@ Existing databases keep their data; no automatic seeding is performed.
 
 `src/database/sql_files/01-db-schemas.sql` is the source of truth for the database structure. Docker
 runs it only when it creates a new database volume, so schema changes to an existing
-database must be applied manually (e.g. apply the SQL files in
-`src/database/migrations/` in pgAdmin). The integration tests also build their tables
+database must be applied manually (e.g. run the changed SQL in pgAdmin). The integration tests also build their tables
 from this file.
 
 ## Environment variables
@@ -122,6 +121,7 @@ All endpoints except `/health` and `/users/login` require logging in first.
 
 - `POST /tasks` — Create a task. The server appends it to the end of the board (`position` is not accepted).
 - `GET /tasks/:id` — Get a task's details.
+- `GET /tasks/:id/description` — Get a task's description.
 - `PATCH /tasks/:id` — Update a task.
 - `PATCH /tasks/:id/position` — Move a task to a different position.
 - `GET /tasks/:id/predecessors` — List the tasks that must come before this task.
@@ -165,12 +165,14 @@ recalculate `met`; use the app for subsequent edits.
 
 ```
 src/
+  config/        environment loading and cookie settings
   routers/       endpoint definitions
   controllers/   request handlers
   database/      schema, types and queries
+  db/            generated database types
   functions/     business rules
   middlewares/   authentication, validation and errors
-  zod/           request validation schemas
+  schemas/       zod request validation schemas
   tests/         Vitest tests
 ```
 

@@ -53,9 +53,13 @@ Select a configuration in **Run and Debug**, then press **F5**:
 
 Both run locally, open http://localhost:5173, and use the same database.
 
-Both Dockerfiles use a single stage, so the final images retain the source code
-and build dependencies. The frontend image includes Node.js for building and
-nginx for serving; the backend runs its compiled JavaScript with Node.js.
+Both Dockerfiles use two stages, so the final images contain only what is needed
+to run:
+
+- **Frontend:** a Node.js stage builds the app with Vite; the final image is nginx
+  serving only the built `dist` files.
+- **Backend:** a Node.js stage compiles the TypeScript; the final image has only the
+  production dependencies and the compiled JavaScript, run with Node.js.
 
 ## Project structure
 
@@ -64,7 +68,7 @@ backend/          REST API      → see backend/README.md
 frontend/         React app     → see frontend/README.md
 backend/src/database/sql_files/02-create-test-db.sql creates the empty test database (new Docker volumes only)
 backend/src/database/sql_files/01-db-schemas.sql   database schema (new Docker volumes and integration tests)
-frontend/src/assets/  frontend images and other bundled assets
+frontend/src/pictures/  frontend images
 docker-compose.yml
 ```
 

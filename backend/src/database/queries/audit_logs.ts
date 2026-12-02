@@ -57,6 +57,7 @@ export function getLogsByProjectId(db: Db, projectId: string) {
     .innerJoin("public.users as u", "u.user_id", "l.action_performer_id")
     .select(["a.action_name", "u.first_name", "u.last_name"])
     .where("l.project_id", "=", projectId)
+    .limit(10)
     .execute();
 }
 

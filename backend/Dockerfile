@@ -13,7 +13,7 @@ COPY src ./src
 RUN npm run build
 
 # ---- Stage 2: runtime image 
-FROM node:22-alpine as runtime
+FROM node:22-alpine AS runtime
 
 WORKDIR /app
 # declares directory

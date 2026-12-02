@@ -25,7 +25,10 @@ export function handleExecuteTask(
 
   ctx.executeTask(taskId, {
     onError: (err) => {
-      ctx.showMessage("Task unavailable", errorMessage(err));
+      ctx.showMessage(
+        "Task unavailable, could not be executed",
+        errorMessage(err),
+      );
     },
   });
 }
