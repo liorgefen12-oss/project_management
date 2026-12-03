@@ -1,4 +1,9 @@
-import { messages, type BadRequestKey, type ConflictKey } from "./messages.js";
+import {
+  messages,
+  type BadRequestKey,
+  type ConflictKey,
+  type NotAuthenticatedKey,
+} from "./messages.js";
 
 /** Base error carries its HTTP status. */
 export class DetailedError extends Error {
@@ -12,8 +17,10 @@ export class DetailedError extends Error {
 }
 
 export class NotAuthenticatedError extends DetailedError {
-  constructor(message: string = "not authenticated") {
-    super(401, message);
+  readonly message: NotAuthenticatedKey;
+  constructor(message: NotAuthenticatedKey = "invalidCredentials") {
+    super(401, messages[401][message]);
+    this.message = message;
   }
 }
 

@@ -1,23 +1,21 @@
 import { errorMessage } from "../API/apiErrorClass";
 import {
   useProjectAuditLogs,
+  useProjectTasksById,
 } from "../API/hooks/allHooks";
 import type { BoardTask } from "../API/types";
-
-type AuditLogsPanelProps = {
-  projectId: string;
-  tasksById: Map<string, BoardTask>;
-};
+import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "short",
   timeStyle: "short",
 });
 
-export default function AuditLogsPanel({
-  projectId,
-  tasksById,
-}: AuditLogsPanelProps) {
+export default function AuditLogsPanel() {
+  const projectId = useRequiredProjectId();
+  // task id -> task, to show the task names of task logs
+  const tasksById =
+    useProjectTasksById(projectId).data ?? new Map<string, BoardTask>();
   const logs = useProjectAuditLogs(projectId);
 
   let content;

@@ -1,31 +1,41 @@
-import type { Project, ProjectCompletion } from "../API/types";
+import { useState } from "react";
+import {
+  useProject,
+  useProjectCompletion,
+  useProjectTasks,
+} from "../API/hooks/allHooks";
+import { useCompleteProjectHandler } from "../handlers/allHandlers";
 import { getProjectGoals } from "../handlers/handleSetProjectGoals";
+import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
+import ProjectEditDialog from "./projectEditDialog";
 
-type ProjectDescriptionProps = {
-  project: Project;
-  steps: number;
-  spent: number;
-  taskCount: number;
-  executedCount: number;
-  onEdit: () => void;
-  completion?: ProjectCompletion;
-  completionLoading?: boolean;
-  onComplete?: () => void;
-  completing?: boolean;
-};
+export default function ProjectDescription() {
+  const projectId = useRequiredProjectId();
+  const project = useProject(projectId).data;
+  const tasks = useProjectTasks(projectId).data;
+  const completionQuery = useProjectCompletion(projectId);
+  const completion = completionQuery.data;
+  const completionLoading = completionQuery.isPending;
+  const { completeProject, isCompleting: completing } =
+    useCompleteProjectHandler();
+  const [editing, setEditing] = useState(false);
 
-export default function ProjectDescription({
-  project,
-  steps,
-  spent,
-  taskCount,
-  executedCount,
-  onEdit,
-  completion,
-  completionLoading = false,
-  onComplete,
-  completing = false,
-}: ProjectDescriptionProps) {
+  // The board shows this section only once the project and its tasks have loaded
+  if (!project || !tasks) return null;
+
+  // Totals of the executed tasks
+  let steps = 0;
+  let spent = 0;
+  let executedCount = 0;
+  for (const task of tasks) {
+    if (task.executed) {
+      executedCount += 1;
+      steps += task.steps;
+      spent += task.cost;
+    }
+  }
+  const taskCount = tasks.length;
+
   const completed = completion?.completed ?? project.completed;
   const goals = getProjectGoals(project.goals);
 
@@ -43,11 +53,11 @@ export default function ProjectDescription({
             {completed ? "Completed" : "In progress"}
           </span>
         )}
-        {!completed && onComplete && (
+        {!completed && (
           <button
             type="button"
             className="btn"
-            onClick={onComplete}
+            onClick={completeProject}
             disabled={
               completing || completionLoading || !completion?.can_complete
             }
@@ -63,7 +73,7 @@ export default function ProjectDescription({
         <button
           type="button"
           className="btn btn--secondary project-summary__edit"
-          onClick={onEdit}
+          onClick={() => setEditing(true)}
           disabled={completed}
         >
           Edit project
@@ -118,6 +128,12 @@ export default function ProjectDescription({
           </dd>
         </div>
       </dl>
+      {editing && (
+        <ProjectEditDialog
+          project={project}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </section>
   );
 }

@@ -1,28 +1,27 @@
-import { errorMessage } from "../API/apiErrorClass";
-import type { SessionActionContext } from "./contextInterfaces";
+import {
+  useSignInToProject,
+  useSignOutOfProject,
+} from "../API/hooks/allHooks";
+import { useOpenProject, useProjectId } from "../path_navigation/useProjectUrl";
+import { runSessionAction } from "./runSessionAction";
 
-export async function handleSignIntoProject(
-  nextId: string,
-  ctx: SessionActionContext & {
-    signInToProject: (projectId: string) => Promise<unknown>;
-  },
-) {
-  if (ctx.busy || nextId === ctx.projectId)
-    // another action is in progress
-    return;
-  ctx.setBusy(true);
-  ctx.setError(undefined);
-  try {
-    if (ctx.projectId) {
-      //user is already signed into a project
-      await ctx.signOutOfProject(ctx.projectId);
-      ctx.setProjectId(null);
-    }
-    await ctx.signInToProject(nextId);
-    ctx.setProjectId(nextId);
-  } catch (err) {
-    ctx.setError(errorMessage(err, "Could not open the project :("));
-  } finally {
-    ctx.setBusy(false); //dont keep buttons disabled after the procedure is done
-  }
+/** Returns a function that signs out of the open project (if any) and into another one. */
+export function useSignIntoProjectHandler() {
+  const projectId = useProjectId();
+  const openProject = useOpenProject();
+  const signIn = useSignInToProject();
+  const signOut = useSignOutOfProject();
+
+  return (nextId: string) => {
+    if (nextId === projectId) return;
+    return runSessionAction(async () => {
+      if (projectId) {
+        //user is already signed into a project
+        await signOut.mutateAsync(projectId);
+        openProject(null);
+      }
+      await signIn.mutateAsync(nextId);
+      openProject(nextId);
+    }, "Could not open the project :(");
+  };
 }

@@ -4,16 +4,11 @@ import bookStack from "../pictures/icon-no-background.png";
 import "../styles/ProjectHeader.css";
 
 type AppHeaderProps = {
-  onLogout?: () => void;
-  disabled?: boolean;
   children?: ReactNode;
 };
 
-export default function AppHeader({
-  onLogout,
-  disabled = false,
-  children,
-}: AppHeaderProps) {
+// The user's info and log out button show only when someone is logged in (see UserInfo)
+export default function AppHeader({ children }: AppHeaderProps) {
   return (
     <header className="project-header">
       <h1 className="project-header__title">
@@ -27,7 +22,7 @@ export default function AppHeader({
         />
       </h1>
       {children}
-      {onLogout && <UserInfo onLogout={onLogout} disabled={disabled} />}
+      <UserInfo />
     </header>
   );
 }

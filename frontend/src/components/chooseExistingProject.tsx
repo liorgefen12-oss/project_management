@@ -1,19 +1,14 @@
 import { useState, type FormEvent } from "react";
-import type { Project } from "../API/types";
+import { useProjects } from "../API/hooks/allHooks";
+import { useSignIntoProjectHandler } from "../handlers/allHandlers";
+import { useSessionStore } from "../store/useSessionStore";
 import ProjectDropdown from "./projectDropdown";
 import bookStack from "../pictures/book-stack.jpg";
 
-type ChooseExistingProjectProps = {
-  projects: Project[];
-  onEnter: (projectId: string) => void;
-  busy: boolean;
-};
-
-export default function ChooseExistingProject({
-  projects,
-  onEnter,
-  busy,
-}: ChooseExistingProjectProps) {
+export default function ChooseExistingProject() {
+  const projects = useProjects().data ?? [];
+  const onEnter = useSignIntoProjectHandler();
+  const busy = useSessionStore((s) => s.busy);
   const [selectedId, setSelectedId] = useState("");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {

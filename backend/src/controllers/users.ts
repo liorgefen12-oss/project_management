@@ -19,15 +19,18 @@ import { getAuditActionId, logAction } from "../database/queries/index.js";
 import { getUserById, getUserByEmail } from "../database/queries/index.js";
 import type { loginSchema } from "../schemas/schemas.js";
 import { set } from "supertest/lib/cookies.js";
+import { messages } from "../messages.js";
+
 import { ACTION_IDS } from "../database/actionIDs.js";
 
 export async function login(ctx: Context) {
   const { body } = ctx.state.validated as { body: z.infer<typeof loginSchema> };
   const user = await ctx.database.transaction().execute(async (trx) => {
     const user = await getUserByEmail(trx, body.email);
-
-    if (!user || !(await verifyPassword(body.password, user.password))) {
-      throw new NotAuthenticatedError();
+    const hashedPass = user ? user.password : " ";
+    const plainPassword = body.password;
+    if (!user || !(await verifyPassword(plainPassword, hashedPass))) {
+      throw new NotAuthenticatedError("invalidCredentials");
     }
     await logAction(trx, user.user_id, ACTION_IDS.USER_LOG_IN);
     return user;
@@ -37,12 +40,13 @@ export async function login(ctx: Context) {
   setCookie(ctx, token);
 
   //leave out the password
-  setCtxBody(ctx, 200, {
+  const user_info = {
     user_id: user.user_id,
     first_name: user.first_name,
     last_name: user.last_name,
     email: user.email,
-  });
+  };
+  setCtxBody(ctx, 200, user_info);
 }
 
 export async function logout(ctx: Context) {
@@ -57,7 +61,7 @@ export async function getCurrentUser(ctx: Context) {
   if (!user) {
     //user no longer exists in the db
     deleteCookie(ctx, AUTH_COOKIE);
-    throw new NotAuthenticatedError();
+    throw new NotAuthenticatedError("userNotFound");
   }
   setCtxBody(ctx, 200, user);
 }

@@ -1,10 +1,8 @@
-export { handleCompleteProject } from "./handleCompleteProject";
-export { handleExecuteTask } from "./handleExecuteTask";
+export { useCompleteProjectHandler } from "./handleCompleteProject";
+export { useExecuteTaskHandler } from "./handleExecuteTask";
 export { handleLogin } from "./handleLogin";
-export { handleLogout } from "./handleLogout";
-export { handleMoveTask } from "./handleMoveTask";
-export { handleSignOutOfProject } from "./handleSignOutOfProject";
+export { useLogoutHandler } from "./handleLogout";
+export { useMoveTaskHandler } from "./handleMoveTask";
+export { useSignOutOfProjectHandler } from "./handleSignOutOfProject";
 export { getProjectGoals, goalsFromInputs } from "./handleSetProjectGoals";
-export { handleSignIntoProject } from "./handleSignIntoProject";
-
-//export interface SessionActionContext from "./sessionActionContext";
+export { useSignIntoProjectHandler } from "./handleSignIntoProject";

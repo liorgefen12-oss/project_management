@@ -1,8 +1,11 @@
 import { useState } from "react";
-import type { BoardTask } from "../API/types";
+import { useProject, useProjectTasks } from "../API/hooks/allHooks";
+import { useMoveTaskHandler } from "../handlers/allHandlers";
+import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import TaskCard from "./taskCard";
+import { CreateTaskForm } from "./taskForm";
 
-export type TaskFilter = "all" | "open" | "executed";
+type TaskFilter = "all" | "open" | "executed";
 
 const filters: { value: TaskFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -10,37 +13,26 @@ const filters: { value: TaskFilter; label: string }[] = [
   { value: "executed", label: "Executed" },
 ];
 
-type TasksBoardProps = {
-  tasks: BoardTask[];
-  tasksById: Map<string, BoardTask>;
-  filter: TaskFilter;
-  onFilterChange: (filter: TaskFilter) => void;
-  onExecute: (taskId: string) => void;
-  onEdit: (taskId: string) => void;
-  onMove: (taskId: string, position: number) => void;
-  onCreate: () => void;
-  executingTaskId?: string;
-  moving: boolean;
-  readOnly?: boolean;
-};
-
-export default function TasksBoard({
-  tasks,
-  tasksById,
-  filter,
-  onFilterChange,
-  onExecute,
-  onEdit,
-  onMove,
-  onCreate,
-  executingTaskId,
-  moving,
-  readOnly = false,
-}: TasksBoardProps) {
+export default function TasksBoard() {
+  const projectId = useRequiredProjectId();
+  const allTasks = useProjectTasks(projectId).data ?? [];
+  // A completed project's board can't be changed
+  const readOnly = useProject(projectId).data?.completed ?? false;
+  const { moveTask: onMove, isMoving: moving } = useMoveTaskHandler();
+  const [filter, setFilter] = useState<TaskFilter>("all");
+  const [creating, setCreating] = useState(false);
   const [draggedId, setDraggedId] = useState<string>();
   const [dropPosition, setDropPosition] = useState<number>();
   // Positions are only contiguous on the unfiltered board
   const canReorder = filter === "all" && !moving && !readOnly;
+
+  // Tasks shown on the board, depending on the filter
+  const tasks = allTasks.filter(
+    (task) =>
+      filter === "all" ||
+      (filter === "executed" && task.executed) ||
+      (filter === "open" && !task.executed),
+  );
 
   function endDrag() {
     setDraggedId(undefined);
@@ -70,13 +62,21 @@ export default function TasksBoard({
               type="button"
               className={`tasks-board__filter${filter === f.value ? " tasks-board__filter--active" : ""}`}
               aria-pressed={filter === f.value}
-              onClick={() => onFilterChange(f.value)}
+              onClick={() => setFilter(f.value)}
             >
               {f.label}
             </button>
           ))}
         </div>
-        {!readOnly && <button type="button" className="btn" onClick={onCreate}>+ New task</button>}
+        {!readOnly && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setCreating(true)}
+          >
+            + New task
+          </button>
+        )}
       </div>
       {canReorder && tasks.length > 1 && (
         <p className="tasks-board__hint muted">
@@ -110,11 +110,6 @@ export default function TasksBoard({
             >
               <TaskCard
                 task={task}
-                tasksById={tasksById}
-                onExecute={onExecute}
-                onEdit={onEdit}
-                readOnly={readOnly}
-                isExecuting={executingTaskId === task.task_id}
                 isDragging={draggedId === task.task_id}
                 draggable={canReorder && !task.executed}
                 onDragStart={(event) => {
@@ -128,6 +123,7 @@ export default function TasksBoard({
           ))}
         </div>
       )}
+      {creating && <CreateTaskForm onClose={() => setCreating(false)} />}
     </section>
   );
 }

@@ -1,37 +1,41 @@
 import { useState, type DragEvent } from "react";
 import {
+  useProject,
+  useProjectTasksById,
   useTaskDescription,
 } from "../API/hooks/allHooks";
 import { errorMessage } from "../API/apiErrorClass";
 import type { BoardTask } from "../API/types";
+import { useExecuteTaskHandler } from "../handlers/allHandlers";
+import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import Popup from "./popup";
+import { EditTaskForm } from "./taskForm";
 import "../styles/TaskCard.css";
 
+// task: the card's task, from the board's list.
+// Drag props: the drag state belongs to TasksBoard, which reorders the cards.
 type TaskCardProps = {
   task: BoardTask;
-  tasksById: Map<string, BoardTask>;
-  onExecute: (taskId: string) => void;
-  onEdit: (taskId: string) => void;
-  isExecuting?: boolean;
   isDragging?: boolean;
   draggable?: boolean;
   onDragStart?: (event: DragEvent<HTMLElement>) => void;
   onDragEnd?: () => void;
-  readOnly?: boolean;
 };
 
 export default function TaskCard({
   task,
-  tasksById,
-  onExecute,
-  onEdit,
-  isExecuting = false,
   isDragging = false,
   draggable = false,
   onDragStart,
   onDragEnd,
-  readOnly = false,
 }: TaskCardProps) {
+  const projectId = useRequiredProjectId();
+  const tasksById =
+    useProjectTasksById(projectId).data ?? new Map<string, BoardTask>();
+  // A completed project's board can't be changed
+  const readOnly = useProject(projectId).data?.completed ?? false;
+  const { executeTask, isExecuting } = useExecuteTaskHandler();
+  const [editing, setEditing] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
   const description = useTaskDescription(task.task_id, showDescription);
   const predecessorList = task.predecessor_ids
@@ -93,7 +97,7 @@ export default function TaskCard({
           <button
             type="button"
             className="task-card__edit"
-            onClick={() => onEdit(task.task_id)}
+            onClick={() => setEditing(true)}
           >
             Edit
           </button>
@@ -148,7 +152,7 @@ export default function TaskCard({
         <button
           type="button"
           className={`task-card__execute${task.executed ? " task-card__execute--done" : ""}`}
-          onClick={() => onExecute(task.task_id)}
+          onClick={() => executeTask(task.task_id)}
           disabled={task.executed || blocked || isExecuting || readOnly}
           title={executeTitle}
           draggable={false}
@@ -171,6 +175,9 @@ export default function TaskCard({
             <p>{description.data?.description || "No description provided."}</p>
           )}
         </Popup>
+      )}
+      {editing && (
+        <EditTaskForm taskId={task.task_id} onClose={() => setEditing(false)} />
       )}
     </article>
   );

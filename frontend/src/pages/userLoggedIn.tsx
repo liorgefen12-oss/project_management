@@ -1,47 +1,39 @@
-import type { Project } from "../API/types";
+import { errorMessage } from "../API/apiErrorClass";
+import { useProjects } from "../API/hooks/allHooks";
 import { AppHeader, ErrorMessage } from "../components/components.js";
-import ProjectBoardContainer from "../containers/projectBoardContainer";
+import { useSessionStore } from "../store/useSessionStore";
+import ProjectBoard from "./projectBoard";
 import SignIntoProject from "./signIntoProject";
 
 type UserLoggedInProps = {
+  // The open project, already checked by the container (null if none or it doesn't exist)
   projectId: string | null;
-  projects: Project[];
-  projectsLoading: boolean;
-  projectsError?: string;
-  onRetry: () => void;
-  onSelectProject: (projectId: string) => void;
-  onLeaveProject: () => void;
-  onLogout: () => void;
-  busy: boolean;
-  error?: string;
 };
 
-export default function UserLoggedIn({
-  projectId,
-  projects,
-  projectsLoading,
-  projectsError,
-  onRetry,
-  onSelectProject,
-  onLeaveProject,
-  onLogout,
-  busy,
-  error,
-}: UserLoggedInProps) {
-  if (projectsLoading || projectsError) {
+export default function UserLoggedIn({ projectId }: UserLoggedInProps) {
+  const projects = useProjects();
+  const error = useSessionStore((state) => state.error);
+
+  if (projects.isPending || projects.isError) {
     return (
       <>
-        <AppHeader onLogout={onLogout} disabled={busy} />
+        <AppHeader />
         <ErrorMessage message={error} />
         <main className="center-page">
-          {projectsLoading ? (
+          {projects.isPending ? (
             <p className="muted">Loading projects...</p>
           ) : (
             <section className="panel">
               <p role="alert" className="alert">
-                Could not load projects: {projectsError}
+                Could not load projects: {errorMessage(projects.error)}
               </p>
-              <button type="button" className="btn" onClick={onRetry}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  void projects.refetch();
+                }}
+              >
                 Retry
               </button>
             </section>
@@ -51,28 +43,8 @@ export default function UserLoggedIn({
     );
   }
 
-  if (projectId) {
-    return (
-      <ProjectBoardContainer
-        key={projectId}
-        projectId={projectId}
-        projects={projects}
-        onSelectProject={onSelectProject}
-        onLeaveProject={onLeaveProject}
-        onLogout={onLogout}
-        busy={busy}
-        actionError={error}
-      />
-    );
-  }
+  // key: a different project gets a fresh board (filter, open dialogs, error popup)
+  if (projectId) return <ProjectBoard key={projectId} />;
 
-  return (
-    <SignIntoProject
-      projects={projects}
-      onEnter={onSelectProject}
-      onLogout={onLogout}
-      busy={busy}
-      error={error}
-    />
-  );
+  return <SignIntoProject />;
 }

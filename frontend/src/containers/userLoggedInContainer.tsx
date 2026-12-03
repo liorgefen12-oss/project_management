@@ -1,30 +1,21 @@
-import { useEffect, useState } from "react";
-import { errorMessage } from "../API/apiErrorClass";
-import {
-  useProjects,
-  useSignInToProject,
-  useSignOutOfProject,
-  useLogout,
-} from "../API/hooks/allHooks";
-import {
-  handleSignIntoProject,
-  handleLogout,
-  handleSignOutOfProject,
-} from "../handlers/allHandlers";
+import { useEffect } from "react";
+import { useProjects } from "../API/hooks/allHooks";
 import UserLoggedIn from "../pages/userLoggedIn";
-import { useProjectUrl } from "../path_navigation/useProjectUrl";
+import {
+  useOpenProject,
+  useProjectId,
+  useProjectUrlSync,
+} from "../path_navigation/useProjectUrl";
+import { useSessionStore } from "../store/useSessionStore";
 
-// Opens once a user is logged in: the projects list, which project is open,
-// switching/leaving projects and logging out
+// Opens once a user is logged in. Only guards the url here:
+// the components below read the projects, the open project and the session actions themselves.
 export default function UserLoggedInContainer() {
+  useProjectUrlSync();
   // The open project comes from the url; opening/closing a project changes the url
-  const { projectId, openProject } = useProjectUrl();
-  const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false); //busy - another action is running
+  const projectId = useProjectId();
+  const openProject = useOpenProject();
   const projects = useProjects();
-  const signIn = useSignInToProject();
-  const signOut = useSignOutOfProject();
-  const logout = useLogout();
 
   // The project in the url may not exist (typed by hand, or deleted)
   const projectMissing =
@@ -37,42 +28,8 @@ export default function UserLoggedInContainer() {
     if (projectMissing) openProject(null, true); // back to the list, replacing the bad url
   }, [projectMissing, openProject]);
 
-  const sessionContext = {
-    projectId,
-    busy,
-    setBusy,
-    setError,
-    setProjectId: (nextId: string | null) => openProject(nextId),
-    signOutOfProject: signOut.mutateAsync,
-  };
+  // Leaving the logged-in pages (logging out) clears the session's busy flag and error
+  useEffect(() => () => useSessionStore.getState().reset(), []);
 
-  const onSelectProject = (nextId: string) =>
-    handleSignIntoProject(nextId, {
-      ...sessionContext,
-      signInToProject: signIn.mutateAsync,
-    });
-
-  const onLogout = () =>
-    handleLogout({ ...sessionContext, logout: () => logout.mutateAsync() });
-
-  const onLeaveProject = () => handleSignOutOfProject(sessionContext);
-
-  return (
-    <UserLoggedIn
-      projectId={projectMissing ? null : projectId}
-      projects={projects.data ?? []}
-      projectsLoading={projects.isPending}
-      projectsError={
-        projects.isError ? errorMessage(projects.error) : undefined
-      }
-      onRetry={() => {
-        void projects.refetch();
-      }}
-      onSelectProject={onSelectProject}
-      onLeaveProject={onLeaveProject}
-      onLogout={onLogout}
-      busy={busy}
-      error={error}
-    />
-  );
+  return <UserLoggedIn projectId={projectMissing ? null : projectId} />;
 }

@@ -3,9 +3,11 @@ import { errorMessage } from "../API/apiErrorClass";
 import {
   useCreateTask,
   useEditTask,
+  useProjectTasks,
   useTask,
 } from "../API/hooks/allHooks";
 import type { BoardTask, EditTaskInput } from "../API/types";
+import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import Popup from "./popup";
 import "../styles/input.css";
 
@@ -197,16 +199,12 @@ function TaskFieldsForm({
 }
 
 type CreateTaskFormProps = {
-  projectId: string;
-  tasks: BoardTask[];
   onClose: () => void;
 };
 
-export function CreateTaskForm({
-  projectId,
-  tasks,
-  onClose,
-}: CreateTaskFormProps) {
+export function CreateTaskForm({ onClose }: CreateTaskFormProps) {
+  const projectId = useRequiredProjectId();
+  const tasks = useProjectTasks(projectId).data ?? [];
   const create = useCreateTask();
 
   return (
@@ -235,11 +233,12 @@ export function CreateTaskForm({
 
 type EditTaskFormProps = {
   taskId: string;
-  tasks: BoardTask[];
   onClose: () => void;
 };
 
-export function EditTaskForm({ taskId, tasks, onClose }: EditTaskFormProps) {
+export function EditTaskForm({ taskId, onClose }: EditTaskFormProps) {
+  const projectId = useRequiredProjectId();
+  const tasks = useProjectTasks(projectId).data ?? [];
   // Load the latest copy of the task rather than trusting the board snapshot
   const task = useTask(taskId);
   const edit = useEditTask();

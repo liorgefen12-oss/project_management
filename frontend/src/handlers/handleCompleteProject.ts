@@ -1,14 +1,22 @@
 import { errorMessage } from "../API/apiErrorClass";
-import type { BoardActionContext, RunMutation } from "./contextInterfaces";
+import { useCompleteProject } from "../API/hooks/allHooks";
+import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
+import { useBoardMessageStore } from "../store/useBoardMessageStore";
 
-export function handleCompleteProject(
-  ctx: BoardActionContext & {
-    completeProject: RunMutation<void>;
-  },
-) {
-  ctx.completeProject(undefined, {
-    onError: (err) => {
-      ctx.showMessage("Project cannot be completed", errorMessage(err));
-    },
-  });
+/** Mark the open project as completed. */
+export function useCompleteProjectHandler() {
+  const projectId = useRequiredProjectId();
+  const complete = useCompleteProject(projectId);
+
+  function completeProject() {
+    complete.mutate(undefined, {
+      onError: (err) => {
+        useBoardMessageStore
+          .getState()
+          .showMessage("Project cannot be completed", errorMessage(err));
+      },
+    });
+  }
+
+  return { completeProject, isCompleting: complete.isPending };
 }

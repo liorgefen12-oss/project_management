@@ -1,15 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "../API/apiErrorClass";
 import { useCreateProject } from "../API/hooks/allHooks";
+import { useSignIntoProjectHandler } from "../handlers/allHandlers";
+import { useSessionStore } from "../store/useSessionStore";
 import ProjectGoalsFields from "./projectGoalsFields";
 import { goalsFromInputs } from "../handlers/handleSetProjectGoals";
 
-type CreateProjectProps = {
-  onEnter: (projectId: string) => void;
-  busy: boolean;
-};
-
-export default function CreateProject({ onEnter, busy }: CreateProjectProps) {
+export default function CreateProject() {
+  const onEnter = useSignIntoProjectHandler();
+  const busy = useSessionStore((s) => s.busy);
   const create = useCreateProject();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");

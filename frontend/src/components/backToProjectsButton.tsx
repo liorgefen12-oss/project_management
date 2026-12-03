@@ -1,18 +1,16 @@
-type BackToProjectsButtonProps = {
-  onClick: () => void;
-  disabled?: boolean;
-};
+import { useSignOutOfProjectHandler } from "../handlers/allHandlers";
+import { useSessionStore } from "../store/useSessionStore";
 
-export default function BackToProjectsButton({
-  onClick,
-  disabled = false,
-}: BackToProjectsButtonProps) {
+export default function BackToProjectsButton() {
+  const leaveProject = useSignOutOfProjectHandler();
+  const busy = useSessionStore((s) => s.busy);
+
   return (
     <button
       type="button"
       className="btn btn--secondary"
-      onClick={onClick}
-      disabled={disabled}
+      onClick={leaveProject}
+      disabled={busy}
       title="Leave this project and choose another one"
     >
       ← Back to all projects

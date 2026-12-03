@@ -8,7 +8,10 @@ export { useEditProject } from "./projects/useEditProject";
 export { useProject, useProjectNameById } from "./projects/useProject";
 export { useProjectCompletion } from "./projects/useProjectCompletion";
 export { useProjects } from "./projects/useProjects";
-export { useProjectTasks } from "./projects/useProjectTasks";
+export {
+  useProjectTasks,
+  useProjectTasksById,
+} from "./projects/useProjectTasks";
 export { useSignInToProject } from "./projects/useSignInToProject";
 export { useSignOutOfProject } from "./projects/useSignOutOfProject";
 

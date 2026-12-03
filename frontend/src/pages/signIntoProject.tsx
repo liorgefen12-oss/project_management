@@ -1,37 +1,21 @@
-import type { Project } from "../API/types";
 import { AppHeader, ErrorMessage } from "../components/components.js";
 import ChooseExistingProject from "../components/chooseExistingProject";
 import CreateProject from "../components/createProject";
+import { useSessionStore } from "../store/useSessionStore";
 import "../styles/input.css";
 import "../styles/ProjectHeader.css";
 import "../styles/SignIntoProject.css";
 
-type SignIntoProjectProps = {
-  projects: Project[];
-  onEnter: (projectId: string) => void;
-  onLogout: () => void;
-  busy: boolean;
-  error?: string;
-};
+export default function SignIntoProject() {
+  const error = useSessionStore((state) => state.error);
 
-export default function SignIntoProject({
-  projects,
-  onEnter,
-  onLogout,
-  busy,
-  error,
-}: SignIntoProjectProps) {
   return (
     <>
-      <AppHeader onLogout={onLogout} disabled={busy} />
+      <AppHeader />
       <ErrorMessage message={error} />
       <main className="project-entry">
-        <ChooseExistingProject
-          projects={projects}
-          onEnter={onEnter}
-          busy={busy}
-        />
-        <CreateProject onEnter={onEnter} busy={busy} />
+        <ChooseExistingProject />
+        <CreateProject />
       </main>
     </>
   );

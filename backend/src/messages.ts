@@ -15,6 +15,7 @@ export const messages = {
   // Bad requests
   400: {
     //required fileds
+    userDoesntExist: "the entered email adress or password is incorrect",
     outlookEmailRequired: "A valid Outlook email is required",
     passwordRequired: "password is required",
     projectNameRequired: "project name is required",
@@ -35,6 +36,12 @@ export const messages = {
     outOfRange: "out of range",
     malformedJson: "malformed JSON",
     nothingToUpdate: "No changes provided - nothing to update",
+  },
+
+  //wrong credentials
+  401: {
+    invalidCredentials: "The entered email adress or password is incorrect",
+    userNotFound: "User not found",
   },
 
   // Conflicts and business rule violations
@@ -62,3 +69,4 @@ export const messages = {
 
 export type BadRequestKey = keyof (typeof messages)[400];
 export type ConflictKey = keyof (typeof messages)[409];
+export type NotAuthenticatedKey = keyof (typeof messages)[401];

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 type PopupProps = {
   title: string;
@@ -16,8 +17,15 @@ export default function Popup({ title, onClose, children, actions }: PopupProps)
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
-    <div className="popup-backdrop" onClick={onClose}>
+  // Rendered at the end of <body>, so a popup opened from inside a card (or any other
+  // component) isn't affected by that component's styles, tooltip or drag and drop
+  return createPortal(
+    <div
+      className="popup-backdrop"
+      onClick={onClose}
+      // React events still bubble through portals: don't let a text drag in a form start a card drag
+      onDragStart={(event) => event.stopPropagation()}
+    >
       <div
         className="popup"
         role="dialog"
@@ -35,6 +43,7 @@ export default function Popup({ title, onClose, children, actions }: PopupProps)
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
