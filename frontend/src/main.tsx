@@ -5,11 +5,6 @@ import { BrowserRouter } from "react-router";
 import App from "./app";
 import "./styles/theme.css";
 
-import { Navigate, Route, Routes } from "react-router";
-import AuthContainer from "./containers/authContainer";
-import UserLoggedInContainer from "./containers/userLoggedInContainer";
-import Login from "./pages/login";
-
 const queryClient = new QueryClient({
   //react query's cache, holding all server data the app has fetched
   //manages server data

@@ -1,12 +1,29 @@
 import { useCallback, useEffect } from "react";
-import { useNavigate, useParams } from "react-router";
+import {
+  useNavigate,
+  useParams,
+  useLocation,
+  useNavigationType,
+} from "react-router";
 import { useProjectNameById } from "../API/hooks/allHooks";
+
 import { projectPath, slugify } from "./slugify";
 
 // Everything about the open project that lives in the page url:
 //   /projects                        no project open
 //   /projects/:projectId/:projectName  a project's board (the name part is just for reading)
 export function useProjectUrl() {
+  const navType = useNavigationType(); // "PUSH" | "REPLACE" | "POP"
+  const location = useLocation();
+
+  useEffect(() => {
+    if (navType === "POP")
+    //one step back in the stack
+    {
+      navigate("/projects", { replace: true });
+    }
+  }, [location]);
+
   const navigate = useNavigate();
   const params = useParams();
   const projectId = params.projectId ?? null;

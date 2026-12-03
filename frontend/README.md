@@ -53,6 +53,16 @@ To run the frontend in Docker instead, use `docker compose --env-file frontend/.
 
 Any other url goes to `/projects`; logged-out users are always sent to `/login`.
 
+### Browser Back
+
+Opening an authenticated app URL directly adds `/login` beneath it in the app's history.
+Back or Forward onto `/login` signs out of the open project (if any) and logs the user out.
+This is handled by the auth container so it still runs when the project container unmounts.
+An extra login entry keeps ordinary repeated Back navigation on `/login`, without using
+session storage. Browsers can skip synthetic history entries or navigate outside the app,
+so this cannot guarantee that the browser's Back button never reaches `about:blank`
+or a previous website.
+
 ## Project structure
 
 ```
