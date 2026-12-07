@@ -2,10 +2,13 @@ import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { EditProjectInput, EditProjectResponse } from "../../types";
+import { useState } from "react";
+import { errorMessage } from "../../../ErrorClasses";
 
 export function useEditProject() {
   const qc = useQueryClient();
-  return useMutation({
+  const [errorText, setErrorText] = useState<string | null>(null);
+  const mutation = useMutation({
     mutationFn: ({
       projectId,
       changes,
@@ -17,7 +20,9 @@ export function useEditProject() {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),
-    onError: (_error, { projectId }) => {
+    onMutate: () => setErrorText(null),
+    onError: (error, { projectId }) => {
+      setErrorText(errorMessage(error));
       // e.g. 409 "budget changed meanwhile": show the current values next time the form opens
       qc.invalidateQueries({ queryKey: queryKeys.projects.detail(projectId) });
     },
@@ -32,4 +37,12 @@ export function useEditProject() {
       qc.invalidateQueries({ queryKey: queryKeys.auditLogs.all });
     },
   });
+  return {
+    ...mutation,
+    errorText,
+    reset: () => {
+      mutation.reset();
+      setErrorText(null);
+    },
+  };
 }

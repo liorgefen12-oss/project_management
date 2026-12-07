@@ -1,4 +1,3 @@
-import { errorMessage } from "../ErrorClasses";
 import { useCreateProject } from "../API/hooks/index";
 import { useSignIntoProjectHandler } from "../handlers/index";
 import ProjectForm from "./projectForm";
@@ -25,7 +24,7 @@ export default function CreateProject() {
         initial={emptyProject}
         pending={create.isPending}
         disabled={isOpening}
-        error={create.error ? errorMessage(create.error) : null}
+        error={create.errorText}
         onSubmit={(values) =>
           create.mutate(values, {
             onSuccess: (project) => onEnter(project.project_id),

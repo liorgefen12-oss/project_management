@@ -1,4 +1,3 @@
-import { errorMessage } from "../ErrorClasses";
 import { useEditProject } from "../API/hooks/index";
 import type { EditProjectInput, Project } from "../API/types";
 import { getProjectGoals } from "../handlers/handleSetProjectGoals";
@@ -52,7 +51,7 @@ export default function ProjectEditDialog({
       initial={initial}
       pending={edit.isPending}
       disabled={busy}
-      error={edit.error ? errorMessage(edit.error) : null}
+      error={edit.errorText}
       onSubmit={handleSubmit}
     />
   );

@@ -2,10 +2,13 @@ import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { EditTaskInput, EditTaskResponse } from "../../types";
+import { useState } from "react";
+import { errorMessage } from "../../../ErrorClasses";
 
 export function useEditTask(projectId: string) {
   const client = useQueryClient();
-  return useMutation({
+  const [errorText, setErrorText] = useState<string | null>(null);
+  const mutation = useMutation({
     mutationFn: ({
       taskId,
       changes,
@@ -17,6 +20,8 @@ export function useEditTask(projectId: string) {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),
+    onMutate: () => setErrorText(null),
+    onError: (error) => setErrorText(errorMessage(error)),
     onSuccess: ({ task }) => {
       client.setQueryData(queryKeys.tasks.detail(task.task_id), task);
       // Predecessor changes can affect executability of other tasks too
@@ -29,4 +34,12 @@ export function useEditTask(projectId: string) {
       });
     },
   });
+  return {
+    ...mutation,
+    errorText,
+    reset: () => {
+      mutation.reset();
+      setErrorText(null);
+    },
+  };
 }

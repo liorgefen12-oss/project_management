@@ -3,15 +3,20 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { LoginInput, User } from "../../types";
 import { useGlobalStore } from "../../../store/useGlobalStore";
+import { useState } from "react";
+import { errorMessage } from "../../../ErrorClasses";
 
 export function useLogin() {
   const client = useQueryClient();
-  return useMutation({
+  const [errorText, setErrorText] = useState<string | null>(null);
+  const mutation = useMutation({
     mutationFn: (credentials: LoginInput) =>
       apiFetch<User>("/users/login", {
         method: "POST",
         body: JSON.stringify(credentials),
       }),
+    onMutate: () => setErrorText(null),
+    onError: (error) => setErrorText(errorMessage(error)),
     onSuccess: (user) => {
       // Drop anything cached from a previous (e.g. expired) login
       client.removeQueries({
@@ -21,4 +26,12 @@ export function useLogin() {
       useGlobalStore.getState().setUser(user);
     },
   });
+  return {
+    ...mutation,
+    errorText,
+    reset: () => {
+      mutation.reset();
+      setErrorText(null);
+    },
+  };
 }

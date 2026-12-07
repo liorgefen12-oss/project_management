@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { errorMessage } from "../ErrorClasses";
 import { useLogin } from "../API/hooks/index";
 import { AppHeader } from "../components";
 import { handleLogin } from "../handlers/index";
@@ -83,11 +82,11 @@ export default function Login() {
             </button>
           </form>
         </section>
-        {(validationError || login.error) && (
+        {(validationError || login.errorText) && (
           <p role="alert" className="alert login-error">
             {validationError
               ? validationError.message
-              : errorMessage(login.error)}
+              : login.errorText}
           </p>
         )}
       </main>

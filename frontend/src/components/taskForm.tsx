@@ -293,7 +293,7 @@ export function CreateTaskForm({ onClose }: CreateTaskFormProps) {
       initialPredecessorIds={[]}
       predecessorsOptional={false}
       pending={create.isPending}
-      error={create.error ? errorMessage(create.error) : null}
+      error={create.errorText}
       onClose={onClose}
       onSubmit={(fields, predecessorIds) =>
         create.mutate(
@@ -355,7 +355,7 @@ export function EditTaskForm({ taskId, onClose }: EditTaskFormProps) {
       initialPredecessorIds={currentPredecessorIds}
       predecessorsOptional
       pending={edit.isPending}
-      error={edit.error ? errorMessage(edit.error) : null}
+      error={edit.errorText}
       onClose={onClose}
       onSubmit={(fields, predecessorIds) => {
         const changes: EditTaskInput = {};

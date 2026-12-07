@@ -2,6 +2,8 @@ import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { ExecutedTaskProject } from "../../types";
+import { errorMessage } from "../../../ErrorClasses";
+import { useBoardMessageStore } from "../../../store/useBoardMessageStore";
 
 export function useExecuteTask(projectId: string) {
   const client = useQueryClient();
@@ -10,6 +12,12 @@ export function useExecuteTask(projectId: string) {
       apiMutation<ExecutedTaskProject>(projectId, `/tasks/${taskId}/execute`, {
         method: "POST",
       }),
+    onError: (error) => {
+      useBoardMessageStore.getState().showMessage(
+        "Task unavailable, could not be executed",
+        errorMessage(error),
+      );
+    },
     onSettled: () => {
       // update all related cache
       client.invalidateQueries({

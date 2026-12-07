@@ -47,6 +47,19 @@ To run the frontend in Docker instead, use `docker compose --env-file frontend/.
 
 ### Reads and write blocking
 
+`ErrorClasses.ts` defines frontend input (`ValidationError`), connection
+(`ConnectionError`), HTTP (`ApiError`), response-content (`InvalidResponseError`),
+and local write-conflict (`ActionInProgressError`) errors. `errorMessage` displays
+their messages and preserves the backend's detailed validation messages.
+`apiFetch` throws `ConnectionError` when sending fails, `ApiError` for unsuccessful
+HTTP responses (preserving their status and valid backend error body), and
+`InvalidResponseError` when a successful response cannot be read as JSON.
+Malformed error bodies use the HTTP status text, or a status-number message if
+the status text is empty. Deliberate cancellations are rethrown unchanged.
+Original request and response-reading failures are preserved as the error's
+`cause`. Successful JSON is parsed, but its application-specific shape is not
+runtime-validated. A 204 response returns without reading a body.
+
 GET requests never set or check `busy`. Data retrieval, task-description views,
 and task filters remain available while requests are running.
 
@@ -54,11 +67,18 @@ Project/task mutations use `apiMutation`, which locks the affected project until
 the request finishes (including failures). Task writes in one project share
 budget, ordering, and completion rules, so they use the same project lock.
 Writes to different projects can run concurrently. Conflicting writes are
-disabled in the UI and rejected with an explicit error if called directly.
+disabled in the UI and rejected with `ActionInProgressError` if called directly;
+this local conflict does not have an HTTP status.
 
 Opening/leaving projects and logging out do not acquire project locks.
 Their buttons use their own mutation's pending state, not global `busy`.
-`runSessionAction` only clears and displays errors for those actions.
+Every custom `useMutation` hook handles failures in its own `onError`.
+Form hooks expose `errorText` for their components to render; board-action hooks
+show popups, and project-visit/logout hooks update the global error banner.
+Form messages clear on a new submission, and login reset clears its message when
+credentials change. Handlers only coordinate actions and navigation; their
+`mutateAsync` catches stop the sequence after an already-reported failure.
+GET query errors still use the query's `.error` state.
 New project creation also uses its form's pending state because it has no existing
 project ID to lock. There are no special session keys or multi-project locks.
 Leaving a page clears the action error, but does not release unfinished writes.

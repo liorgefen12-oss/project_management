@@ -1,8 +1,6 @@
-import { errorMessage } from "../ErrorClasses";
 import { useExecuteTask, useProjectTasks } from "../API/hooks/index";
 import type { BoardTask } from "../API/types";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
-import { useBoardMessageStore } from "../store/useBoardMessageStore";
 
 /** Execute a task of the open project, if it isn't executed yet and all its predecessors are. */
 export function useExecuteTaskHandler() {
@@ -25,16 +23,7 @@ export function useExecuteTaskHandler() {
       return;
     }
 
-    execute.mutate(taskId, {
-      onError: (err) => {
-        useBoardMessageStore
-          .getState()
-          .showMessage(
-            "Task unavailable, could not be executed",
-            errorMessage(err),
-          );
-      },
-    });
+    execute.mutate(taskId);
   }
 
   return { executeTask, isExecuting: execute.isPending };

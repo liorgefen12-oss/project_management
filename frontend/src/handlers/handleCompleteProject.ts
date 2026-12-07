@@ -1,7 +1,5 @@
-import { errorMessage } from "../ErrorClasses";
 import { useCompleteProject } from "../API/hooks/index";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
-import { useBoardMessageStore } from "../store/useBoardMessageStore";
 
 /** Mark the open project as completed. */
 export function useCompleteProjectHandler() {
@@ -9,13 +7,7 @@ export function useCompleteProjectHandler() {
   const complete = useCompleteProject(projectId);
 
   function completeProject() {
-    complete.mutate(undefined, {
-      onError: (err) => {
-        useBoardMessageStore
-          .getState()
-          .showMessage("Project cannot be completed", errorMessage(err));
-      },
-    });
+    complete.mutate();
   }
 
   return { completeProject, isCompleting: complete.isPending };

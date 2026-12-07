@@ -1,6 +1,5 @@
 import { useSignInToProject, useSignOutOfProject } from "../API/hooks/index";
 import { useOpenProject, useProjectId } from "../path_navigation/useProjectUrl";
-import { runSessionAction } from "./runSessionAction";
 
 /** Returns a function that signs out of the open project (if any) and into another one. */
 export function useSignIntoProjectHandler() {
@@ -11,9 +10,9 @@ export function useSignIntoProjectHandler() {
 
   const isOpening = signIn.isPending || signOut.isPending;
 
-  const signIntoProject = (nextId: string) => {
+  const signIntoProject = async (nextId: string) => {
     if (nextId === projectId) return;
-    const action = async () => {
+    try {
       if (projectId) {
         //user is already signed into a project
         await signOut.mutateAsync(projectId);
@@ -21,11 +20,9 @@ export function useSignIntoProjectHandler() {
       }
       await signIn.mutateAsync(nextId);
       openProject(nextId);
-    };
-    return runSessionAction(
-      action,
-      "Could not open the project :(",
-    );
+    } catch {
+      // Mutation hooks already display the error; stop the remaining navigation.
+    }
   };
 
   return { signIntoProject, isOpening };

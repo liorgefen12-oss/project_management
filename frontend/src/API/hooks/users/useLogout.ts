@@ -2,11 +2,18 @@ import { apiFetch } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import { useGlobalStore } from "../../../store/useGlobalStore";
+import { errorMessage } from "../../../ErrorClasses";
 
 export function useLogout() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => apiFetch<void>("/users/logout", { method: "POST" }),
+    onMutate: () => useGlobalStore.getState().setError(undefined),
+    onError: (error) => {
+      useGlobalStore.getState().setError(
+        errorMessage(error, "Could not log out."),
+      );
+    },
     onSuccess: () => {
       useGlobalStore.getState().clearUser();
       client.setQueryData(queryKeys.users.me, null);
