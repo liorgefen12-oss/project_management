@@ -1,4 +1,4 @@
-import { errorMessage } from "../apiErrorClass";
+import { errorMessage } from "../ErrorClasses";
 import { useCreateProject } from "../API/hooks/index";
 import { useSignIntoProjectHandler } from "../handlers/index";
 import { useSessionStore } from "../store/useSessionStore";

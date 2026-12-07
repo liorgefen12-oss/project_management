@@ -1,4 +1,4 @@
-import { errorMessage } from "../apiErrorClass";
+import { errorMessage } from "../ErrorClasses";
 import { useSessionStore } from "../store/useSessionStore";
 
 // Shared steps of every session action (open/leave a project, log out):

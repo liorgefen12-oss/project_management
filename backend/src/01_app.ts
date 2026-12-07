@@ -23,8 +23,14 @@ export function createApp(options: AppOptions) {
   const app = new Koa();
   app.proxy = true;
 
+  const isProd = process.env.NODE_ENV === "production";
+
   app.use(errorHandler);
-  app.use(helmet());
+  app.use(
+    helmet({
+      hsts: isProd, // only send Strict-Transport-Security in production (HTTPS) mode
+    }),
+  );
   //CORS policy for reading different origins
   app.use(
     cors({
@@ -32,6 +38,7 @@ export function createApp(options: AppOptions) {
       credentials: true,
     }),
   );
+
   app.use(
     bodyParser({
       jsonLimit: "10kb", // max size of JSON bodies

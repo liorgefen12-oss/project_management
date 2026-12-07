@@ -11,7 +11,7 @@
         "-Command",
         "docker info *> $null;",
         "if ($LASTEXITCODE -ne 0) { Write-Host 'Docker is not running - no containers to stop'; exit 0 };",
-        "docker compose --env-file ./frontend/.env --env-file ./backend/.env stop backend frontend;",
+        "docker compose --env-file ./frontend/.env --env-file ./backend/.env stop caddy backend frontend;",
         "exit $LASTEXITCODE"
       ],
       "options": { "cwd": "${workspaceFolder}" },
@@ -97,6 +97,14 @@
       "command": "docker compose --env-file ./frontend/.env --env-file ./backend/.env up --build -d --wait",
       "options": { "cwd": "${workspaceFolder}" },
       "dependsOn": "dev: stop servers",
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: stop caddy",
+      "detail": "Stops Caddy when Docker debugging ends, freeing ports 80 and 443",
+      "type": "shell",
+      "command": "docker compose --env-file ./frontend/.env --env-file ./backend/.env stop caddy",
+      "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": []
     },
     {

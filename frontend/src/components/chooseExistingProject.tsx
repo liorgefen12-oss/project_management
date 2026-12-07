@@ -3,7 +3,6 @@ import { useProjects } from "../API/hooks/index";
 import { useSignIntoProjectHandler } from "../handlers/index";
 import { useSessionStore } from "../store/useSessionStore";
 import ProjectDropdown from "./projectDropdown";
-import bookStack from "../pictures/book-stack.jpg";
 
 export default function ChooseExistingProject() {
   const projects = useProjects().data ?? [];
@@ -49,7 +48,7 @@ export default function ChooseExistingProject() {
       </div>
       <img
         className="project-entry__illustration"
-        src={bookStack}
+        src="/pictures/book-stack.jpg"
         alt="An illustrated stack of colorful books"
         width={554}
         height={554}

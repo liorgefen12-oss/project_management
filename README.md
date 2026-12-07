@@ -55,6 +55,9 @@ Select a configuration in **Run and Debug**, then press **F5**:
 Both run locally, open http://bookstack.local, and use the same database.
 They use the same ports, so only one runs at a time: starting one first stops the other
 (tasks **docker: stop app containers** and **dev: stop servers** in `.vscode/tasks.json`).
+Ending the Docker debug session runs **docker: stop caddy** to free ports 80 and 443.
+Starting dev mode also stops Caddy, the Docker backend, and the Docker frontend;
+the database container is left running.
 
 Both Dockerfiles use two stages, so the final images contain only what is needed
 to run:

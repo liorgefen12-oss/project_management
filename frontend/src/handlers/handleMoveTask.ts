@@ -1,4 +1,4 @@
-import { errorMessage } from "../apiErrorClass";
+import { errorMessage } from "../ErrorClasses";
 import { useMoveTask } from "../API/hooks/index";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import { useBoardMessageStore } from "../store/useBoardMessageStore";

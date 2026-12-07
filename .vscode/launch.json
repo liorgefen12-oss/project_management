@@ -17,7 +17,8 @@
       "request": "launch",
       "name": "Launch full app in Docker (production build)",
       "url": "http://bookstack.local",
-      "preLaunchTask": "docker: all"
+      "preLaunchTask": "docker: all",
+      "postDebugTask": "docker: stop caddy"
     }
   ]
 }

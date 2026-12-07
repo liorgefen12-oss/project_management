@@ -1,4 +1,4 @@
-import { errorMessage } from "../apiErrorClass";
+import { errorMessage } from "../ErrorClasses";
 import { useEditProject } from "../API/hooks/index";
 import type { EditProjectInput, Project } from "../API/types";
 import { getProjectGoals } from "../handlers/handleSetProjectGoals";

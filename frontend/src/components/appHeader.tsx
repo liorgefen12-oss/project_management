@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import UserInfo from "./userInfo";
-import bookStack from "../pictures/icon-no-background.png";
 import "../styles/ProjectHeader.css";
 
 type AppHeaderProps = {
@@ -15,7 +14,7 @@ export default function AppHeader({ children }: AppHeaderProps) {
         Library Projects Management
         <img
           className="project-header__icon"
-          src={bookStack}
+          src="/pictures/icon-no-background.png"
           alt=""
           width={48}
           height={48}
