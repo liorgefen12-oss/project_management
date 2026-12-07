@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useProjects } from "../API/hooks/index";
-import UserLoggedIn from "../pages/userLoggedIn";
+import UserLoggedInPage from "../pages/userLoggedInPage";
 import {
   useOpenProject,
   useProjectId,
@@ -31,5 +31,5 @@ export default function UserLoggedInContainer() {
   // In-flight writes keep their locks until they settle, even after leaving the page.
   useEffect(() => () => useGlobalStore.getState().setError(undefined), []);
 
-  return <UserLoggedIn projectId={projectMissing ? null : projectId} />;
+  return <UserLoggedInPage projectId={projectMissing ? null : projectId} />;
 }

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { CreateProjectInput, Project } from "../../types";
 import { useState } from "react";
-import { errorMessage } from "../../../ErrorClasses";
+import { errorMessage } from "../../ErrorClasses";
 
 export function useCreateProject() {
   const qc = useQueryClient();
@@ -19,7 +19,6 @@ export function useCreateProject() {
     onSuccess: (project) => {
       qc.setQueryData(queryKeys.projects.detail(project.project_id), project);
       qc.invalidateQueries({ queryKey: queryKeys.projects.list() });
-      //invalidate all projects' cache (automatically refetched)
     },
   });
   return {

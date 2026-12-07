@@ -1,16 +1,16 @@
-import { errorMessage } from "../ErrorClasses";
+import { errorMessage } from "../API/ErrorClasses";
 import { useProjects } from "../API/hooks/index";
 import { AppHeader, ErrorMessage } from "../components/index.js";
 import { useGlobalStore } from "../store/useGlobalStore";
 import ProjectBoard from "./projectBoard";
 import SignIntoProject from "./signIntoProject";
 
-type UserLoggedInProps = {
+type UserLoggedInPageProps = {
   // The open project, already checked by the container (null if none or it doesn't exist)
   projectId: string | null;
 };
 
-export default function UserLoggedIn({ projectId }: UserLoggedInProps) {
+export default function UserLoggedInPage({ projectId }: UserLoggedInPageProps) {
   const projects = useProjects();
   const error = useGlobalStore((state) => state.error);
 

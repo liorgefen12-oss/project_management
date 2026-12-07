@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from "react";
-import { errorMessage } from "../ErrorClasses";
+import { errorMessage } from "../API/ErrorClasses";
 import {
   useCreateTask,
   useEditTask,
@@ -14,7 +14,7 @@ import {
   textError,
 } from "../handlers/validateFormFields";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
-import type { ValidationError } from "../ErrorClasses";
+import type { ValidationError } from "../API/ErrorClasses";
 import { useGlobalStore } from "../store/useGlobalStore";
 import Popup from "./popup";
 import "../styles/input.css";

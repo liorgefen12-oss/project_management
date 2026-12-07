@@ -1,4 +1,4 @@
-import { ValidationError } from "../ErrorClasses";
+import { ValidationError } from "../API/ErrorClasses";
 
 export const MAX_INTEGER = 2_147_483_647;
 

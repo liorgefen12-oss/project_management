@@ -1,5 +1,5 @@
 import { MAX_INTEGER } from "../handlers/validateFormFields";
-import type { ValidationError } from "../ErrorClasses";
+import type { ValidationError } from "../API/ErrorClasses";
 
 type ProjectGoalsFieldsProps = {
   // Kept as strings so the fields can be left empty (= no goals)

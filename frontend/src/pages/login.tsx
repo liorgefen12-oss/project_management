@@ -3,7 +3,7 @@ import { useLogin } from "../API/hooks/index";
 import { AppHeader } from "../components";
 import { handleLogin } from "../handlers/index";
 import { validOutlookEmail } from "../handlers/validateFormFields";
-import { ValidationError } from "../ErrorClasses";
+import { ValidationError } from "../API/ErrorClasses";
 import "../styles/input.css";
 import "../styles/login.css";
 
@@ -84,9 +84,7 @@ export default function Login() {
         </section>
         {(validationError || login.errorText) && (
           <p role="alert" className="alert login-error">
-            {validationError
-              ? validationError.message
-              : login.errorText}
+            {validationError ? validationError.message : login.errorText}
           </p>
         )}
       </main>

@@ -1,8 +1,8 @@
 import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
-import type { MoveTaskResponse } from "../../types";
-import { errorMessage } from "../../../ErrorClasses";
+import type { MoveTaskResponse, Task } from "../../types";
+import { errorMessage } from "../../ErrorClasses";
 import { useBoardMessageStore } from "../../../store/useBoardMessageStore";
 
 export function useMoveTask(projectId: string) {
@@ -14,15 +14,23 @@ export function useMoveTask(projectId: string) {
         body: JSON.stringify({ position }),
       }),
     onError: (error) => {
-      useBoardMessageStore.getState().showMessage(
-        "Order unavailable",
-        errorMessage(error),
-      );
+      useBoardMessageStore
+        .getState()
+        .showMessage("Order unavailable", errorMessage(error));
     },
     onSuccess: ({ tasks }) => {
       //save in cache
       client.setQueryData(queryKeys.projects.tasks(projectId), tasks);
-      client.invalidateQueries({ queryKey: queryKeys.tasks.all });
+      tasks.forEach(({ task_id, position }) => {
+        const queryKey = queryKeys.tasks.detail(task_id);
+        const cachedTask = client.getQueryData<Task>(queryKey);
+        if (cachedTask && cachedTask.position !== position) {
+          client.setQueryData(queryKey, { ...cachedTask, position });
+        }
+      });
+      client.invalidateQueries({
+        queryKey: queryKeys.auditLogs.byProjectId(projectId),
+      });
     },
   });
 }

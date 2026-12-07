@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiMutation } from "../../apiCalls";
 import { queryKeys } from "../../queryKeys";
 import type { ProjectCompletion } from "../../types";
-import { errorMessage } from "../../../ErrorClasses";
+import { errorMessage } from "../../ErrorClasses";
 import { useBoardMessageStore } from "../../../store/useBoardMessageStore";
 
 export function useCompleteProject(projectId: string) {
@@ -15,15 +15,19 @@ export function useCompleteProject(projectId: string) {
         { method: "POST" },
       ),
     onError: (error) => {
-      useBoardMessageStore.getState().showMessage(
-        "Project cannot be completed",
-        errorMessage(error),
-      );
+      useBoardMessageStore
+        .getState()
+        .showMessage("Project cannot be completed", errorMessage(error));
     },
-    onSuccess: () => {
+    onSuccess: (completion) => {
       client.invalidateQueries({
         queryKey: queryKeys.projects.detail(projectId),
+        exact: true,
       });
+      client.setQueryData(
+        queryKeys.projects.completion(projectId),
+        completion,
+      );
       client.invalidateQueries({
         queryKey: queryKeys.auditLogs.byProjectId(projectId),
       });

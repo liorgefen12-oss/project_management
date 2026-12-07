@@ -2,7 +2,7 @@ import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { ExecutedTaskProject } from "../../types";
-import { errorMessage } from "../../../ErrorClasses";
+import { errorMessage } from "../../ErrorClasses";
 import { useBoardMessageStore } from "../../../store/useBoardMessageStore";
 
 export function useExecuteTask(projectId: string) {
@@ -13,19 +13,34 @@ export function useExecuteTask(projectId: string) {
         method: "POST",
       }),
     onError: (error) => {
-      useBoardMessageStore.getState().showMessage(
-        "Task unavailable, could not be executed",
-        errorMessage(error),
-      );
+      useBoardMessageStore
+        .getState()
+        .showMessage(
+          "Task unavailable, could not be executed",
+          errorMessage(error),
+        );
     },
-    onSettled: () => {
-      // update all related cache
+    onSettled: (_data, _error, taskId) => {
       client.invalidateQueries({
         queryKey: queryKeys.projects.detail(projectId),
+        exact: true,
       });
-      client.invalidateQueries({ queryKey: queryKeys.projects.list() });
-      client.invalidateQueries({ queryKey: queryKeys.tasks.all });
-      client.invalidateQueries({ queryKey: queryKeys.auditLogs.all });
+      client.invalidateQueries({
+        queryKey: queryKeys.projects.tasks(projectId),
+      });
+      client.invalidateQueries({
+        queryKey: queryKeys.projects.completion(projectId),
+      });
+      client.invalidateQueries({
+        queryKey: queryKeys.projects.properties(projectId),
+      });
+      client.invalidateQueries({
+        queryKey: queryKeys.tasks.detail(taskId),
+        exact: true,
+      });
+      client.invalidateQueries({
+        queryKey: queryKeys.auditLogs.byProjectId(projectId),
+      });
     },
   });
 }

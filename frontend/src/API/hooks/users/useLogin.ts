@@ -4,7 +4,7 @@ import { queryKeys } from "../../queryKeys";
 import type { LoginInput, User } from "../../types";
 import { useGlobalStore } from "../../../store/useGlobalStore";
 import { useState } from "react";
-import { errorMessage } from "../../../ErrorClasses";
+import { errorMessage } from "../../ErrorClasses";
 
 export function useLogin() {
   const client = useQueryClient();

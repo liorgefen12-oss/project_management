@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from "./API/types";
+import type { ApiErrorBody } from "./types";
 
 export class ValidationError extends Error {
   constructor(message: string) {

@@ -1,10 +1,10 @@
-bookstack.local {
-  tls internal
+bookstack.local {   # handles requests for this hostname
+  tls internal # make the certificate with Caddy's own local authority (public ones don't exist for .local names)
 
-  handle_path /api/* {
-    reverse_proxy backend:3000
+  handle_path /api/* { # for files starting with /api
+    reverse_proxy backend:3000 #remove /api and forward to "backend" container, port 3000
   }
-  handle {
-    reverse_proxy frontend:80
+  handle { # for other files
+    reverse_proxy frontend:80 # forward to "frontend" container, port 80
   }
 }

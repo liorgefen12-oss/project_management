@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { CreateTaskInput, Task } from "../../types";
 import { useState } from "react";
-import { errorMessage } from "../../../ErrorClasses";
+import { errorMessage } from "../../ErrorClasses";
 
 export function useCreateTask() {
   const client = useQueryClient();
@@ -21,9 +21,17 @@ export function useCreateTask() {
       //saved in cache as ["tasks", task.task_id]
 
       client.invalidateQueries({
-        queryKey: queryKeys.projects.detail(task.project),
+        queryKey: queryKeys.projects.tasks(task.project),
       });
-      client.invalidateQueries({ queryKey: queryKeys.auditLogs.all });
+      client.invalidateQueries({
+        queryKey: queryKeys.projects.properties(task.project),
+      });
+      client.invalidateQueries({
+        queryKey: queryKeys.projects.completion(task.project),
+      });
+      client.invalidateQueries({
+        queryKey: queryKeys.auditLogs.byProjectId(task.project),
+      });
     },
   });
   return {

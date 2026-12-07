@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { errorMessage } from "../ErrorClasses";
+import { errorMessage } from "../API/ErrorClasses";
 import {
   useProject,
   useProjectProperties,

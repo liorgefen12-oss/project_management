@@ -5,7 +5,7 @@ import {
   ApiError,
   ConnectionError,
   InvalidResponseError,
-} from "../ErrorClasses";
+} from "./ErrorClasses";
 
 function isCancellation(error: unknown, signal?: AbortSignal | null): boolean {
   return (

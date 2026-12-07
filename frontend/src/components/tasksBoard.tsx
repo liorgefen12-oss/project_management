@@ -21,19 +21,19 @@ export default function TasksBoard() {
   // A completed project's board can't be changed
   const readOnly = useProject(projectId).data?.completed ?? false;
   const { moveTask: onMove, isMoving: moving } = useMoveTaskHandler();
-  const [filter, setFilter] = useState<TaskFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<TaskFilter>("all");
   const [creating, setCreating] = useState(false);
   const [draggedId, setDraggedId] = useState<string>();
   const [dropPosition, setDropPosition] = useState<number>();
   // Positions are only contiguous on the unfiltered board
-  const canReorder = filter === "all" && !moving && !readOnly && !busy;
+  const canReorder = statusFilter === "all" && !moving && !readOnly && !busy;
 
   // Tasks shown on the board, depending on the filter
-  const tasks = allTasks.filter(
+  const visibleTasks = allTasks.filter(
     (task) =>
-      filter === "all" ||
-      (filter === "executed" && task.executed) ||
-      (filter === "open" && !task.executed),
+      statusFilter === "all" ||
+      (statusFilter === "executed" && task.executed) ||
+      (statusFilter === "open" && !task.executed),
   );
 
   function endDrag() {
@@ -42,7 +42,7 @@ export default function TasksBoard() {
   }
 
   function drop(position: number) {
-    const dragged = tasks.find((task) => task.task_id === draggedId);
+    const dragged = visibleTasks.find((task) => task.task_id === draggedId);
     endDrag();
     if (canReorder && dragged && dragged.position !== position)
       onMove(dragged.task_id, position);
@@ -62,9 +62,9 @@ export default function TasksBoard() {
             <button
               key={f.value}
               type="button"
-              className={`tasks-board__filter${filter === f.value ? " tasks-board__filter--active" : ""}`}
-              aria-pressed={filter === f.value}
-              onClick={() => setFilter(f.value)}
+              className={`tasks-board__filter${statusFilter === f.value ? " tasks-board__filter--active" : ""}`}
+              aria-pressed={statusFilter === f.value}
+              onClick={() => setStatusFilter(f.value)}
             >
               {f.label}
             </button>
@@ -80,16 +80,16 @@ export default function TasksBoard() {
           </button>
         )}
       </div>
-      {canReorder && tasks.length > 1 && (
+      {canReorder && visibleTasks.length > 1 && (
         <p className="tasks-board__hint muted">
           Drag a card onto another position to reorder.
         </p>
       )}
-      {tasks.length === 0 ? (
+      {visibleTasks.length === 0 ? (
         <p className="muted">No tasks to show.</p>
       ) : (
         <div className="tasks-board__grid">
-          {tasks.map((task) => (
+          {visibleTasks.map((task) => (
             //show each task
             <div
               key={task.task_id}

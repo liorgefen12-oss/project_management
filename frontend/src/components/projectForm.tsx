@@ -8,7 +8,7 @@ import {
   optionalIntegerError,
   textError,
 } from "../handlers/validateFormFields";
-import type { ValidationError } from "../ErrorClasses";
+import type { ValidationError } from "../API/ErrorClasses";
 import Popup from "./popup";
 import ProjectGoalsFields from "./projectGoalsFields";
 import "../styles/input.css";

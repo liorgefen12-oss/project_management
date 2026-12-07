@@ -4,7 +4,7 @@ import {
   useProjectTasksById,
   useTaskDescription,
 } from "../API/hooks/index";
-import { errorMessage } from "../ErrorClasses";
+import { errorMessage } from "../API/ErrorClasses";
 import type { BoardTask } from "../API/types";
 import { useExecuteTaskHandler } from "../handlers/index";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";

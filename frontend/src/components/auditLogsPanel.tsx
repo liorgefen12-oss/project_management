@@ -1,4 +1,4 @@
-import { errorMessage } from "../ErrorClasses";
+import { errorMessage } from "../API/ErrorClasses";
 import { useProjectAuditLogs, useProjectTasksById } from "../API/hooks/index";
 import type { BoardTask } from "../API/types";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
