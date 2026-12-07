@@ -1,4 +1,4 @@
-import { useLogoutHandler } from "../handlers/allHandlers";
+import { useLogoutHandler } from "../handlers/index";
 import { useGlobalStore } from "../store/useGlobalStore";
 import { useSessionStore } from "../store/useSessionStore";
 import "../styles/UserBar.css";

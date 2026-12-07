@@ -48,6 +48,15 @@ export interface ProjectCompletion {
   can_complete: boolean;
 }
 
+export interface ProjectProperties {
+  project_id: string;
+  remaining_budget: number;
+  spent: number;
+  steps: number;
+  executed_count: number;
+  task_count: number;
+}
+
 // POST /tasks/:id/execute returns only the updated money fields
 export type ExecutedTaskProject = Pick<
   Project,

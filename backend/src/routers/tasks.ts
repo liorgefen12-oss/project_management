@@ -15,7 +15,7 @@ import {
   idRequestSchema,
   moveTaskRequestSchema,
   updateTaskRequestSchema,
-} from "../schemas/schemas.js";
+} from "../schemas/index.js";
 
 export const tasksRouter = new Router({ prefix: "/tasks" });
 

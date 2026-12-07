@@ -123,16 +123,13 @@ function mapDatabaseError(error: unknown): unknown {
 
   if (error.code === String(NUMERIC_OVERFLOW)) {
     return new BadRequestError("outOfRange");
-  }
-  if (error.code === String(UNIQUE_CONSTRAINT)) {
+  } else if (error.code === String(UNIQUE_CONSTRAINT)) {
     if (error.constraint === PROJECT_NAME_UNIQUE_CONSTRAINT) {
       return new ConflictError("projectAlreadyExists");
-    }
-    if (error.constraint === TASK_POSITION_UNIQUE_CONSTRAINT) {
+    } else if (error.constraint === TASK_POSITION_UNIQUE_CONSTRAINT) {
       return new ConflictError("taskPositionTaken");
     }
-  }
-  if (
+  } else if (
     error.code === String(FOREIGN_KEY_VIOLATION) &&
     (error.constraint === "tasks_project_fkey" ||
       error.constraint === "task_predecessors_task_id_fkey" ||

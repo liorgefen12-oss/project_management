@@ -4,7 +4,7 @@ import { setCtxBody } from "../../functions/setCtxProperties.js";
 import { getTaskById } from "../../database/queries/index.js";
 import { canExecuteTask } from "../../functions/businessRules/taskExecutionRules.js";
 import { Entity, NotFoundError } from "../../errorClasses.js";
-import type { idParamSchema } from "../../schemas/schemas.js";
+import type { idParamSchema } from "../../schemas/index.js";
 
 export async function getTaskExecutability(ctx: Context) {
   const { params } = ctx.state.validated as {

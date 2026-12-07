@@ -6,6 +6,7 @@ import {
   getProject,
   getProjectByItsName,
   getProjectNameByItsId,
+  getProjectProperties,
 } from "../controllers/projects/getProject.js";
 import { getProjectCompletion } from "../controllers/projects/getProjectCompletion.js";
 import { completeProject } from "../controllers/projects/completeProject.js";
@@ -23,7 +24,7 @@ import {
   projectNameRequestSchema,
   updateProjectRequestSchema,
   projectTasksRequestSchema,
-} from "../schemas/schemas.js";
+} from "../schemas/index.js";
 
 export const projectsRouter = new Router({ prefix: "/projects" });
 
@@ -47,6 +48,12 @@ projectsRouter.get(
   "/:id/name",
   validate(idRequestSchema),
   getProjectNameByItsId,
+);
+
+projectsRouter.get(
+  "/:id/properties",
+  validate(idRequestSchema),
+  getProjectProperties,
 );
 
 projectsRouter.post(

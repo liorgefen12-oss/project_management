@@ -11,7 +11,7 @@ export const requireAuthentication: Middleware = async (ctx, next) => {
     ctx.state.userId = ctx.jwt.verifyToken(token);
     //check the token and save the user id if verified
   } catch {
-    throw new NotAuthenticatedError("invalid token");
+    throw new NotAuthenticatedError("invalidToken");
   }
   await next();
 };

@@ -6,7 +6,7 @@ import {
   getTaskAllPredecessors,
 } from "../../database/queries/index.js";
 import { Entity, NotFoundError } from "../../errorClasses.js";
-import type { idParamSchema } from "../../schemas/schemas.js";
+import type { idParamSchema } from "../../schemas/index.js";
 
 export async function getTaskPredecessors(ctx: Context) {
   const { params } = ctx.state.validated as {

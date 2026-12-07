@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useProject, useProjectTasks } from "../API/hooks/allHooks";
-import { useMoveTaskHandler } from "../handlers/allHandlers";
+import { useProject, useProjectTasks } from "../API/hooks/index";
+import { useMoveTaskHandler } from "../handlers/index";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import TaskCard from "./taskCard";
 import { CreateTaskForm } from "./taskForm";

@@ -5,7 +5,7 @@ import {
   useLocation,
   useNavigationType,
 } from "react-router";
-import { useProjectNameById } from "../API/hooks/allHooks";
+import { useProjectNameById } from "../API/hooks/index";
 
 import { projectPath, slugify } from "./slugify";
 

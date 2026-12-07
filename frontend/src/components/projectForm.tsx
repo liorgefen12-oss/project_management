@@ -1,6 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import type { ProjectGoals } from "../API/types";
 import { goalsFromInputs } from "../handlers/handleSetProjectGoals";
+import {
+  constraintError,
+  integerError,
+  MAX_INTEGER,
+  optionalIntegerError,
+  textError,
+} from "../handlers/validateFormFields";
+import type { ValidationError } from "../ErrorClasses";
 import Popup from "./popup";
 import ProjectGoalsFields from "./projectGoalsFields";
 import "../styles/input.css";
@@ -14,7 +22,7 @@ export type ProjectFormValues = {
 };
 
 type ProjectFormProps = {
-  initial: ProjectFormValues;
+  initial: Omit<ProjectFormValues, "budget"> & { budget: number | null };
   pending: boolean;
   disabled?: boolean;
   error: string | null;
@@ -26,19 +34,37 @@ export default function ProjectForm(props: ProjectFormProps) {
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
   const [budget, setBudget] = useState(initial.budget);
+  const [submitted, setSubmitted] = useState(false);
+  const [nativeError, setNativeError] = useState<ValidationError | null>(null);
   const [costGoal, setCostGoal] = useState(
     initial.goals.cost == null ? "" : String(initial.goals.cost),
   );
   const [stepsGoal, setStepsGoal] = useState(
     initial.goals.steps == null ? "" : String(initial.goals.steps),
   );
-  const nameTooLong = name.trim().length > 50;
-  const descriptionTooLong = description.length > 250;
-  const cannotSubmit = pending || disabled || nameTooLong || descriptionTooLong;
+  const nameError = textError(name, "Project name", 50);
+  const descriptionError = textError(description, "Project description", 250);
+  const budgetError = integerError(budget, "Budget", 0);
+  const costGoalError = optionalIntegerError(costGoal, "Cost goal");
+  const stepsGoalError = optionalIntegerError(stepsGoal, "Steps goal");
+  const cannotSubmit = pending || disabled;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (cannotSubmit) return;
+    setSubmitted(true);
+    if (
+      nameError ||
+      descriptionError ||
+      budgetError ||
+      costGoalError ||
+      stepsGoalError ||
+      budget === null
+    )
+      return;
+    const invalid = constraintError(event.currentTarget);
+    setNativeError(invalid);
+    if (invalid) return;
     onSubmit({
       name,
       description,
@@ -48,11 +74,7 @@ export default function ProjectForm(props: ProjectFormProps) {
   }
 
   const submitButton = (
-    <button
-      type="submit"
-      className="btn btn--block"
-      disabled={cannotSubmit}
-    >
+    <button type="submit" className="btn btn--block" disabled={cannotSubmit}>
       {props.mode === "create"
         ? pending
           ? "Creating…"
@@ -64,7 +86,12 @@ export default function ProjectForm(props: ProjectFormProps) {
   );
 
   const form = (
-    <form className="project-form" noValidate onSubmit={handleSubmit}>
+    <form
+      className="project-form"
+      noValidate
+      onSubmit={handleSubmit}
+      onInput={() => setNativeError(null)}
+    >
       <label className="field">
         <span className="field__label">Name (required)</span>
         <input
@@ -73,10 +100,11 @@ export default function ProjectForm(props: ProjectFormProps) {
           placeholder="e.g. A community reading corner"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          aria-invalid={submitted && !!nameError}
         />
-        {nameTooLong && (
+        {submitted && nameError && (
           <span role="alert" className="alert">
-            Project names must be 50 characters or fewer.
+            {nameError.message}
           </span>
         )}
       </label>
@@ -89,10 +117,11 @@ export default function ProjectForm(props: ProjectFormProps) {
           placeholder="What would you like this project to achieve?"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          aria-invalid={submitted && !!descriptionError}
         />
-        {descriptionTooLong && (
+        {submitted && descriptionError && (
           <span role="alert" className="alert">
-            Project descriptions must be 250 characters or fewer.
+            {descriptionError.message}
           </span>
         )}
       </label>
@@ -102,6 +131,8 @@ export default function ProjectForm(props: ProjectFormProps) {
           stepsGoal={stepsGoal}
           onCostGoalChange={setCostGoal}
           onStepsGoalChange={setStepsGoal}
+          costError={submitted ? costGoalError : null}
+          stepsError={submitted ? stepsGoalError : null}
         />
       </div>
       <label className="field">
@@ -112,15 +143,33 @@ export default function ProjectForm(props: ProjectFormProps) {
           className="field__input"
           type="number"
           min={0}
+          max={MAX_INTEGER}
           step={1}
           required
-          value={budget}
-          onChange={(e) => setBudget(e.target.valueAsNumber)}
+          value={budget ?? ""}
+          aria-invalid={submitted && !!budgetError}
+          onChange={(e) =>
+            setBudget(
+              Number.isNaN(e.target.valueAsNumber)
+                ? null
+                : e.target.valueAsNumber,
+            )
+          }
         />
+        {submitted && budgetError && (
+          <span role="alert" className="alert">
+            {budgetError.message}
+          </span>
+        )}
       </label>
       {error && (
         <p role="alert" className="alert">
           {error}
+        </p>
+      )}
+      {nativeError && (
+        <p role="alert" className="alert">
+          {nativeError.message}
         </p>
       )}
       {submitButton}

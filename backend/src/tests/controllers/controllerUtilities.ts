@@ -22,7 +22,7 @@ import {
   insertProject,
   updateProject,
   refreshGoals,
-} from "../../database/queries/projects.js";
+} from "../../database/queries/projects/index.js";
 import {
   getTaskByIdForUpdate,
   getTaskById,
@@ -35,7 +35,7 @@ import {
   updateTask,
   getProjectBoardTasks,
   getProjectTaskPredecessors,
-} from "../../database/queries/tasks.js";
+} from "../../database/queries/tasks/index.js";
 import { projectsRouter } from "../../routers/projects.js";
 import { tasksRouter } from "../../routers/tasks.js";
 import { errorHandler } from "../../middlewares/errorHandler.js";

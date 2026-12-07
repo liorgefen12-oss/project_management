@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { getTaskDescriptionByTaskId } from "../../database/queries/index.js";
 import { Entity, NotFoundError } from "../../errorClasses.js";
 import { setCtxBody } from "../../functions/setCtxProperties.js";
-import type { idRequestSchema } from "../../schemas/schemas.js";
+import type { idRequestSchema } from "../../schemas/index.js";
 
 export async function getTaskDescription(ctx: Context) {
   const { params } = ctx.state.validated as z.infer<typeof idRequestSchema>;

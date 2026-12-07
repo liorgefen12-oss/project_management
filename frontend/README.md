@@ -30,9 +30,11 @@ To run the frontend in Docker instead, use `docker compose --env-file frontend/.
 ## Features
 
 - Log in and log out
+- Validate login, project and task inputs before submission; the backend also validates requests
 - Choose a project, or switch between projects
 - Project welcome page with a book-stack illustration and creation form
 - Create and edit projects, including budget and goals
+- The backend supplies project properties, including spent and steps from executed tasks and the current remaining budget.
 - See whether a completed project met both its cost and steps goals
 - Create, edit, reorder and execute tasks
 - Popups that explain why a task can't be executed
@@ -75,9 +77,9 @@ src/
                   projectBoardContainer   the open project's board: project, tasks, execute/move/complete → ProjectBoard page
   pages/        app screens (login, project selection, board); props only, except login
   components/   reusable UI parts; small forms/panels may call their own hook
-  API/          API calls; hooks/ holds the React Query hooks (barrel: allHooks.ts)
+  API/          API calls; hooks/ holds the React Query hooks (barrel: index.ts)
   store/        Zustand global state
-  handlers/     event-handler logic called by the containers (barrel: allHandlers.ts)
+  handlers/     event-handler logic called by the containers (barrel: index.ts)
   path_navigation/  useProjectUrl (open project ↔ page url) and slugify (project name → url-safe text)
   styles/       CSS files
   pictures/     images

@@ -10,7 +10,7 @@ import {
 } from "../../database/queries/index.js";
 import { ConflictError, Entity, NotFoundError } from "../../errorClasses.js";
 import { setCtxBody } from "../../functions/setCtxProperties.js";
-import type { idRequestSchema } from "../../schemas/schemas.js";
+import type { idRequestSchema } from "../../schemas/index.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 
 export async function completeProject(ctx: Context) {

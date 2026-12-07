@@ -1,4 +1,4 @@
-import { useSignOutOfProjectHandler } from "../handlers/allHandlers";
+import { useSignOutOfProjectHandler } from "../handlers/index";
 import { useSessionStore } from "../store/useSessionStore";
 
 export default function BackToProjectsButton() {

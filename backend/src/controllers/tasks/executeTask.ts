@@ -11,7 +11,7 @@ import {
   getProjectByIdForUpdate,
 } from "../../database/queries/index.js";
 import { canExecuteTask } from "../../functions/businessRules/taskExecutionRules.js";
-import type { idParamSchema } from "../../schemas/schemas.js";
+import type { idParamSchema } from "../../schemas/index.js";
 import { refreshGoals } from "../../database/queries/projects/refreshProjectGoalsMet.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 

@@ -2,9 +2,9 @@ import { useState } from "react";
 import {
   useProject,
   useProjectCompletion,
-  useProjectTasks,
-} from "../API/hooks/allHooks";
-import { useCompleteProjectHandler } from "../handlers/allHandlers";
+  useProjectProperties,
+} from "../API/hooks/index";
+import { useCompleteProjectHandler } from "../handlers/index";
 import { getProjectGoals } from "../handlers/handleSetProjectGoals";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import ProjectEditDialog from "./projectEditDialog";
@@ -12,7 +12,7 @@ import ProjectEditDialog from "./projectEditDialog";
 export default function ProjectDescription() {
   const projectId = useRequiredProjectId();
   const project = useProject(projectId).data;
-  const tasks = useProjectTasks(projectId).data;
+  const properties = useProjectProperties(projectId).data;
   const completionQuery = useProjectCompletion(projectId);
   const completion = completionQuery.data;
   const completionLoading = completionQuery.isPending;
@@ -20,21 +20,7 @@ export default function ProjectDescription() {
     useCompleteProjectHandler();
   const [editing, setEditing] = useState(false);
 
-  // The board shows this section only once the project and its tasks have loaded
-  if (!project || !tasks) return null;
-
-  // Totals of the executed tasks
-  let steps = 0;
-  let spent = 0;
-  let executedCount = 0;
-  for (const task of tasks) {
-    if (task.executed) {
-      executedCount += 1;
-      steps += task.steps;
-      spent += task.cost;
-    }
-  }
-  const taskCount = tasks.length;
+  if (!project || !properties) return null;
 
   const completed = completion?.completed ?? project.completed;
   const goals = getProjectGoals(project.goals);
@@ -106,11 +92,11 @@ export default function ProjectDescription() {
       <dl className="project-summary__stats">
         <div className="project-summary__stat">
           <dt>Spent</dt>
-          <dd>{spent} $</dd>
+          <dd>{properties.spent} $</dd>
         </div>
         <div className="project-summary__stat">
           <dt>Budget (remaining)</dt>
-          <dd>{project.budget} $</dd>
+          <dd>{properties.remaining_budget} $</dd>
         </div>
 
         <div className="project-summary__stat">
@@ -119,12 +105,12 @@ export default function ProjectDescription() {
         </div>
         <div className="project-summary__stat">
           <dt>Steps</dt>
-          <dd> {steps} 🚶︎</dd>
+          <dd> {properties.steps} 🚶︎</dd>
         </div>
         <div className="project-summary__stat">
           <dt>Executed</dt>
           <dd>
-            {executedCount}/{taskCount} ⚒
+            {properties.executed_count}/{properties.task_count} ⚒
           </dd>
         </div>
       </dl>

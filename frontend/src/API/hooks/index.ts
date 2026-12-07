@@ -5,7 +5,11 @@ export { useProjectAuditLogs } from "./audit_logs/useProjectAuditLogs";
 export { useCompleteProject } from "./projects/useCompleteProject";
 export { useCreateProject } from "./projects/useCreateProject";
 export { useEditProject } from "./projects/useEditProject";
-export { useProject, useProjectNameById } from "./projects/useProject";
+export {
+  useProject,
+  useProjectNameById,
+  useProjectProperties,
+} from "./projects/useProject";
 export { useProjectCompletion } from "./projects/useProjectCompletion";
 export { useProjects } from "./projects/useProjects";
 export {

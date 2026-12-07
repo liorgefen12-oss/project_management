@@ -4,7 +4,7 @@ import {
   areTaskPredecessorsExecuted,
   getTaskById,
   getProjectBoardTasks,
-} from "../../database/queries/tasks.js";
+} from "../../database/queries/tasks/index.js";
 import {
   getDirectPredecessors,
   useQueryDatabase,

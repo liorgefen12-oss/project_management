@@ -1,13 +1,20 @@
-import { useState, type FormEvent } from "react";
-import { errorMessage } from "../API/apiErrorClass";
+import { useState, type SubmitEvent } from "react";
+import { errorMessage } from "../ErrorClasses";
 import {
   useCreateTask,
   useEditTask,
   useProjectTasks,
   useTask,
-} from "../API/hooks/allHooks";
+} from "../API/hooks/index";
 import type { BoardTask, EditTaskInput } from "../API/types";
+import {
+  constraintError,
+  integerError,
+  MAX_INTEGER,
+  textError,
+} from "../handlers/validateFormFields";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
+import type { ValidationError } from "../ErrorClasses";
 import Popup from "./popup";
 import "../styles/input.css";
 
@@ -19,17 +26,23 @@ type TaskFields = {
   steps: number;
 };
 
-const emptyFields: TaskFields = {
+type TaskFormFields = Omit<TaskFields, "cost" | "value" | "steps"> & {
+  cost: number | null;
+  value: number | null;
+  steps: number | null;
+};
+
+const emptyFields: TaskFormFields = {
   task_name: "",
   description: "",
-  cost: 0,
-  value: 0,
-  steps: 1,
+  cost: null,
+  value: null,
+  steps: null,
 };
 
 type FieldsFormProps = {
   title: string;
-  initial: TaskFields;
+  initial: TaskFormFields;
   // Tasks that may be chosen as predecessors (they must come earlier on the board)
   candidates: BoardTask[];
   // Pre-selected predecessors (the task's current ones when editing)
@@ -54,16 +67,27 @@ function TaskFieldsForm({
   onClose,
 }: FieldsFormProps) {
   const [fields, setFields] = useState(initial);
-  const taskNameTooLong = fields.task_name.trim().length > 50;
-  const taskDescriptionTooLong = fields.description.length > 250;
-  const hasLengthError = taskNameTooLong || taskDescriptionTooLong;
+  const [submitted, setSubmitted] = useState(false);
+  const [nativeError, setNativeError] = useState<ValidationError | null>(null);
+  const nameError = textError(fields.task_name, "Task name", 50);
+  const descriptionError = textError(
+    fields.description,
+    "Task description",
+    250,
+  );
+  const costError = integerError(fields.cost, "Cost", 0);
+  const valueError = integerError(fields.value, "Value", 0);
+  const stepsError = integerError(fields.steps, "Steps", 1);
   const [changePredecessors, setChangePredecessors] =
     useState(!predecessorsOptional);
   const [predecessorIds, setPredecessorIds] = useState<string[]>(
     initialPredecessorIds,
   );
 
-  function update<K extends keyof TaskFields>(key: K, value: TaskFields[K]) {
+  function update<K extends keyof TaskFormFields>(
+    key: K,
+    value: TaskFormFields[K],
+  ) {
     setFields((current) => ({ ...current, [key]: value }));
   }
 
@@ -75,29 +99,66 @@ function TaskFieldsForm({
     );
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSubmit(fields, changePredecessors ? predecessorIds : undefined);
+    setSubmitted(true);
+    const { cost, value, steps } = fields;
+    if (
+      nameError ||
+      descriptionError ||
+      costError ||
+      valueError ||
+      stepsError ||
+      cost === null ||
+      value === null ||
+      steps === null ||
+      pending
+    )
+      return;
+    const invalid = constraintError(event.currentTarget);
+    setNativeError(invalid);
+    if (invalid) return;
+    onSubmit(
+      { ...fields, cost, value, steps },
+      changePredecessors ? predecessorIds : undefined,
+    );
   }
 
   const numberField = (
     key: "cost" | "value" | "steps",
     label: string,
     min: number,
-  ) => (
-    <label className="field">
-      <span className="field__label">{label}</span>
-      <input
-        className="field__input"
-        type="number"
-        min={min}
-        step={1}
-        required
-        value={fields[key]}
-        onChange={(e) => update(key, e.target.valueAsNumber)}
-      />
-    </label>
-  );
+  ) => {
+    const fieldError = integerError(fields[key], label, min);
+    return (
+      <label className="field">
+        <span className="field__label">{label}</span>
+        <input
+          className="field__input"
+          type="number"
+          min={min}
+          max={MAX_INTEGER}
+          step={1}
+          required
+          value={fields[key] ?? ""}
+          aria-invalid={submitted && !!fieldError}
+          onChange={(e) =>
+            update(
+              key,
+              Number.isNaN(e.target.valueAsNumber)
+                ? null
+                : e.target.valueAsNumber,
+            )
+          }
+        />
+        {submitted && fieldError && (
+          <span role="alert" className="alert">
+            {fieldError.message}
+          </span>
+        )}
+      </label>
+    );
+  };
 
   return (
     <Popup
@@ -116,14 +177,19 @@ function TaskFieldsForm({
             type="submit"
             form="task-form"
             className="btn"
-            disabled={pending || hasLengthError}
+            disabled={pending}
           >
             {pending ? "Saving…" : "Save"}
           </button>
         </>
       }
     >
-      <form id="task-form" noValidate onSubmit={handleSubmit}>
+      <form
+        id="task-form"
+        noValidate
+        onSubmit={handleSubmit}
+        onInput={() => setNativeError(null)}
+      >
         <label className="field">
           <span className="field__label">Name</span>
           <input
@@ -131,10 +197,11 @@ function TaskFieldsForm({
             required
             value={fields.task_name}
             onChange={(e) => update("task_name", e.target.value)}
+            aria-invalid={submitted && !!nameError}
           />
-          {taskNameTooLong && (
+          {submitted && nameError && (
             <span role="alert" className="alert">
-              Task names must be 50 characters or fewer.
+              {nameError.message}
             </span>
           )}
         </label>
@@ -142,12 +209,14 @@ function TaskFieldsForm({
           <span className="field__label">Description</span>
           <textarea
             className="field__input"
+            required
             value={fields.description}
             onChange={(e) => update("description", e.target.value)}
+            aria-invalid={submitted && !!descriptionError}
           />
-          {taskDescriptionTooLong && (
+          {submitted && descriptionError && (
             <span role="alert" className="alert">
-              Task descriptions must be 250 characters or fewer.
+              {descriptionError.message}
             </span>
           )}
         </label>
@@ -191,6 +260,11 @@ function TaskFieldsForm({
         {error && (
           <p role="alert" className="alert">
             {error}
+          </p>
+        )}
+        {nativeError && (
+          <p role="alert" className="alert">
+            {nativeError.message}
           </p>
         )}
       </form>

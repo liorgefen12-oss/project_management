@@ -7,13 +7,13 @@ import {
   getTaskAllPredecessors,
   getTaskById,
   getTaskProjectBudget,
-} from "../database/queries/tasks.js";
+} from "../database/queries/tasks/index.js";
 import {
   canExecuteTask,
   isTaskWithinProjectBudget,
 } from "../functions/businessRules/taskExecutionRules.js";
 
-vi.mock("../database/queries/tasks.js", () => ({
+vi.mock("../database/queries/tasks/index.js", () => ({
   areTaskPredecessorsExecuted: vi.fn(),
   getTaskAllPredecessors: vi.fn(),
   getTaskById: vi.fn(),

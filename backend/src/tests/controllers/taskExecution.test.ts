@@ -2,8 +2,8 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../database/queries/audit_logs.js");
-vi.mock("../../database/queries/projects.js");
-vi.mock("../../database/queries/tasks.js");
+vi.mock("../../database/queries/projects/index.js");
+vi.mock("../../database/queries/tasks/index.js");
 
 import {
   app,

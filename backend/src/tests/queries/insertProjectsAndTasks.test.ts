@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getTaskProject, insertTask } from "../../database/queries/tasks.js";
+import { getTaskProject, insertTask } from "../../database/queries/tasks/index.js";
 import {
   getProjectByIdForUpdate,
   insertProject,
   updateProject,
-} from "../../database/queries/projects.js";
+} from "../../database/queries/projects/index.js";
 import {
   getDirectPredecessors,
   useQueryDatabase,

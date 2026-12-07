@@ -5,7 +5,7 @@ tested with Vitest.
 
 Project and task queries each live in their own function files under
 `src/database/queries/projects/` and `src/database/queries/tasks/`.
-The sibling `projects.ts` and `tasks.ts` files re-export them for callers.
+Each directory has an `index.ts` that re-exports its queries for callers.
 
 Task execution fetches the predecessor graph once and reuses it for the execution
 check and error message. Internal validation includes cyclic or missing
@@ -109,6 +109,7 @@ All endpoints except `/health` and `/users/login` require logging in first.
 - `GET /projects` — List projects.
 - `POST /projects` — Create a project.
 - `GET /projects/:id` — Get a project's details.
+- `GET /projects/:id/properties` — Get `project_id`, `remaining_budget`, `spent`, `steps`, `executed_count`, and `task_count`. Spent and steps include executed tasks only; the remaining budget is the current stored project budget, which is reduced when tasks are executed.
 - `PATCH /projects/:id` — Update a project.
 - `GET /projects/by-name?name=...` — Find a project by name.
 - `GET /projects/:id/completed` — Get the user's completion state and whether every task is executed.

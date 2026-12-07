@@ -1,6 +1,6 @@
 import type { ApiErrorBody } from "./types";
 import { useGlobalStore } from "../store/useGlobalStore";
-import { ApiError } from "./apiErrorClass";
+import { ApiError } from "../ErrorClasses";
 
 export async function apiFetch<T>(
   path: string,

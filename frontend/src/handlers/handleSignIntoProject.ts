@@ -1,7 +1,7 @@
 import {
   useSignInToProject,
   useSignOutOfProject,
-} from "../API/hooks/allHooks";
+} from "../API/hooks/index";
 import { useOpenProject, useProjectId } from "../path_navigation/useProjectUrl";
 import { runSessionAction } from "./runSessionAction";
 

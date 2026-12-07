@@ -18,7 +18,7 @@ import {
 import { logAction } from "../../database/queries/index.js";
 import { messages } from "../../messages.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
-import type { idParamSchema, moveTaskSchema } from "../../schemas/schemas.js";
+import type { idParamSchema, moveTaskSchema } from "../../schemas/index.js";
 
 /** A task must stay after its predecessor, and both must exist on the board. */
 function isPredecessorsOrderValid(

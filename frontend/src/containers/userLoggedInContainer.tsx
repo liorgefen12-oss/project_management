@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useProjects } from "../API/hooks/allHooks";
+import { useProjects } from "../API/hooks/index";
 import UserLoggedIn from "../pages/userLoggedIn";
 import {
   useOpenProject,

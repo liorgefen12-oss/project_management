@@ -4,7 +4,7 @@ import { logAction } from "../../database/queries/audit_logs.js";
 import {
   getProjectByIdForUpdate,
   updateProject,
-} from "../../database/queries/projects.js";
+} from "../../database/queries/projects/index.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 import { setCtxBody } from "../../functions/setCtxProperties.js";
 import {
@@ -17,7 +17,7 @@ import { messages } from "../../messages.js";
 import type {
   idParamSchema,
   updateProjectSchema,
-} from "../../schemas/schemas.js";
+} from "../../schemas/index.js";
 
 function goalsChanged(
   before: { cost: number | null; steps: number | null } | null,

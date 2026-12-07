@@ -41,8 +41,7 @@ export async function logAction(
 export function getLogs(db: Db, type?: AuditLogType) {
   if (type === "user-logins") {
     return getLogsByActionNames(db, ["user log in"]).execute();
-  }
-  if (type === "project-sign-ins-and-outs") {
+  } else if (type === "project-sign-ins-and-outs") {
     return getLogsByActionNames(db, [
       "project sign in",
       "project sign out",

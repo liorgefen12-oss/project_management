@@ -1,5 +1,5 @@
-import { useProjects } from "../API/hooks/allHooks";
-import { useSignIntoProjectHandler } from "../handlers/allHandlers";
+import { useProjects } from "../API/hooks/index";
+import { useSignIntoProjectHandler } from "../handlers/index";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import { useSessionStore } from "../store/useSessionStore";
 import AppHeader from "./appHeader";

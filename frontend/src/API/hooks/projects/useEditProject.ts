@@ -23,6 +23,9 @@ export function useEditProject() {
     },
     onSuccess: ({ project }) => {
       qc.setQueryData(queryKeys.projects.detail(project.project_id), project);
+      qc.invalidateQueries({
+        queryKey: queryKeys.projects.properties(project.project_id),
+      });
       // The name shows up in the project dropdown
       qc.invalidateQueries({ queryKey: queryKeys.projects.list() });
       // Budget and goal changes are written to the audit log as project updates

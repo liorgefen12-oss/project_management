@@ -4,7 +4,7 @@ import { setCtxBody } from "../../functions/setCtxProperties.js";
 import { projectExists } from "../../database/queries/index.js";
 import { getProjectBoardTasks } from "../../database/queries/index.js";
 import { Entity, NotFoundError } from "../../errorClasses.js";
-import type { projectTasksRequestSchema } from "../../schemas/schemas.js";
+import type { projectTasksRequestSchema } from "../../schemas/index.js";
 
 export async function listProjectTasks(ctx: Context) {
   const { params, query } = ctx.state.validated as z.infer<

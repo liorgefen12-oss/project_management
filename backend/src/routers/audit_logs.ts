@@ -11,7 +11,7 @@ import {
   auditLogsRequestSchema,
   idRequestSchema,
   projectNameRequestSchema,
-} from "../schemas/schemas.js";
+} from "../schemas/index.js";
 
 export const auditLogsRouter = new Router({ prefix: "/audit-logs" });
 

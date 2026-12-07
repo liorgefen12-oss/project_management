@@ -17,7 +17,7 @@ import {
 } from "../errorClasses.js";
 import { getAuditActionId, logAction } from "../database/queries/index.js";
 import { getUserById, getUserByEmail } from "../database/queries/index.js";
-import type { loginSchema } from "../schemas/schemas.js";
+import type { loginSchema } from "../schemas/index.js";
 import { set } from "supertest/lib/cookies.js";
 import { messages } from "../messages.js";
 

@@ -13,7 +13,7 @@ import {
   projectsRouter,
   tasksRouter,
   usersRouter,
-} from "./routers/routers.js";
+} from "./routers/index.js";
 
 export interface AppOptions {
   frontendOrigin: string;

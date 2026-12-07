@@ -1,13 +1,13 @@
-import { errorMessage } from "../API/apiErrorClass";
-import { useCreateProject } from "../API/hooks/allHooks";
-import { useSignIntoProjectHandler } from "../handlers/allHandlers";
+import { errorMessage } from "../apiErrorClass";
+import { useCreateProject } from "../API/hooks/index";
+import { useSignIntoProjectHandler } from "../handlers/index";
 import { useSessionStore } from "../store/useSessionStore";
-import ProjectForm, { type ProjectFormValues } from "./projectForm";
+import ProjectForm from "./projectForm";
 
-const emptyProject: ProjectFormValues = {
+const emptyProject = {
   name: "",
   description: "",
-  budget: 0,
+  budget: null,
   goals: { cost: null, steps: null },
 };
 

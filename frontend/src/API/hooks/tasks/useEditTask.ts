@@ -24,6 +24,9 @@ export function useEditTask() {
       client.invalidateQueries({
         queryKey: queryKeys.projects.tasks(task.project), //update all tasks of project
       });
+      client.invalidateQueries({
+        queryKey: queryKeys.projects.properties(task.project),
+      });
     },
   });
 }

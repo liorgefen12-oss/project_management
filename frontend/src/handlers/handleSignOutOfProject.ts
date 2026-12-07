@@ -1,4 +1,4 @@
-import { useSignOutOfProject } from "../API/hooks/allHooks";
+import { useSignOutOfProject } from "../API/hooks/index";
 import { useOpenProject, useProjectId } from "../path_navigation/useProjectUrl";
 import { runSessionAction } from "./runSessionAction";
 

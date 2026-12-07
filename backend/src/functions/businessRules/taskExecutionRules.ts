@@ -12,7 +12,7 @@ import {
   getTaskAllPredecessors,
   getTaskById,
   getTaskProjectBudget,
-} from "../../database/queries/tasks.js";
+} from "../../database/queries/tasks/index.js";
 
 export interface ExecutionCheck {
   executable: boolean;

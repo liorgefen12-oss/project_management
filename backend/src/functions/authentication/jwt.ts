@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { jwtPayloadSchema } from "../../schemas/schemas.js";
+import { jwtPayloadSchema } from "../../schemas/index.js";
 
 const ISSUER = "task-board";
 

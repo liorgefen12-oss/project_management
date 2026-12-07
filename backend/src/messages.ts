@@ -42,6 +42,7 @@ export const messages = {
   401: {
     invalidCredentials: "The email adress or password you entered is incorrect",
     userNotFound: "User not found",
+    invalidToken: "Invalid token",
   },
 
   // Conflicts and business rule violations

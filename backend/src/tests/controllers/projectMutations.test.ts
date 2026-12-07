@@ -1,13 +1,14 @@
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getProjectProperties } from "../../database/queries/projects/index.js";
 
 //mocks for functions and objects
 vi.mock("../../database/queries/audit_logs.js", () => ({
   getAuditActionId: vi.fn(),
   logAction: vi.fn(),
 }));
-vi.mock("../../database/queries/projects.js");
-vi.mock("../../database/queries/tasks.js");
+vi.mock("../../database/queries/projects/index.js");
+vi.mock("../../database/queries/tasks/index.js");
 
 import {
   app,
@@ -23,6 +24,32 @@ import {
 
 describe("controller behavior", () => {
   beforeEach(resetControllerMocks);
+
+  it("returns project properties", async () => {
+    const properties = {
+      project_id: projectId,
+      remaining_budget: 90,
+      spent: 10,
+      steps: 2,
+      executed_count: 1,
+      task_count: 2,
+    };
+    vi.mocked(getProjectProperties).mockResolvedValue(properties);
+    const response = await request(app.callback()).get(
+      `/projects/${projectId}/properties`,
+    );
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(properties);
+    expect(getProjectProperties).toHaveBeenCalledWith(expect.anything(), projectId);
+  });
+
+  it("returns 404 for properties of a missing project", async () => {
+    vi.mocked(getProjectProperties).mockResolvedValue(undefined);
+    const response = await request(app.callback()).get(
+      `/projects/${projectId}/properties`,
+    );
+    expect(response.status).toBe(404);
+  });
 
   it("uses zero as the initial project value", async () => {
     const newProject = {

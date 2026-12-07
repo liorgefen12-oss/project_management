@@ -17,7 +17,7 @@ import {
   getProjectByIdForUpdate,
   projectExists,
   spendBudgetOnTask,
-} from "../database/queries/projects.js";
+} from "../database/queries/projects/index.js";
 import {
   getTaskByIdForUpdate,
   getTaskById,
@@ -31,7 +31,7 @@ import {
   updateTaskPosition,
   getProjectBoardTasks,
   getProjectTaskPredecessors,
-} from "../database/queries/tasks.js";
+} from "../database/queries/tasks/index.js";
 import { projectsRouter } from "../routers/projects.js";
 import { tasksRouter } from "../routers/tasks.js";
 import { errorHandler } from "../middlewares/errorHandler.js";
@@ -67,7 +67,7 @@ vi.mock("../database/queries/audit_logs.js", () => ({
   getAuditActionId: vi.fn(),
   logAction: vi.fn(),
 }));
-vi.mock("../database/queries/projects.js", () => ({
+vi.mock("../database/queries/projects/index.js", () => ({
   areAllProjectTasksExecuted: vi.fn(),
   projectExists: vi.fn(),
   spendBudgetOnTask: vi.fn(),
@@ -78,7 +78,7 @@ vi.mock("../database/queries/projects.js", () => ({
   updateProject: vi.fn(),
   refreshGoals: vi.fn(),
 }));
-vi.mock("../database/queries/tasks.js", () => ({
+vi.mock("../database/queries/tasks/index.js", () => ({
   getTaskByIdForUpdate: vi.fn(),
   getTaskById: vi.fn(),
   getTaskAllPredecessors: vi.fn(),

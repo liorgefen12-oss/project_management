@@ -16,7 +16,7 @@ import {
 import { logAction } from "../../database/queries/index.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 import { messages } from "../../messages.js";
-import type { idParamSchema, updateTaskSchema } from "../../schemas/schemas.js";
+import type { idParamSchema, updateTaskSchema } from "../../schemas/index.js";
 import {
   validatePredecessors,
   validatePredecessorOrder,

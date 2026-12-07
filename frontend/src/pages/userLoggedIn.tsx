@@ -1,5 +1,5 @@
-import { errorMessage } from "../API/apiErrorClass";
-import { useProjects } from "../API/hooks/allHooks";
+import { errorMessage } from "../ErrorClasses";
+import { useProjects } from "../API/hooks/index";
 import { AppHeader, ErrorMessage } from "../components/index.js";
 import { useSessionStore } from "../store/useSessionStore";
 import ProjectBoard from "./projectBoard";

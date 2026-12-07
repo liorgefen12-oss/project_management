@@ -1,5 +1,5 @@
-import { errorMessage } from "../API/apiErrorClass";
-import { useExecuteTask, useProjectTasks } from "../API/hooks/allHooks";
+import { errorMessage } from "../apiErrorClass";
+import { useExecuteTask, useProjectTasks } from "../API/hooks/index";
 import type { BoardTask } from "../API/types";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import { useBoardMessageStore } from "../store/useBoardMessageStore";

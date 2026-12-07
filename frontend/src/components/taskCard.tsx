@@ -3,10 +3,10 @@ import {
   useProject,
   useProjectTasksById,
   useTaskDescription,
-} from "../API/hooks/allHooks";
-import { errorMessage } from "../API/apiErrorClass";
+} from "../API/hooks/index";
+import { errorMessage } from "../apiErrorClass";
 import type { BoardTask } from "../API/types";
-import { useExecuteTaskHandler } from "../handlers/allHandlers";
+import { useExecuteTaskHandler } from "../handlers/index";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import Popup from "./popup";
 import { EditTaskForm } from "./taskForm";

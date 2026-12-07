@@ -13,7 +13,7 @@ import {
 import { setCtxBody } from "../../functions/setCtxProperties.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 import { ConflictError, Entity, NotFoundError } from "../../errorClasses.js";
-import type { createTaskSchema } from "../../schemas/schemas.js";
+import type { createTaskSchema } from "../../schemas/index.js";
 import {
   validatePredecessors,
   validatePredecessorOrder,

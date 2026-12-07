@@ -4,7 +4,7 @@ import {
   useCurrentUser,
   useLogout,
   useSignOutOfProject,
-} from "../API/hooks/allHooks";
+} from "../API/hooks/index";
 import {
   addLoginBase,
   useLogoutOnBackToLogin,
@@ -85,8 +85,11 @@ export default function AuthContainer() {
   if (isPending || backToLogin || loggingOut)
     return <p className="center-page muted">Loading...</p>;
 
-  if (user && onLoginPage) return <Navigate to="/projects" />; // push (not replace), so /login stays below the app as the base page
-  if (!user && !onLoginPage) return <Navigate to="/login" replace />;
+  if (user && onLoginPage) {
+    return <Navigate to="/projects" />; // push (not replace), so /login stays below the app as the base page
+  } else if (!user && !onLoginPage) {
+    return <Navigate to="/login" replace />;
+  }
 
   return <Outlet />; // the page matching the url
 }

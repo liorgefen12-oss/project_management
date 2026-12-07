@@ -1,6 +1,10 @@
 import { useEffect } from "react";
-import { errorMessage } from "../API/apiErrorClass";
-import { useProject, useProjectTasks } from "../API/hooks/allHooks";
+import { errorMessage } from "../ErrorClasses";
+import {
+  useProject,
+  useProjectProperties,
+  useProjectTasks,
+} from "../API/hooks/index";
 import {
   AuditLogsPanel,
   ErrorMessage,
@@ -20,6 +24,7 @@ export default function ProjectBoard() {
   const projectId = useRequiredProjectId();
   const project = useProject(projectId);
   const tasks = useProjectTasks(projectId);
+  const properties = useProjectProperties(projectId);
   const actionError = useSessionStore((state) => state.error);
   const message = useBoardMessageStore((state) => state.message);
   const closeMessage = useBoardMessageStore((state) => state.closeMessage);
@@ -27,7 +32,7 @@ export default function ProjectBoard() {
   // Don't carry an error popup over to another project's board
   useEffect(() => () => useBoardMessageStore.getState().closeMessage(), []);
 
-  const loadError = project.error || tasks.error;
+  const loadError = project.error || tasks.error || properties.error;
 
   let content;
   if (loadError) {
@@ -36,7 +41,7 @@ export default function ProjectBoard() {
         Could not load the board: {errorMessage(loadError)}
       </p>
     );
-  } else if (!project.data || !tasks.data) {
+  } else if (!project.data || !tasks.data || !properties.data) {
     content = <p className="muted">Loading…</p>;
   } else {
     content = (

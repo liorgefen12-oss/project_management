@@ -4,7 +4,7 @@ import { setHttpStatus } from "../../functions/setCtxProperties.js";
 import { logAction } from "../../database/queries/index.js";
 import { projectExists } from "../../database/queries/index.js";
 import { Entity, NotFoundError } from "../../errorClasses.js";
-import type { idRequestSchema } from "../../schemas/schemas.js";
+import type { idRequestSchema } from "../../schemas/index.js";
 import { ACTION_IDS } from "../../database/actionIDs.js";
 
 export async function logProjectSignIn(ctx: Context) {

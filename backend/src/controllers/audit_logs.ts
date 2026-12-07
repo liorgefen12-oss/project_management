@@ -10,7 +10,7 @@ import type {
   auditLogsRequestSchema,
   idParamSchema,
   projectNameQuerySchema,
-} from "../schemas/schemas.js";
+} from "../schemas/index.js";
 
 type IdParams = { params: z.infer<typeof idParamSchema> };
 type ProjectNameQuery = { query: z.infer<typeof projectNameQuerySchema> };

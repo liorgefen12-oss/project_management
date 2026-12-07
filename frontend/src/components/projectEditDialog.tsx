@@ -1,5 +1,5 @@
-import { errorMessage } from "../API/apiErrorClass";
-import { useEditProject } from "../API/hooks/allHooks";
+import { errorMessage } from "../apiErrorClass";
+import { useEditProject } from "../API/hooks/index";
 import type { EditProjectInput, Project } from "../API/types";
 import { getProjectGoals } from "../handlers/handleSetProjectGoals";
 import ProjectForm, { type ProjectFormValues } from "./projectForm";
