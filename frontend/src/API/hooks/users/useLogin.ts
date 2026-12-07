@@ -2,7 +2,7 @@ import { apiFetch } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { LoginInput, User } from "../../types";
-import { useGlobalStore } from "../../../store/useGlobalStore";
+import { useGlobalStore } from "../../../stores/useGlobalStore";
 import { useState } from "react";
 import { errorMessage } from "../../ErrorClasses";
 

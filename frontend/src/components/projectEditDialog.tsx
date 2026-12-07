@@ -2,7 +2,7 @@ import { useEditProject } from "../API/hooks/index";
 import type { EditProjectInput, Project } from "../API/types";
 import { getProjectGoals } from "../handlers/handleSetProjectGoals";
 import ProjectForm, { type ProjectFormValues } from "./projectForm";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 
 type ProjectEditDialogProps = {
   project: Project;

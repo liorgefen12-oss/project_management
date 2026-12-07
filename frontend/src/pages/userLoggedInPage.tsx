@@ -1,7 +1,7 @@
 import { errorMessage } from "../API/ErrorClasses";
 import { useProjects } from "../API/hooks/index";
 import { AppHeader, ErrorMessage } from "../components/index.js";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 import ProjectBoard from "./projectBoard";
 import SignIntoProject from "./signIntoProject";
 

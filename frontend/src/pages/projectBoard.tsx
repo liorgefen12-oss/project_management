@@ -14,8 +14,8 @@ import {
   TasksBoard,
 } from "../components";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
-import { useBoardMessageStore } from "../store/useBoardMessageStore";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useBoardMessageStore } from "../stores/useBoardMessageStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 import "../styles/ProjectBoard.css";
 
 // The open project's board. Lays out the board's sections; each section loads its own data

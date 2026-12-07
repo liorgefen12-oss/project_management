@@ -9,7 +9,7 @@ import {
   addLoginBase,
   useLogoutOnBackToLogin,
 } from "../path_navigation/basePage";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 
 export function historyIndex(): number {
   return window.history.state?.idx ?? 0;

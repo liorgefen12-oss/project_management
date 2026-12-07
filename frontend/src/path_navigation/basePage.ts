@@ -5,7 +5,7 @@ import {
   // returns an Object called current.
 } from "react";
 import { useLocation, useMatch, useNavigationType } from "react-router";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 // Seed /login below a directly opened app page. Browsers can still navigate
 // outside the app; synthetic history entries cannot guarantee otherwise.
 

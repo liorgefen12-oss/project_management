@@ -11,7 +11,7 @@ import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import Popup from "./popup";
 import { EditTaskForm } from "./taskForm";
 import "../styles/TaskCard.css";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 
 // task: the card's task, from the board's list.
 // Drag props: the drag state belongs to TasksBoard, which reorders the cards.

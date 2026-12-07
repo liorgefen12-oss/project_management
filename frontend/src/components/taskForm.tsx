@@ -15,7 +15,7 @@ import {
 } from "../handlers/validateFormFields";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import type { ValidationError } from "../API/ErrorClasses";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 import Popup from "./popup";
 import "../styles/input.css";
 

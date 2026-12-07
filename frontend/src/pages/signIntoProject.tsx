@@ -1,7 +1,7 @@
 import { AppHeader, ErrorMessage } from "../components/index.js";
 import ChooseExistingProject from "../components/chooseExistingProject";
 import CreateProject from "../components/createProject";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore.js";
 import "../styles/input.css";
 import "../styles/ProjectHeader.css";
 import "../styles/SignIntoProject.css";

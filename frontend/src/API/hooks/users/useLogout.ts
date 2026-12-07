@@ -1,7 +1,7 @@
 import { apiFetch } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
-import { useGlobalStore } from "../../../store/useGlobalStore";
+import { useGlobalStore } from "../../../stores/useGlobalStore";
 import { errorMessage } from "../../ErrorClasses";
 
 export function useLogout() {

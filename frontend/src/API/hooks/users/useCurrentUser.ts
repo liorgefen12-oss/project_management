@@ -2,7 +2,7 @@ import { apiFetch } from "../../apiCalls";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { User } from "../../types";
-import { useGlobalStore } from "../../../store/useGlobalStore";
+import { useGlobalStore } from "../../../stores/useGlobalStore";
 
 // 401 means "not logged in", so don't retry it
 export function useCurrentUser() {

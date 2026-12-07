@@ -8,7 +8,7 @@ import { useCompleteProjectHandler } from "../handlers/index";
 import { getProjectGoals } from "../handlers/handleSetProjectGoals";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import ProjectEditDialog from "./projectEditDialog";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 
 export default function ProjectDescription() {
   const projectId = useRequiredProjectId();

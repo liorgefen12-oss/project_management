@@ -6,7 +6,7 @@ import {
   useProjectId,
   useSyncURL,
 } from "../path_navigation/useProjectUrl";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 
 // Opens once a user is logged in. Only guards the url here:
 // the components below read the projects, the open project and the session actions themselves.

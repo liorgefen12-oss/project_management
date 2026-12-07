@@ -2,8 +2,8 @@ import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { ExecutedTaskProject } from "../../types";
-import { errorMessage } from "../../ErrorClasses";
-import { useBoardMessageStore } from "../../../store/useBoardMessageStore";
+import { ActionInProgressError, errorMessage } from "../../ErrorClasses";
+import { useBoardMessageStore } from "../../../stores/useBoardMessageStore";
 
 export function useExecuteTask(projectId: string) {
   const client = useQueryClient();
@@ -21,6 +21,8 @@ export function useExecuteTask(projectId: string) {
         );
     },
     onSettled: (_data, _error, taskId) => {
+      if (_error instanceof ActionInProgressError) return;
+
       client.invalidateQueries({
         queryKey: queryKeys.projects.detail(projectId),
         exact: true,

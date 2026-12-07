@@ -3,7 +3,7 @@ import { apiMutation } from "../../apiCalls";
 import { queryKeys } from "../../queryKeys";
 import type { ProjectCompletion } from "../../types";
 import { errorMessage } from "../../ErrorClasses";
-import { useBoardMessageStore } from "../../../store/useBoardMessageStore";
+import { useBoardMessageStore } from "../../../stores/useBoardMessageStore";
 
 export function useCompleteProject(projectId: string) {
   const client = useQueryClient();
@@ -24,10 +24,7 @@ export function useCompleteProject(projectId: string) {
         queryKey: queryKeys.projects.detail(projectId),
         exact: true,
       });
-      client.setQueryData(
-        queryKeys.projects.completion(projectId),
-        completion,
-      );
+      client.setQueryData(queryKeys.projects.completion(projectId), completion);
       client.invalidateQueries({
         queryKey: queryKeys.auditLogs.byProjectId(projectId),
       });

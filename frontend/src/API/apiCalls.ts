@@ -1,5 +1,5 @@
 import type { ApiErrorBody } from "./types";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 import {
   ActionInProgressError,
   ApiError,

@@ -2,7 +2,7 @@ import { apiFetch } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import { errorMessage } from "../../ErrorClasses";
-import { useGlobalStore } from "../../../store/useGlobalStore";
+import { useGlobalStore } from "../../../stores/useGlobalStore";
 
 export function useSignOutOfProject() {
   const qc = useQueryClient();

@@ -4,7 +4,7 @@ import { useMoveTaskHandler } from "../handlers/index";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import TaskCard from "./taskCard";
 import { CreateTaskForm } from "./taskForm";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 
 type TaskFilter = "all" | "open" | "executed";
 
@@ -101,7 +101,11 @@ export default function TasksBoard() {
               }}
               onDragLeave={(event) => {
                 // Moving over the card's own children also fires dragleave
-                if (event.currentTarget.contains(event.relatedTarget as Node | null))
+                if (
+                  event.currentTarget.contains(
+                    event.relatedTarget as Node | null,
+                  )
+                )
                   return;
                 setDropPosition(undefined);
               }}

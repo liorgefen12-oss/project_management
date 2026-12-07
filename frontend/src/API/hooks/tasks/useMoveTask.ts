@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { MoveTaskResponse, Task } from "../../types";
 import { errorMessage } from "../../ErrorClasses";
-import { useBoardMessageStore } from "../../../store/useBoardMessageStore";
+import { useBoardMessageStore } from "../../../stores/useBoardMessageStore";
 
 export function useMoveTask(projectId: string) {
   const client = useQueryClient();

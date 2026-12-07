@@ -1,5 +1,5 @@
 import { useLogoutHandler } from "../handlers/index";
-import { useGlobalStore } from "../store/useGlobalStore";
+import { useGlobalStore } from "../stores/useGlobalStore";
 import "../styles/UserBar.css";
 
 export default function UserInfo() {
