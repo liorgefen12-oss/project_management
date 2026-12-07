@@ -4,14 +4,14 @@ import UserLoggedIn from "../pages/userLoggedIn";
 import {
   useOpenProject,
   useProjectId,
-  useProjectUrlSync,
+  useSyncURL,
 } from "../path_navigation/useProjectUrl";
 import { useSessionStore } from "../store/useSessionStore";
 
 // Opens once a user is logged in. Only guards the url here:
 // the components below read the projects, the open project and the session actions themselves.
 export default function UserLoggedInContainer() {
-  useProjectUrlSync();
+  useSyncURL(); //sync the url address to fit the opened project
   // The open project comes from the url; opening/closing a project changes the url
   const projectId = useProjectId();
   const openProject = useOpenProject();

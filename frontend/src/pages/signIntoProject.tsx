@@ -1,4 +1,4 @@
-import { AppHeader, ErrorMessage } from "../components/components.js";
+import { AppHeader, ErrorMessage } from "../components/index.js";
 import ChooseExistingProject from "../components/chooseExistingProject";
 import CreateProject from "../components/createProject";
 import { useSessionStore } from "../store/useSessionStore";

@@ -40,7 +40,7 @@ export const messages = {
 
   //wrong credentials
   401: {
-    invalidCredentials: "The entered email adress or password is incorrect",
+    invalidCredentials: "The email adress or password you entered is incorrect",
     userNotFound: "User not found",
   },
 

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { errorMessage } from "../API/apiErrorClass";
 import { useLogin } from "../API/hooks/allHooks";
-import { AppHeader } from "../components/components";
+import { AppHeader } from "../components";
 import { handleLogin } from "../handlers/allHandlers";
 import "../styles/input.css";
+import "../styles/login.css";
 
 export default function Login() {
   const login = useLogin();
@@ -31,7 +32,10 @@ export default function Login() {
                 autoComplete="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (login.error) login.reset();
+                }}
               />
             </label>
 
@@ -43,15 +47,12 @@ export default function Login() {
                 autoComplete="current-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (login.error) login.reset();
+                }}
               />
             </label>
-
-            {login.error && (
-              <p role="alert" className="alert">
-                {errorMessage(login.error)}
-              </p>
-            )}
 
             <button
               type="submit"
@@ -62,6 +63,11 @@ export default function Login() {
             </button>
           </form>
         </section>
+        {login.error && (
+          <p role="alert" className="alert login-error">
+            {errorMessage(login.error)}
+          </p>
+        )}
       </main>
     </>
   );

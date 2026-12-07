@@ -17,10 +17,10 @@ export class DetailedError extends Error {
 }
 
 export class NotAuthenticatedError extends DetailedError {
-  readonly message: NotAuthenticatedKey;
+  readonly reason: NotAuthenticatedKey;
   constructor(message: NotAuthenticatedKey = "invalidCredentials") {
     super(401, messages[401][message]);
-    this.message = message;
+    this.reason = message;
   }
 }
 

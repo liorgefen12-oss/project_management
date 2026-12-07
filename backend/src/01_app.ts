@@ -21,6 +21,7 @@ export interface AppOptions {
 
 export function createApp(options: AppOptions) {
   const app = new Koa();
+  app.proxy = true;
 
   app.use(errorHandler);
   app.use(helmet());
@@ -37,7 +38,6 @@ export function createApp(options: AppOptions) {
       enableTypes: ["json"],
     }),
   );
-
   app.use(healthRouter.routes());
   app.use(usersRouter.routes());
   app.use(projectsRouter.routes());

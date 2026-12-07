@@ -1,14 +1,8 @@
-import { useState, type FormEvent } from "react";
 import { errorMessage } from "../API/apiErrorClass";
 import { useEditProject } from "../API/hooks/allHooks";
 import type { EditProjectInput, Project } from "../API/types";
-import {
-  getProjectGoals,
-  goalsFromInputs,
-} from "../handlers/handleSetProjectGoals";
-import Popup from "./popup";
-import ProjectGoalsFields from "./projectGoalsFields";
-import "../styles/input.css";
+import { getProjectGoals } from "../handlers/handleSetProjectGoals";
+import ProjectForm, { type ProjectFormValues } from "./projectForm";
 
 type ProjectEditDialogProps = {
   project: Project;
@@ -21,30 +15,25 @@ export default function ProjectEditDialog({
 }: ProjectEditDialogProps) {
   const edit = useEditProject();
   const initialGoals = getProjectGoals(project.goals);
-  const [name, setName] = useState(project.name);
-  const [description, setDescription] = useState(project.description);
-  const [budget, setBudget] = useState(project.budget);
-  const [costGoal, setCostGoal] = useState(
-    initialGoals?.cost == null ? "" : String(initialGoals.cost),
-  );
-  const [stepsGoal, setStepsGoal] = useState(
-    initialGoals?.steps == null ? "" : String(initialGoals.steps),
-  );
-  const nameTooLong = name.trim().length > 50;
-  const descriptionTooLong = description.length > 250;
+  const initial: ProjectFormValues = {
+    name: project.name,
+    description: project.description,
+    budget: project.budget,
+    goals: initialGoals ?? { cost: null, steps: null },
+  };
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    // Only send what changed
+  function handleSubmit(values: ProjectFormValues) {
     const changes: EditProjectInput = {};
-    if (name !== project.name) changes.name = name;
-    if (description !== project.description) changes.description = description;
-    if (budget !== project.budget) changes.budget = budget;
-    const goals = goalsFromInputs(costGoal, stepsGoal);
-    const goalsChanged =
-      goals.cost !== (initialGoals?.cost ?? null) ||
-      goals.steps !== (initialGoals?.steps ?? null);
-    if (goalsChanged) changes.goals = goals;
+    if (values.name !== project.name) changes.name = values.name;
+    if (values.description !== project.description)
+      changes.description = values.description;
+    if (values.budget !== project.budget) changes.budget = values.budget;
+    if (
+      values.goals.cost !== (initialGoals?.cost ?? null) ||
+      values.goals.steps !== (initialGoals?.steps ?? null)
+    ) {
+      changes.goals = values.goals;
+    }
 
     if (Object.keys(changes).length === 0) return onClose();
     edit.mutate(
@@ -54,82 +43,14 @@ export default function ProjectEditDialog({
   }
 
   return (
-    <Popup
+    <ProjectForm
+      mode="edit"
       title={`Edit "${project.name}"`}
       onClose={onClose}
-      actions={
-        <>
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            form="project-form"
-            className="btn"
-            disabled={edit.isPending || nameTooLong || descriptionTooLong}
-          >
-            {edit.isPending ? "Saving…" : "Save"}
-          </button>
-        </>
-      }
-    >
-      <form id="project-form" noValidate onSubmit={handleSubmit}>
-        <label className="field">
-          <span className="field__label">Name (required)</span>
-          <input
-            className="field__input"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          {nameTooLong && (
-            <span role="alert" className="alert">
-              Project names must be 50 characters or fewer.
-            </span>
-          )}
-        </label>
-        <label className="field">
-          <span className="field__label">Description (required)</span>
-          <textarea
-            className="field__input"
-            required
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-          {descriptionTooLong && (
-            <span role="alert" className="alert">
-              Project descriptions must be 250 characters or fewer.
-            </span>
-          )}
-        </label>
-        <ProjectGoalsFields
-          costGoal={costGoal}
-          stepsGoal={stepsGoal}
-          onCostGoalChange={setCostGoal}
-          onStepsGoalChange={setStepsGoal}
-        />
-        <label className="field">
-          <span className="field__label">Remaining budget</span>
-          <input
-            className="field__input"
-            type="number"
-            min={0}
-            step={1}
-            required
-            value={budget}
-            onChange={(e) => setBudget(e.target.valueAsNumber)}
-          />
-        </label>
-        {edit.error && (
-          <p role="alert" className="alert">
-            {errorMessage(edit.error)}
-          </p>
-        )}
-      </form>
-    </Popup>
+      initial={initial}
+      pending={edit.isPending}
+      error={edit.error ? errorMessage(edit.error) : null}
+      onSubmit={handleSubmit}
+    />
   );
 }

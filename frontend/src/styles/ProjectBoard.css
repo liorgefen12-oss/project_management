@@ -9,12 +9,6 @@
   gap: var(--space-6);
   padding: var(--space-6);
 }
-/* stack the audit log under the board on narrow screens */
-@media (max-width: 900px) {
-  .board-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 .board-main {
   display: grid;
   gap: var(--space-6);

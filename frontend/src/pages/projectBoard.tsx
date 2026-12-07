@@ -8,7 +8,7 @@ import {
   ProjectDescription,
   ProjectHeader,
   TasksBoard,
-} from "../components/components";
+} from "../components";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import { useBoardMessageStore } from "../store/useBoardMessageStore";
 import { useSessionStore } from "../store/useSessionStore";

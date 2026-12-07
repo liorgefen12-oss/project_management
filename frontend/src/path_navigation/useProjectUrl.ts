@@ -22,7 +22,8 @@ export function useProjectId(): string | null {
 /** For components that only appear on a project's board, where a project is always open. */
 export function useRequiredProjectId(): string {
   const projectId = useProjectId();
-  if (!projectId) throw new Error("No project is open (missing :projectId in the url)");
+  if (!projectId)
+    throw new Error("No project is open (missing :projectId in the url)");
   return projectId;
 }
 
@@ -30,35 +31,40 @@ export function useRequiredProjectId(): string {
 export function useOpenProject() {
   const navigate = useNavigate();
   // useCallback keeps the same function between renders, so effects that use it don't rerun.
-  return useCallback(
-    (nextId: string | null, replace = false) =>
-      navigate(nextId ? `/projects/${nextId}` : "/projects", { replace }),
+  const openProject = useCallback(
+    (projectId: string | null, replace = false) => {
+      const path = projectId ? `/projects/${projectId}` : "/projects";
+      navigate(path, { replace });
+    },
     [navigate],
   );
+  return openProject;
 }
 
-/** Keeps the url tidy. Call it once (in the container), not in every component that reads the url. */
-export function useProjectUrlSync() {
-  const navType = useNavigationType(); // "PUSH" | "REPLACE" | "POP"
+/** make sure thr url fits the current location  */
+export function useSyncURL() {
+  const navType = useNavigationType(); // "PUSH"/"REPLACE"/"POP"
+  //pop - user pressed back or forward
   const location = useLocation();
   const navigate = useNavigate();
-  const params = useParams();
-  const projectId = params.projectId ?? null;
-  const { data: projectName } = useProjectNameById(projectId ?? undefined); // undefined until loaded
+  const projectNameURL = useParams().projectName ?? "";
+  const projectId = useProjectId();
+
+  const { data: projectNameDB } = useProjectNameById(projectId ?? undefined); // undefined until loaded
 
   useEffect(() => {
     if (navType === "POP")
-    //one step back in the stack
-    {
+      //one step back in the history stack
       navigate("/projects", { replace: true });
-    }
   }, [location]);
 
   // Once the name has loaded, add it to the url, or correct it after a rename.
   useEffect(() => {
-    if (!projectId || !projectName) return;
-    if ((params.projectName ?? "") !== slugify(projectName)) {
-      navigate(projectPath(projectId, projectName), { replace: true });
+    if (!projectId || !projectNameDB) return;
+    if (projectNameURL !== slugify(projectNameDB)) {
+      //if current url name is different
+      //replace it with the right version
+      navigate(projectPath(projectId, projectNameDB), { replace: true });
     }
-  }, [projectId, projectName, params.projectName, navigate]);
+  }, [projectId, projectNameURL, projectNameDB, navigate]);
 }

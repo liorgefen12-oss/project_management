@@ -59,12 +59,6 @@
   letter-spacing: -0.025em;
 }
 
-.project-entry__goals {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
 .project-entry .field__input {
   min-width: 0;
 }
@@ -82,25 +76,4 @@
 .project-entry :is(.btn, .field__input):focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
-}
-
-@media (max-width: 760px) {
-  .project-entry {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-    margin: var(--space-5) auto;
-    padding: 0 var(--space-4);
-  }
-
-  .project-entry > .panel {
-    padding: var(--space-6);
-  }
-
-  .project-entry__headline {
-    max-width: none;
-  }
-
-  .project-entry__illustration {
-    width: min(100%, 200px);
-  }
 }
