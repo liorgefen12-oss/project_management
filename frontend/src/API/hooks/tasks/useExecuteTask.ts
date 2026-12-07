@@ -1,4 +1,4 @@
-import { apiFetch } from "../../apiFetch";
+import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { ExecutedTaskProject } from "../../types";
@@ -7,7 +7,7 @@ export function useExecuteTask(projectId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (taskId: string) =>
-      apiFetch<ExecutedTaskProject>(`/tasks/${taskId}/execute`, {
+      apiMutation<ExecutedTaskProject>(projectId, `/tasks/${taskId}/execute`, {
         method: "POST",
       }),
     onSettled: () => {

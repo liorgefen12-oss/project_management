@@ -31,3 +31,23 @@ export async function apiFetch<T>(
   if (res.status === 204) return undefined as T;
   return res.json();
 }
+
+export async function apiMutation<T>(
+  projectId: string,
+  path: string,
+  options: RequestInit & { method: "POST" | "PATCH" | "PUT" | "DELETE" },
+): Promise<T> {
+  const { canStartAction, finishAction } = useGlobalStore.getState();
+  const action_available = canStartAction(projectId);
+  if (!action_available) {
+    throw new ApiError(409, {
+      message:
+        "Another change to this project is in progress. Please try again.",
+    });
+  }
+  try {
+    return await apiFetch<T>(path, options);
+  } finally {
+    finishAction(projectId); // Release this project's lock at the end.
+  }
+}

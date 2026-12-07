@@ -1,13 +1,13 @@
 import { AppHeader, ErrorMessage } from "../components/index.js";
 import ChooseExistingProject from "../components/chooseExistingProject";
 import CreateProject from "../components/createProject";
-import { useSessionStore } from "../store/useSessionStore";
+import { useGlobalStore } from "../store/useGlobalStore";
 import "../styles/input.css";
 import "../styles/ProjectHeader.css";
 import "../styles/SignIntoProject.css";
 
 export default function SignIntoProject() {
-  const error = useSessionStore((state) => state.error);
+  const error = useGlobalStore((state) => state.error);
 
   return (
     <>

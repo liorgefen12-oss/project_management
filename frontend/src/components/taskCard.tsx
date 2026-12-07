@@ -11,6 +11,7 @@ import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import Popup from "./popup";
 import { EditTaskForm } from "./taskForm";
 import "../styles/TaskCard.css";
+import { useGlobalStore } from "../store/useGlobalStore";
 
 // task: the card's task, from the board's list.
 // Drag props: the drag state belongs to TasksBoard, which reorders the cards.
@@ -30,6 +31,7 @@ export default function TaskCard({
   onDragEnd,
 }: TaskCardProps) {
   const projectId = useRequiredProjectId();
+  const busy = useGlobalStore((s) => s.busy.includes(projectId));
   const tasksById =
     useProjectTasksById(projectId).data ?? new Map<string, BoardTask>();
   // A completed project's board can't be changed
@@ -153,7 +155,7 @@ export default function TaskCard({
           type="button"
           className={`task-card__execute${task.executed ? " task-card__execute--done" : ""}`}
           onClick={() => executeTask(task.task_id)}
-          disabled={task.executed || blocked || isExecuting || readOnly}
+          disabled={task.executed || blocked || isExecuting || readOnly || busy}
           title={executeTitle}
           draggable={false}
         >

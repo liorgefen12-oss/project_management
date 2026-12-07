@@ -1,6 +1,5 @@
 import { useLogoutHandler } from "../handlers/index";
 import { useGlobalStore } from "../store/useGlobalStore";
-import { useSessionStore } from "../store/useSessionStore";
 import "../styles/UserBar.css";
 
 export default function UserInfo() {
@@ -8,8 +7,7 @@ export default function UserInfo() {
     //hook
     (s) => s.user, //selector
   );
-  const busy = useSessionStore((s) => s.busy);
-  const logout = useLogoutHandler();
+  const { logout, isLoggingOut } = useLogoutHandler();
   if (!user) return null;
 
   return (
@@ -29,7 +27,7 @@ export default function UserInfo() {
         type="button"
         className="btn btn--secondary"
         onClick={logout}
-        disabled={busy}
+        disabled={isLoggingOut}
       >
         Log out
       </button>

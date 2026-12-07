@@ -4,6 +4,7 @@ import { useMoveTaskHandler } from "../handlers/index";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import TaskCard from "./taskCard";
 import { CreateTaskForm } from "./taskForm";
+import { useGlobalStore } from "../store/useGlobalStore";
 
 type TaskFilter = "all" | "open" | "executed";
 
@@ -15,6 +16,7 @@ const filters: { value: TaskFilter; label: string }[] = [
 
 export default function TasksBoard() {
   const projectId = useRequiredProjectId();
+  const busy = useGlobalStore((s) => s.busy.includes(projectId));
   const allTasks = useProjectTasks(projectId).data ?? [];
   // A completed project's board can't be changed
   const readOnly = useProject(projectId).data?.completed ?? false;
@@ -24,7 +26,7 @@ export default function TasksBoard() {
   const [draggedId, setDraggedId] = useState<string>();
   const [dropPosition, setDropPosition] = useState<number>();
   // Positions are only contiguous on the unfiltered board
-  const canReorder = filter === "all" && !moving && !readOnly;
+  const canReorder = filter === "all" && !moving && !readOnly && !busy;
 
   // Tasks shown on the board, depending on the filter
   const tasks = allTasks.filter(
@@ -42,7 +44,7 @@ export default function TasksBoard() {
   function drop(position: number) {
     const dragged = tasks.find((task) => task.task_id === draggedId);
     endDrag();
-    if (dragged && dragged.position !== position)
+    if (canReorder && dragged && dragged.position !== position)
       onMove(dragged.task_id, position);
   }
 

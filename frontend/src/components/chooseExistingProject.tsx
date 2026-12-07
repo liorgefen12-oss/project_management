@@ -1,13 +1,11 @@
 import { useState, type SubmitEvent } from "react";
 import { useProjects } from "../API/hooks/index";
 import { useSignIntoProjectHandler } from "../handlers/index";
-import { useSessionStore } from "../store/useSessionStore";
 import ProjectDropdown from "./projectDropdown";
 
 export default function ChooseExistingProject() {
   const projects = useProjects().data ?? [];
-  const onEnter = useSignIntoProjectHandler();
-  const busy = useSessionStore((s) => s.busy);
+  const { signIntoProject: onEnter, isOpening } = useSignIntoProjectHandler();
   const [selectedId, setSelectedId] = useState("");
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -34,14 +32,14 @@ export default function ChooseExistingProject() {
               value={selectedId}
               onChange={setSelectedId}
               variant="large"
-              disabled={busy}
+              disabled={isOpening}
             />
             <button
               type="submit"
               className="btn btn--block"
-              disabled={!selectedId || busy}
+              disabled={!selectedId || isOpening}
             >
-              {busy ? "Opening…" : "Open project"}
+              {isOpening ? "Opening…" : "Open project"}
             </button>
           </form>
         )}

@@ -8,9 +8,11 @@ import { useCompleteProjectHandler } from "../handlers/index";
 import { getProjectGoals } from "../handlers/handleSetProjectGoals";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import ProjectEditDialog from "./projectEditDialog";
+import { useGlobalStore } from "../store/useGlobalStore";
 
 export default function ProjectDescription() {
   const projectId = useRequiredProjectId();
+  const busy = useGlobalStore((s) => s.busy.includes(projectId));
   const project = useProject(projectId).data;
   const properties = useProjectProperties(projectId).data;
   const completionQuery = useProjectCompletion(projectId);
@@ -45,7 +47,10 @@ export default function ProjectDescription() {
             className="btn"
             onClick={completeProject}
             disabled={
-              completing || completionLoading || !completion?.can_complete
+              completing ||
+              busy ||
+              completionLoading ||
+              !completion?.can_complete
             }
             title={
               completion?.can_complete

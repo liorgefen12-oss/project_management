@@ -1,7 +1,6 @@
 import { errorMessage } from "../ErrorClasses";
 import { useCreateProject } from "../API/hooks/index";
 import { useSignIntoProjectHandler } from "../handlers/index";
-import { useSessionStore } from "../store/useSessionStore";
 import ProjectForm from "./projectForm";
 
 const emptyProject = {
@@ -12,8 +11,7 @@ const emptyProject = {
 };
 
 export default function CreateProject() {
-  const onEnter = useSignIntoProjectHandler();
-  const busy = useSessionStore((s) => s.busy);
+  const { signIntoProject: onEnter, isOpening } = useSignIntoProjectHandler();
   const create = useCreateProject();
 
   return (
@@ -26,7 +24,7 @@ export default function CreateProject() {
         mode="create"
         initial={emptyProject}
         pending={create.isPending}
-        disabled={busy}
+        disabled={isOpening}
         error={create.error ? errorMessage(create.error) : null}
         onSubmit={(values) =>
           create.mutate(values, {

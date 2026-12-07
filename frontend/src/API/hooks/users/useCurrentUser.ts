@@ -1,4 +1,4 @@
-import { apiFetch } from "../../apiFetch";
+import { apiFetch } from "../../apiCalls";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { User } from "../../types";

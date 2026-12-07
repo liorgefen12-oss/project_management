@@ -1,7 +1,4 @@
-import {
-  useSignInToProject,
-  useSignOutOfProject,
-} from "../API/hooks/index";
+import { useSignInToProject, useSignOutOfProject } from "../API/hooks/index";
 import { useOpenProject, useProjectId } from "../path_navigation/useProjectUrl";
 import { runSessionAction } from "./runSessionAction";
 
@@ -12,9 +9,11 @@ export function useSignIntoProjectHandler() {
   const signIn = useSignInToProject();
   const signOut = useSignOutOfProject();
 
-  return (nextId: string) => {
+  const isOpening = signIn.isPending || signOut.isPending;
+
+  const signIntoProject = (nextId: string) => {
     if (nextId === projectId) return;
-    return runSessionAction(async () => {
+    const action = async () => {
       if (projectId) {
         //user is already signed into a project
         await signOut.mutateAsync(projectId);
@@ -22,6 +21,12 @@ export function useSignIntoProjectHandler() {
       }
       await signIn.mutateAsync(nextId);
       openProject(nextId);
-    }, "Could not open the project :(");
+    };
+    return runSessionAction(
+      action,
+      "Could not open the project :(",
+    );
   };
+
+  return { signIntoProject, isOpening };
 }

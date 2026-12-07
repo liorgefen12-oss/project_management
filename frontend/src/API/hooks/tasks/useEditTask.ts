@@ -1,9 +1,9 @@
-import { apiFetch } from "../../apiFetch";
+import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { EditTaskInput, EditTaskResponse } from "../../types";
 
-export function useEditTask() {
+export function useEditTask(projectId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({
@@ -13,7 +13,7 @@ export function useEditTask() {
       taskId: string;
       changes: EditTaskInput;
     }) =>
-      apiFetch<EditTaskResponse>(`/tasks/${taskId}`, {
+      apiMutation<EditTaskResponse>(projectId, `/tasks/${taskId}`, {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),

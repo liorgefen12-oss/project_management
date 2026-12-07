@@ -9,7 +9,7 @@ export function useLogoutHandler() {
   const signOut = useSignOutOfProject();
   const logout = useLogout();
 
-  return () =>
+  const logOut = () =>
     runSessionAction(async () => {
       if (projectId) {
         //sign out of project before logging out; best effort, so a failure here never blocks logging out
@@ -18,4 +18,6 @@ export function useLogoutHandler() {
       }
       await logout.mutateAsync();
     }, "Could not log out.");
+
+  return { logout: logOut, isLoggingOut: signOut.isPending || logout.isPending };
 }

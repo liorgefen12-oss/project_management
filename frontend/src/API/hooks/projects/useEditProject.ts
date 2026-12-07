@@ -1,4 +1,4 @@
-import { apiFetch } from "../../apiFetch";
+import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { EditProjectInput, EditProjectResponse } from "../../types";
@@ -13,7 +13,7 @@ export function useEditProject() {
       projectId: string;
       changes: EditProjectInput;
     }) =>
-      apiFetch<EditProjectResponse>(`/projects/${projectId}`, {
+      apiMutation<EditProjectResponse>(projectId, `/projects/${projectId}`, {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),
@@ -33,4 +33,3 @@ export function useEditProject() {
     },
   });
 }
-

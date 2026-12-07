@@ -1,4 +1,4 @@
-import { apiFetch } from "../../apiFetch";
+import { apiFetch } from "../../apiCalls";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { Project, ProjectProperties } from "../../types";
@@ -14,7 +14,8 @@ export function useProject(projectId: string | undefined) {
 export function useProjectProperties(projectId: string | undefined) {
   return useQuery({
     queryKey: queryKeys.projects.properties(projectId ?? ""),
-    queryFn: () => apiFetch<ProjectProperties>(`/projects/${projectId}/properties`),
+    queryFn: () =>
+      apiFetch<ProjectProperties>(`/projects/${projectId}/properties`),
     enabled: !!projectId,
   });
 }

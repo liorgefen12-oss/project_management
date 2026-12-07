@@ -15,6 +15,7 @@ import {
 } from "../handlers/validateFormFields";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import type { ValidationError } from "../ErrorClasses";
+import { useGlobalStore } from "../store/useGlobalStore";
 import Popup from "./popup";
 import "../styles/input.css";
 
@@ -66,6 +67,8 @@ function TaskFieldsForm({
   onSubmit,
   onClose,
 }: FieldsFormProps) {
+  const projectId = useRequiredProjectId();
+  const busy = useGlobalStore((s) => s.busy.includes(projectId));
   const [fields, setFields] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
   const [nativeError, setNativeError] = useState<ValidationError | null>(null);
@@ -112,7 +115,8 @@ function TaskFieldsForm({
       cost === null ||
       value === null ||
       steps === null ||
-      pending
+      pending ||
+      busy
     )
       return;
     const invalid = constraintError(event.currentTarget);
@@ -177,7 +181,7 @@ function TaskFieldsForm({
             type="submit"
             form="task-form"
             className="btn"
-            disabled={pending}
+            disabled={pending || busy}
           >
             {pending ? "Saving…" : "Save"}
           </button>
@@ -315,7 +319,7 @@ export function EditTaskForm({ taskId, onClose }: EditTaskFormProps) {
   const tasks = useProjectTasks(projectId).data ?? [];
   // Load the latest copy of the task rather than trusting the board snapshot
   const task = useTask(taskId);
-  const edit = useEditTask();
+  const edit = useEditTask(projectId);
 
   if (!task.data) {
     return (

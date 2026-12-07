@@ -1,4 +1,4 @@
-import { apiFetch } from "../../apiFetch";
+import { apiMutation } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { MoveTaskResponse } from "../../types";
@@ -7,7 +7,7 @@ export function useMoveTask(projectId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ taskId, position }: { taskId: string; position: number }) =>
-      apiFetch<MoveTaskResponse>(`/tasks/${taskId}/position`, {
+      apiMutation<MoveTaskResponse>(projectId, `/tasks/${taskId}/position`, {
         method: "PATCH",
         body: JSON.stringify({ position }),
       }),

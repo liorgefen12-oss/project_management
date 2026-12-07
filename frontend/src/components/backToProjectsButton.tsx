@@ -1,16 +1,14 @@
 import { useSignOutOfProjectHandler } from "../handlers/index";
-import { useSessionStore } from "../store/useSessionStore";
 
 export default function BackToProjectsButton() {
-  const leaveProject = useSignOutOfProjectHandler();
-  const busy = useSessionStore((s) => s.busy);
+  const { leaveProject, isLeaving } = useSignOutOfProjectHandler();
 
   return (
     <button
       type="button"
       className="btn btn--secondary"
       onClick={leaveProject}
-      disabled={busy}
+      disabled={isLeaving}
       title="Leave this project and choose another one"
     >
       ← Back to all projects

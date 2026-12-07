@@ -3,6 +3,7 @@ import { useEditProject } from "../API/hooks/index";
 import type { EditProjectInput, Project } from "../API/types";
 import { getProjectGoals } from "../handlers/handleSetProjectGoals";
 import ProjectForm, { type ProjectFormValues } from "./projectForm";
+import { useGlobalStore } from "../store/useGlobalStore";
 
 type ProjectEditDialogProps = {
   project: Project;
@@ -14,6 +15,7 @@ export default function ProjectEditDialog({
   onClose,
 }: ProjectEditDialogProps) {
   const edit = useEditProject();
+  const busy = useGlobalStore((s) => s.busy.includes(project.project_id));
   const initialGoals = getProjectGoals(project.goals);
   const initial: ProjectFormValues = {
     name: project.name,
@@ -49,6 +51,7 @@ export default function ProjectEditDialog({
       onClose={onClose}
       initial={initial}
       pending={edit.isPending}
+      disabled={busy}
       error={edit.error ? errorMessage(edit.error) : null}
       onSubmit={handleSubmit}
     />

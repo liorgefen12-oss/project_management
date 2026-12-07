@@ -1,7 +1,7 @@
 import { errorMessage } from "../ErrorClasses";
 import { useProjects } from "../API/hooks/index";
 import { AppHeader, ErrorMessage } from "../components/index.js";
-import { useSessionStore } from "../store/useSessionStore";
+import { useGlobalStore } from "../store/useGlobalStore";
 import ProjectBoard from "./projectBoard";
 import SignIntoProject from "./signIntoProject";
 
@@ -12,7 +12,7 @@ type UserLoggedInProps = {
 
 export default function UserLoggedIn({ projectId }: UserLoggedInProps) {
   const projects = useProjects();
-  const error = useSessionStore((state) => state.error);
+  const error = useGlobalStore((state) => state.error);
 
   if (projects.isPending || projects.isError) {
     return (

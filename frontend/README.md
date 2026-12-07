@@ -43,7 +43,25 @@ To run the frontend in Docker instead, use `docker compose --env-file frontend/.
 
 - **React Query**: fetching and caching data from the API
 - **React Router**: the url shows the current page and open project
-- **Zustand**: global state (logged-in user)
+- **Zustand**: one global store for the logged-in user, action errors, and active write locks
+
+### Reads and write blocking
+
+GET requests never set or check `busy`. Data retrieval, task-description views,
+and task filters remain available while requests are running.
+
+Project/task mutations use `apiMutation`, which locks the affected project until
+the request finishes (including failures). Task writes in one project share
+budget, ordering, and completion rules, so they use the same project lock.
+Writes to different projects can run concurrently. Conflicting writes are
+disabled in the UI and rejected with an explicit error if called directly.
+
+Opening/leaving projects and logging out do not acquire project locks.
+Their buttons use their own mutation's pending state, not global `busy`.
+`runSessionAction` only clears and displays errors for those actions.
+New project creation also uses its form's pending state because it has no existing
+project ID to lock. There are no special session keys or multi-project locks.
+Leaving a page clears the action error, but does not release unfinished writes.
 
 ## Pages (urls)
 

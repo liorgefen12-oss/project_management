@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "../../apiFetch";
+import { apiFetch } from "../../apiCalls";
 import { queryKeys } from "../../queryKeys";
 import type { TaskDescription } from "../../types";
 

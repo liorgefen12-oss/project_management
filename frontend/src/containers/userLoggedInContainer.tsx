@@ -6,7 +6,7 @@ import {
   useProjectId,
   useSyncURL,
 } from "../path_navigation/useProjectUrl";
-import { useSessionStore } from "../store/useSessionStore";
+import { useGlobalStore } from "../store/useGlobalStore";
 
 // Opens once a user is logged in. Only guards the url here:
 // the components below read the projects, the open project and the session actions themselves.
@@ -28,8 +28,8 @@ export default function UserLoggedInContainer() {
     if (projectMissing) openProject(null, true); // back to the list, replacing the bad url
   }, [projectMissing, openProject]);
 
-  // Leaving the logged-in pages (logging out) clears the session's busy flag and error
-  useEffect(() => () => useSessionStore.getState().reset(), []);
+  // In-flight writes keep their locks until they settle, even after leaving the page.
+  useEffect(() => () => useGlobalStore.getState().setError(undefined), []);
 
   return <UserLoggedIn projectId={projectMissing ? null : projectId} />;
 }

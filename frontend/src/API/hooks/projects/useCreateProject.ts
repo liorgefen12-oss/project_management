@@ -1,4 +1,4 @@
-import { apiFetch } from "../../apiFetch";
+import { apiFetch } from "../../apiCalls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryKeys";
 import type { CreateProjectInput, Project } from "../../types";

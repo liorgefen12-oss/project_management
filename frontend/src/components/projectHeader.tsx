@@ -1,7 +1,6 @@
 import { useProjects } from "../API/hooks/index";
 import { useSignIntoProjectHandler } from "../handlers/index";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
-import { useSessionStore } from "../store/useSessionStore";
 import AppHeader from "./appHeader";
 import BackToProjectsButton from "./backToProjectsButton";
 import ProjectDropdown from "./projectDropdown";
@@ -10,8 +9,8 @@ import ProjectDropdown from "./projectDropdown";
 export default function ProjectHeader() {
   const projectId = useRequiredProjectId();
   const projects = useProjects();
-  const selectProject = useSignIntoProjectHandler();
-  const busy = useSessionStore((s) => s.busy);
+  const { signIntoProject: selectProject, isOpening } =
+    useSignIntoProjectHandler();
 
   return (
     <AppHeader>
@@ -21,7 +20,7 @@ export default function ProjectHeader() {
           value={projectId}
           onChange={selectProject}
           variant="small"
-          disabled={busy}
+          disabled={isOpening}
         />{" "}
         <span></span>
         <BackToProjectsButton />

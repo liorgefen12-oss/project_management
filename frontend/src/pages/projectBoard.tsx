@@ -15,7 +15,7 @@ import {
 } from "../components";
 import { useRequiredProjectId } from "../path_navigation/useProjectUrl";
 import { useBoardMessageStore } from "../store/useBoardMessageStore";
-import { useSessionStore } from "../store/useSessionStore";
+import { useGlobalStore } from "../store/useGlobalStore";
 import "../styles/ProjectBoard.css";
 
 // The open project's board. Lays out the board's sections; each section loads its own data
@@ -25,7 +25,7 @@ export default function ProjectBoard() {
   const project = useProject(projectId);
   const tasks = useProjectTasks(projectId);
   const properties = useProjectProperties(projectId);
-  const actionError = useSessionStore((state) => state.error);
+  const actionError = useGlobalStore((state) => state.error);
   const message = useBoardMessageStore((state) => state.message);
   const closeMessage = useBoardMessageStore((state) => state.closeMessage);
 
