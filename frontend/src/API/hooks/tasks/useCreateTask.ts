@@ -4,7 +4,7 @@ import { queryKeys } from "../../queryKeys";
 import type { CreateTaskInput, Task } from "../../types";
 import { useState } from "react";
 import { errorMessage } from "../../ErrorClasses";
-
+import { useBoardMessageStore } from "../../../stores/useBoardMessageStore";
 export function useCreateTask() {
   const client = useQueryClient();
   const [errorText, setErrorText] = useState<string | null>(null);
@@ -32,6 +32,10 @@ export function useCreateTask() {
       client.invalidateQueries({
         queryKey: queryKeys.auditLogs.byProjectId(task.project),
       });
+
+      useBoardMessageStore
+        .getState()
+        .showMessage("Task created successfully", "");
     },
   });
   return {

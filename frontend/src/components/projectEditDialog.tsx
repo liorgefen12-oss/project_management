@@ -14,7 +14,7 @@ export default function ProjectEditDialog({
   onClose,
 }: ProjectEditDialogProps) {
   const edit = useEditProject();
-  const busy = useGlobalStore((s) => s.busy.includes(project.project_id));
+  const inProgress = useGlobalStore((s) => s.inProgress.includes(project.project_id));
   const initialGoals = getProjectGoals(project.goals);
   const initial: ProjectFormValues = {
     name: project.name,
@@ -50,7 +50,7 @@ export default function ProjectEditDialog({
       onClose={onClose}
       initial={initial}
       pending={edit.isPending}
-      disabled={busy}
+      disabled={inProgress}
       error={edit.errorText}
       onSubmit={handleSubmit}
     />

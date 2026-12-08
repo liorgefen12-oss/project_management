@@ -4,5 +4,11 @@ export { handleLogin } from "./handleLogin";
 export { useLogoutHandler } from "./handleLogout";
 export { useMoveTaskHandler } from "./handleMoveTask";
 export { useSignOutOfProjectHandler } from "./handleSignOutOfProject";
-export { getProjectGoals, goalsFromInputs } from "./handleSetProjectGoals";
+export {
+  getProjectGoals,
+  goalsFromInputs,
+  hasGoals,
+  describeGoals,
+  getGoalsMetStatus,
+} from "./handleSetProjectGoals";
 export { useSignIntoProjectHandler } from "./handleSignIntoProject";

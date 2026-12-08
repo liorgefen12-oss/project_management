@@ -4,7 +4,7 @@ import { queryKeys } from "../../queryKeys";
 import type { EditProjectInput, EditProjectResponse } from "../../types";
 import { useState } from "react";
 import { errorMessage } from "../../ErrorClasses";
-
+import { useBoardMessageStore } from "../../../stores/useBoardMessageStore";
 export function useEditProject() {
   const qc = useQueryClient();
   const [errorText, setErrorText] = useState<string | null>(null);
@@ -32,25 +32,32 @@ export function useEditProject() {
     onSuccess: ({ project }, { changes }) => {
       qc.setQueryData(queryKeys.projects.detail(project.project_id), project);
       if (changes.budget !== undefined) {
+        //If the budget changed, refetch the properties entry
         qc.invalidateQueries({
           queryKey: queryKeys.projects.properties(project.project_id),
         });
       }
       if (changes.name !== undefined) {
+        //If the name changed, the project list (which shows names) is out of date
         qc.invalidateQueries({ queryKey: queryKeys.projects.list() });
       }
       // Budget and goal changes are written to the audit log as project updates
       qc.invalidateQueries({
         queryKey: queryKeys.auditLogs.byProjectId(project.project_id),
       });
+
+      useBoardMessageStore
+        .getState()
+        .showMessage("Task executed successfully", "");
     },
   });
   return {
-    ...mutation,
+    ...mutation, //everything from useMutation
     errorText,
     reset: () => {
-      mutation.reset();
-      setErrorText(null);
+      //reset and clear
+      mutation.reset(); //clear tanstack's state
+      setErrorText(null); //
     },
   };
 }

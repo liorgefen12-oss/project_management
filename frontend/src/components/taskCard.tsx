@@ -31,7 +31,7 @@ export default function TaskCard({
   onDragEnd,
 }: TaskCardProps) {
   const projectId = useRequiredProjectId();
-  const busy = useGlobalStore((s) => s.busy.includes(projectId));
+  const inProgress = useGlobalStore((s) => s.inProgress.includes(projectId));
   const tasksById =
     useProjectTasksById(projectId).data ?? new Map<string, BoardTask>();
   // A completed project's board can't be changed
@@ -155,7 +155,7 @@ export default function TaskCard({
           type="button"
           className={`task-card__execute${task.executed ? " task-card__execute--done" : ""}`}
           onClick={() => executeTask(task.task_id)}
-          disabled={task.executed || blocked || isExecuting || readOnly || busy}
+          disabled={task.executed || blocked || isExecuting || readOnly || inProgress}
           title={executeTitle}
           draggable={false}
         >

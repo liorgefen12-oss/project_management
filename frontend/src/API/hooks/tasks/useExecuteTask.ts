@@ -12,6 +12,11 @@ export function useExecuteTask(projectId: string) {
       apiMutation<ExecutedTaskProject>(projectId, `/tasks/${taskId}/execute`, {
         method: "POST",
       }),
+    onSuccess: () => {
+      useBoardMessageStore
+        .getState()
+        .showMessage("Task executed successfully", "");
+    },
     onError: (error) => {
       useBoardMessageStore
         .getState()

@@ -18,7 +18,9 @@ export function useMoveTask(projectId: string) {
         .getState()
         .showMessage("Order unavailable", errorMessage(error));
     },
-    onSuccess: ({ tasks }) => {
+    onSuccess: ({ message, tasks }, { taskId }) => {
+      //message += `task: ${taskId} `;
+      useBoardMessageStore.getState().showMessage("Task moved successfuly", "");
       //save in cache
       client.setQueryData(queryKeys.projects.tasks(projectId), tasks);
       tasks.forEach(({ task_id, position }) => {

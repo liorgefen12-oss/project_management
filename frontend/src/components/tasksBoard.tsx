@@ -16,7 +16,7 @@ const filters: { value: TaskFilter; label: string }[] = [
 
 export default function TasksBoard() {
   const projectId = useRequiredProjectId();
-  const busy = useGlobalStore((s) => s.busy.includes(projectId));
+  const inProgress = useGlobalStore((s) => s.inProgress.includes(projectId));
   const allTasks = useProjectTasks(projectId).data ?? [];
   // A completed project's board can't be changed
   const readOnly = useProject(projectId).data?.completed ?? false;
@@ -26,7 +26,7 @@ export default function TasksBoard() {
   const [draggedId, setDraggedId] = useState<string>();
   const [dropPosition, setDropPosition] = useState<number>();
   // Positions are only contiguous on the unfiltered board
-  const canReorder = statusFilter === "all" && !moving && !readOnly && !busy;
+  const canReorder = statusFilter === "all" && !moving && !readOnly && !inProgress;
 
   // Tasks shown on the board, depending on the filter
   const visibleTasks = allTasks.filter(

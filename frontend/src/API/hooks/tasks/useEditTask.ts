@@ -4,7 +4,7 @@ import { queryKeys } from "../../queryKeys";
 import type { EditTaskInput, EditTaskResponse } from "../../types";
 import { useState } from "react";
 import { errorMessage } from "../../ErrorClasses";
-
+import { useBoardMessageStore } from "../../../stores/useBoardMessageStore";
 export function useEditTask(projectId: string) {
   const client = useQueryClient();
   const [errorText, setErrorText] = useState<string | null>(null);
@@ -36,6 +36,10 @@ export function useEditTask(projectId: string) {
       client.invalidateQueries({
         queryKey: queryKeys.auditLogs.byProjectId(task.project),
       });
+
+      useBoardMessageStore
+        .getState()
+        .showMessage("Task updated successfully", "");
     },
   });
   return {

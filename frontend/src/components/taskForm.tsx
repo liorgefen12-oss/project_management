@@ -68,7 +68,7 @@ function TaskFieldsForm({
   onClose,
 }: FieldsFormProps) {
   const projectId = useRequiredProjectId();
-  const busy = useGlobalStore((s) => s.busy.includes(projectId));
+  const inProgress = useGlobalStore((s) => s.inProgress.includes(projectId));
   const [fields, setFields] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
   const [nativeError, setNativeError] = useState<ValidationError | null>(null);
@@ -116,7 +116,7 @@ function TaskFieldsForm({
       value === null ||
       steps === null ||
       pending ||
-      busy
+      inProgress
     )
       return;
     const invalid = constraintError(event.currentTarget);
@@ -181,7 +181,7 @@ function TaskFieldsForm({
             type="submit"
             form="task-form"
             className="btn"
-            disabled={pending || busy}
+            disabled={pending || inProgress}
           >
             {pending ? "Saving…" : "Save"}
           </button>

@@ -23,11 +23,17 @@ export function useCompleteProject(projectId: string) {
       client.invalidateQueries({
         queryKey: queryKeys.projects.detail(projectId),
         exact: true,
+        //only the entry whose key is exactly ["projects", id]
+        //dont invalidate+refetch completion (set below) or tasks (dont change)
       });
       client.setQueryData(queryKeys.projects.completion(projectId), completion);
       client.invalidateQueries({
         queryKey: queryKeys.auditLogs.byProjectId(projectId),
+        //update the audit logs panel so it'll show the last entry
       });
+      useBoardMessageStore
+        .getState()
+        .showMessage("Task executed successfully", "");
     },
   });
 }

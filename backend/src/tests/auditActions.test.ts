@@ -434,4 +434,22 @@ describe("controller audit actions", () => {
     expect(updateTaskPosition).not.toHaveBeenCalled();
     expect(rollbackTransaction).toHaveBeenCalledOnce();
   });
+
+  it("allows a move when only an already out-of-order dependency exists", async () => {
+    const otherId = "33333333-3333-4333-8333-333333333333";
+    vi.mocked(getProjectBoardTasks).mockResolvedValue([
+      { ...boardTask, position: 1 },
+      { ...boardTask, task_id: userId, position: 2 },
+      { ...boardTask, task_id: otherId, position: 3 },
+    ]);
+    // userId depends on otherId but is already placed before it
+    vi.mocked(getProjectTaskPredecessors).mockResolvedValue([
+      { task_id: userId, predecessor_id: otherId },
+    ]);
+    const response = await request(app.callback())
+      .patch(`/tasks/${taskId}/position`)
+      .send({ position: 3 });
+    expect(response.status).toBe(200);
+    expect(updateTaskPosition).toHaveBeenCalled();
+  });
 });

@@ -1,6 +1,6 @@
 import type { Context } from "koa";
 import type { z } from "zod";
-import { setHttpStatus, setCtxBody } from "../../functions/setCtxProperties.js";
+import { setCtxBody } from "../../functions/setCtxProperties.js";
 import {
   getTaskByIdForUpdate,
   getProjectBoardTasks,
@@ -111,9 +111,16 @@ export async function moveTask(ctx: Context) {
       dragged_task.project,
     );
 
+    const cur_pos_by_id = new Map(
+      board.map((board_task) => [board_task.task_id, board_task.position]),
+    );
+    // Only reject moves that break a currently valid order, so existing
+    // out-of-order data doesn't block every move on the board
     for (const d of dependencies) {
-      if (!isPredecessorsOrderValid(d, new_pos_by_id)) {
-        setHttpStatus(ctx, 400);
+      if (
+        isPredecessorsOrderValid(d, cur_pos_by_id) &&
+        !isPredecessorsOrderValid(d, new_pos_by_id)
+      ) {
         throw new BusinessRulesError("invalidPredecessors");
       }
     }
