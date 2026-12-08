@@ -7,13 +7,10 @@ import {
 } from "../API/hooks/index";
 import {
   addLoginBase,
+  historyIndex,
   useLogoutOnBackToLogin,
 } from "../path_navigation/basePage";
 import { useGlobalStore } from "../stores/useGlobalStore";
-
-export function historyIndex(): number {
-  return window.history.state?.idx ?? 0;
-}
 
 // Who is using the app: still checking the cookie, logged out, or logged in.
 // Sends logged-out users to /login and logged-in users away from it.
@@ -56,7 +53,7 @@ export default function AuthContainer() {
       onLoginPage && //on login page
       historyIndex() === 0 //the user entered the site directly from these page
     ) {
-      navigate("/login");
+      navigate("/login"); //no replace so the entry is stacked up
     }
 
     //for back/forward presses - non direct entries

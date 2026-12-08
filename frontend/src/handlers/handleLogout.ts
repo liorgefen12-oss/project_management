@@ -1,19 +1,18 @@
 import { useLogout, useSignOutOfProject } from "../API/hooks/index";
-import { useOpenProject, useProjectId } from "../path_navigation/useProjectUrl";
+import { useProjectId } from "../path_navigation/useProjectUrl";
 
 /** Returns a function that signs out of the open project (if any) and logs out. */
 export function useLogoutHandler() {
   const projectId = useProjectId();
-  const openProject = useOpenProject();
   const signOut = useSignOutOfProject();
   const logout = useLogout();
 
+  // No navigation here: once logged out, AuthContainer takes the history back to /login
   const logOut = async () => {
     try {
       if (projectId) {
         // The hook reports sign-out failures, but they must not prevent logout.
         await signOut.mutateAsync(projectId).catch(() => undefined);
-        openProject(null);
       }
       await logout.mutateAsync();
     } catch {

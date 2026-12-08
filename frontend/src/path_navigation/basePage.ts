@@ -9,6 +9,11 @@ import { useGlobalStore } from "../stores/useGlobalStore";
 // Seed /login below a directly opened app page. Browsers can still navigate
 // outside the app; synthetic history entries cannot guarantee otherwise.
 
+/** Position of the current page in the app's history (react-router keeps it in history.state). */
+export function historyIndex(): number {
+  return window.history.state?.idx ?? 0;
+}
+
 /** Puts /login under the current page (which must be at position 0), keeping the current url. */
 export function addLoginBase() {
   const state = window.history.state ?? {};

@@ -12,16 +12,21 @@ export function useSignIntoProjectHandler() {
 
   const signIntoProject = async (nextId: string) => {
     if (nextId === projectId) return;
-    try {
-      if (projectId) {
-        //user is already signed into a project
+    if (projectId) {
+      //user is already signed into a project
+      try {
         await signOut.mutateAsync(projectId);
-        openProject(null);
+      } catch {
+        return; // The mutation hook displays the error; keep the current project open.
       }
+    }
+    // Stay on the current board until the new project is ready, so the page doesn't
+    try {
       await signIn.mutateAsync(nextId);
       openProject(nextId);
     } catch {
-      // Mutation hooks already display the error; stop the remaining navigation.
+      // Already signed out of the previous project, so don't leave its board open.
+      if (projectId) openProject(null);
     }
   };
 

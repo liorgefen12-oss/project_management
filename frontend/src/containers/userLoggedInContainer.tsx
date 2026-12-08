@@ -25,7 +25,7 @@ export default function UserLoggedInContainer() {
     !projects.data.some((project) => project.project_id === projectId);
 
   useEffect(() => {
-    if (projectMissing) openProject(null, true); // back to the list, replacing the bad url
+    if (projectMissing) openProject(null); // back to the list, dropping the bad url
   }, [projectMissing, openProject]);
 
   // In-flight writes keep their locks until they settle, even after leaving the page.
